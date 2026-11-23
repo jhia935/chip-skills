@@ -47,6 +47,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 textarea { width: 100%; min-height: 140px; font-family: var(--font-mono); font-size: .74rem; background: var(--bg); color: var(--fg);
   border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-sizing: border-box; }
+.frame { margin-top: 10px; width: 100%; max-width: 480px; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.frame iframe { width: 960px; height: 600px; border: 0; transform: scale(.5); transform-origin: 0 0; }
 </style>
 </head>
 <body style="margin:0">
@@ -67,6 +69,15 @@ textarea { width: 100%; min-height: 140px; font-family: var(--font-mono); font-s
     <h2>기능별 결과</h2>
     <div class="scroll"><table id="grid"></table></div>
     <div id="logs"></div>
+  </section>
+
+  <section>
+    <h2>실제 페이지 검사</h2>
+    <p>공정 페이지 10개를 차례로 띄워, 링크에 실패한 셰이더의 재질 종류와 옵션을 기록합니다. 저장소 폴더를 로컬 서버로 열었을 때만 동작합니다.</p>
+    <div class="status" id="pageStatus">기능 테스트가 끝나면 시작합니다.</div>
+    <div class="frame" id="frameBox" hidden></div>
+    <div class="scroll"><table id="pageGrid"></table></div>
+    <div id="pageLogs"></div>
   </section>
 
   <section>
@@ -211,6 +222,85 @@ async function runVersion(v) {
   r.dispose(); r.forceContextLoss?.();
 }
 
+
+// ---- real pages: inject a linkProgram hook and record which programs fail ----
+const PAGES = ['01-powder-3d.html','02-slurry-3d.html','03-tape-casting-3d.html','04-electrode-printing-3d.html','05-stacking-lamination-3d.html','06-cutting-side-margin-3d.html','07-firing-3d.html','08-chamfering-3d.html','09-termination-plating-3d.html','10-test-sort-packaging-3d.html'];
+const pageResults = {}; // file -> { programs, fails: Map(key -> {name, defines, logs, count}), errors: [] , note }
+const HOOK = `<script>(function(){
+  var post=function(d){ try{ parent.postMessage(Object.assign({__diag:1},d),'*'); }catch(e){} };
+  var P=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype; if(!P) return;
+  var link=P.linkProgram;
+  P.linkProgram=function(prog){
+    link.call(this,prog);
+    var ok=this.getProgramParameter(prog,this.LINK_STATUS);
+    if(ok){ post({kind:'ok'}); return; }
+    var sh=this.getAttachedShaders(prog)||[], self=this;
+    var src=sh.map(function(x){return self.getShaderSource(x)||'';}).join('\\n');
+    var m=src.match(/#define SHADER_TYPE (\\S+)/)||src.match(/#define SHADER_NAME (\\S+)/);
+    var defs=[]; src.split('\\n').forEach(function(l){ if(/^#define (USE_|FLAT|DOUBLE|FOG|ALPHA|STANDARD|PHYSICAL|TRANSMISSION|SHADOWMAP|TONE|OPAQUE|DITHER|PREMULT|ENVMAP|CUBEUV|VERTEX|INSTANC|FLIP|DEPTH|DISTANCE|LAMBERT|PHONG|MATCAP|TOON|NORMAL|LEGACY|DECODE|BASIC|MAP_|SHADER)/.test(l) && defs.indexOf(l)<0) defs.push(l.replace('#define ','')); });
+    post({kind:'fail', name:m?m[1]:'(unknown)', defines:defs,
+      program:self.getProgramInfoLog(prog)||'', logs:sh.map(function(x){return self.getShaderInfoLog(x)||'';})});
+  };
+  window.addEventListener('error',function(e){ post({kind:'jserr', msg:String(e.message||e)}); });
+})();<\/script>`;
+
+function renderPages() {
+  let h = '<thead><tr><th>페이지</th><th>셰이더</th><th>실패</th></tr></thead><tbody>';
+  for (const f of PAGES) {
+    const r = pageResults[f];
+    const fails = r ? [...r.fails.values()].reduce((a, x) => a + x.count, 0) : 0;
+    h += `<tr><td>${f.replace('-3d.html', '')}</td><td class="v">${r ? r.programs + fails : '-'}</td><td class="v">${!r ? '<span class="chip wait">대기</span>' : r.note ? '<span class="chip bad">' + r.note + '</span>' : fails ? '<span class="chip bad">' + fails + '</span>' : '<span class="chip ok">0</span>'}</td></tr>`;
+  }
+  $('pageGrid').innerHTML = h + '</tbody>';
+  const all = new Map();
+  for (const f of PAGES) { const r = pageResults[f]; if (!r) continue; for (const [k, x] of r.fails) { const e = all.get(k) || { ...x, pages: [] }; e.pages.push(f.slice(0, 2)); all.set(k, e); } }
+  $('pageLogs').innerHTML = [...all.values()].map(() => '<details><summary></summary><pre></pre></details>').join('');
+  [...all.values()].forEach((x, i) => {
+    $('pageLogs').querySelectorAll('summary')[i].textContent = `${x.name} · 페이지 ${x.pages.join(', ')}`;
+    $('pageLogs').querySelectorAll('pre')[i].textContent = failText(x);
+  });
+}
+const failText = (x) => [`defines: ${x.defines.join(' ') || '(없음)'}`, 'program log: ' + (x.program || '(비어 있음)'), ...x.logs.map((l, i) => `shader ${i} log: ` + (l || '(비어 있음)'))].join('\n');
+
+function testPage(f) {
+  return new Promise(async (resolve) => {
+    const r = pageResults[f] = { programs: 0, fails: new Map(), errors: [], note: '' };
+    let html;
+    try { const res = await fetch(f, { cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status); html = await res.text(); }
+    catch (e) { r.note = '불러오기 실패'; r.errors.push(String(e.message || e)); renderPages(); return resolve(); }
+    html = html.replace(/<head[^>]*>/i, (m) => `${m}<base href="${new URL(f, location.href).href}">${HOOK}`);
+    const box = $('frameBox'); box.hidden = false; box.innerHTML = '';
+    const ifr = document.createElement('iframe'); ifr.title = f;
+    let last = performance.now(); const t0 = last;
+    const onMsg = (ev) => {
+      if (ev.source !== ifr.contentWindow || !ev.data || !ev.data.__diag) return;
+      last = performance.now(); const d = ev.data;
+      if (d.kind === 'ok') r.programs++;
+      else if (d.kind === 'fail') { const k = d.name + '|' + d.defines.join(' '); const e = r.fails.get(k) || { name: d.name, defines: d.defines, program: d.program, logs: d.logs, count: 0 }; e.count++; r.fails.set(k, e); }
+      else if (d.kind === 'jserr') r.errors.push(d.msg);
+      renderPages();
+    };
+    window.addEventListener('message', onMsg);
+    ifr.srcdoc = html; box.appendChild(ifr);
+    const tick = setInterval(() => {
+      const now = performance.now();
+      if ((now - t0 > 5000 && now - last > 2500) || now - t0 > 15000) {
+        clearInterval(tick); window.removeEventListener('message', onMsg);
+        if (!r.programs && !r.fails.size) r.note = r.errors.length ? '스크립트 오류' : '셰이더 없음';
+        ifr.remove(); renderPages(); resolve();
+      }
+    }, 250);
+  });
+}
+
+async function runPages() {
+  renderPages();
+  for (const [i, f] of PAGES.entries()) { $('pageStatus').textContent = `${i + 1}/${PAGES.length} · ${f} 검사 중…`; await testPage(f); }
+  $('frameBox').hidden = true;
+  const n = PAGES.reduce((a, f) => a + [...pageResults[f].fails.values()].reduce((b, x) => b + x.count, 0), 0);
+  $('pageStatus').textContent = n ? `완료 · 실패한 셰이더 ${n}개. 결과 복사를 눌러 주세요.` : '완료 · 실패한 셰이더 없음.';
+}
+
 function reportText() {
   const lines = ['# MLCC 3D WebGL 진단 결과', ''];
   const i = infos[VERSIONS[0]] || infos[VERSIONS[1]];
@@ -218,6 +308,10 @@ function reportText() {
   lines.push('');
   for (const c of CASES) lines.push(`${c.label}: ` + VERSIONS.map(v => `${v}=${results[v]?.[c.id] ? (results[v][c.id].ok ? 'OK' : 'FAIL') : '-'}`).join('  '));
   for (const v of VERSIONS) for (const c of CASES) { const r = results[v]?.[c.id]; if (r && !r.ok) lines.push('', `## ${c.label} · three ${v}`, r.log); }
+  lines.push('', '# 실제 페이지');
+  for (const f of PAGES) { const r = pageResults[f]; if (!r) { lines.push(`${f}: -`); continue; } const n = [...r.fails.values()].reduce((a, x) => a + x.count, 0); lines.push(`${f}: ok=${r.programs} fail=${n}${r.note ? ' (' + r.note + ')' : ''}${r.errors.length ? ' errors=' + r.errors.slice(0, 3).join(' | ') : ''}`); }
+  const seen = new Set();
+  for (const f of PAGES) { const r = pageResults[f]; if (!r) continue; for (const [k, x] of r.fails) { if (seen.has(k)) continue; seen.add(k); lines.push('', `## ${x.name} (${f})`, failText(x)); } }
   return lines.join('\n');
 }
 
@@ -233,6 +327,7 @@ renderGrid();
   for (const v of VERSIONS) await runVersion(v);
   const fails = VERSIONS.flatMap(v => CASES.filter(c => !results[v][c.id]?.ok));
   $('status').textContent = fails.length ? `완료 · 실패 ${fails.length}건. 결과 복사를 눌러 주세요.` : '완료 · 모든 기능 정상. 결과 복사를 눌러 주세요.';
+  await runPages();
 })();
 </script>
 </body>
