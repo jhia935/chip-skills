@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MLCC 3D WebGL 진단</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column — GPU summary, then a case × three.js-version result grid, then failure logs */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --fg: #1b1f27; --muted: #5d6573; --line: #dde1e8;
+  --accent: #2f5fd0; --on-accent: #ffffff; --ok: #1f7a4a; --ok-bg: #e3f3ea; --bad: #b42318; --bad-bg: #fdecea;
+  --font-body: "IBM Plex Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151b; --surface: #1a1e26; --fg: #e6e9ef; --muted: #9aa3b2; --line: #2c323d;
+  --accent: #7ea2ff; --on-accent: #12151b; --ok: #5fd39a; --ok-bg: #173226; --bad: #ff8a80; --bad-bg: #3a1d1b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151b; --surface: #1a1e26; --fg: #e6e9ef; --muted: #9aa3b2; --line: #2c323d;
+  --accent: #7ea2ff; --on-accent: #12151b; --ok: #5fd39a; --ok-bg: #173226; --bad: #ff8a80; --bad-bg: #3a1d1b; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.55; }
+main { max-width: 760px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: 1.45rem; margin: 0; text-wrap: balance; }
+h2 { font-size: 1rem; margin: 0 0 8px; }
+p { margin: 0; color: var(--muted); max-width: 65ch; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+.status { font-family: var(--font-mono); font-size: .85rem; color: var(--accent); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: .85rem; }
+dt { color: var(--muted); } dd { margin: 0; font-family: var(--font-mono); overflow-wrap: anywhere; min-width: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+td.v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); } .chip.bad { color: var(--bad); background: var(--bad-bg); }
+.chip.wait { color: var(--muted); background: var(--bg); }
+details { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+summary { cursor: pointer; font-size: .88rem; }
+pre { font-family: var(--font-mono); font-size: .74rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin: 8px 0 0; max-height: 320px; overflow: auto; }
+button { font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 6px; padding: 9px 16px; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+textarea { width: 100%; min-height: 140px; font-family: var(--font-mono); font-size: .74rem; background: var(--bg); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-sizing: border-box; }
+</style>
+</head>
+<body style="margin:0">
+
+<main>
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>MLCC 3D WebGL 진단</h1>
+    <p>공정 3D 페이지가 쓰는 렌더링 기능을 하나씩 따로 그려 보고, 어느 기능에서 셰이더가 실패하는지 확인합니다. 문제가 생긴 PC에서 열고, 끝나면 <b>결과 복사</b>를 눌러 붙여 주세요.</p>
+    <div class="status" id="status">준비 중…</div>
+  </header>
+
+  <section>
+    <h2>GPU</h2>
+    <dl id="info"><dt>상태</dt><dd>확인 중</dd></dl>
+  </section>
+
+  <section>
+    <h2>기능별 결과</h2>
+    <div class="scroll"><table id="grid"></table></div>
+    <div id="logs"></div>
+  </section>
+
+  <section>
+    <div class="row">
+      <button id="copy" type="button">결과 복사</button>
+      <span class="status" id="copyMsg"></span>
+    </div>
+    <textarea id="report" readonly hidden aria-label="진단 결과 텍스트"></textarea>
+  </section>
+</main>
+
+<script type="module">
+const VERSIONS = ['0.160.0', '0.170.0']; // pages use 0.160.0; 0.170.0 = newer build for comparison
+const $ = (id) => document.getElementById(id);
+
+function lights(T, s, { shadow = false, soft = false } = {}) {
+  s.add(new T.AmbientLight(0xffffff, 0.4));
+  const d = new T.DirectionalLight(0xffffff, 2); d.position.set(3, 5, 2);
+  if (shadow) { d.castShadow = true; d.shadow.mapSize.set(1024, 1024); }
+  s.add(d);
+}
+function ground(T, s) {
+  const g = new T.Mesh(new T.PlaneGeometry(8, 8), new T.MeshStandardMaterial({ color: 0x9aa4b2 }));
+  g.rotation.x = -Math.PI / 2; g.position.y = -0.6; g.receiveShadow = true; s.add(g);
+}
+function box(T, s, mat) { const m = new T.Mesh(new T.BoxGeometry(1, 1, 1), mat); m.castShadow = m.receiveShadow = true; s.add(m); return m; }
+function env(T, r) { // stand-in for RoomEnvironment: same PMREM path
+  const es = new T.Scene();
+  es.add(new T.Mesh(new T.BoxGeometry(10, 10, 10), new T.MeshStandardMaterial({ color: 0x888888, side: T.BackSide })));
+  const l = new T.Mesh(new T.BoxGeometry(3, 0.2, 3), new T.MeshBasicMaterial({ color: 0xffffff })); l.position.y = 4.5; es.add(l);
+  es.add(new T.PointLight(0xffffff, 60, 20));
+  const pm = new T.PMREMGenerator(r); const tex = pm.fromScene(es, 0.04).texture; pm.dispose(); return tex;
+}
+function instanced(T, s, n = 60) {
+  const m = new T.InstancedMesh(new T.SphereGeometry(0.15, 12, 8), new T.MeshStandardMaterial({ roughness: 0.5 }), n);
+  const o = new T.Object3D(), c = new T.Color();
+  for (let i = 0; i < n; i++) { o.position.set(Math.cos(i) * 1.6, (i % 6) * 0.15, Math.sin(i) * 1.6); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setHSL(i / n, 0.6, 0.5)); }
+  m.castShadow = m.receiveShadow = true; s.add(m);
+}
+
+const CASES = [
+  { id: 'basic', label: '기본 재질 (MeshBasic)', build(T, s) { box(T, s, new T.MeshBasicMaterial({ color: 0x88aaff })); } },
+  { id: 'standard', label: 'PBR 재질 + 조명 (MeshStandard)', build(T, s) { lights(T, s); box(T, s, new T.MeshStandardMaterial({ color: 0x88aaff, metalness: 0.3, roughness: 0.5 })); } },
+  { id: 'env', label: '환경맵 (PMREM)', build(T, s, r) { s.environment = env(T, r); box(T, s, new T.MeshStandardMaterial({ metalness: 0.8, roughness: 0.3 })); } },
+  { id: 'shadowPCF', label: '그림자 PCF', build(T, s, r) { r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; lights(T, s, { shadow: true }); ground(T, s); box(T, s, new T.MeshStandardMaterial()); } },
+  { id: 'shadowSoft', label: '그림자 PCFSoft', build(T, s, r) { r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; lights(T, s, { shadow: true }); ground(T, s); box(T, s, new T.MeshStandardMaterial()); } },
+  { id: 'pointShadow', label: '점광원 그림자', build(T, s, r) { r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; s.add(new T.AmbientLight(0xffffff, 0.3)); const p = new T.PointLight(0xffaa66, 30, 10); p.position.set(1.5, 2, 1); p.castShadow = true; s.add(p); ground(T, s); box(T, s, new T.MeshStandardMaterial()); } },
+  { id: 'instanced', label: '인스턴스 + 색상 + 그림자', build(T, s, r) { r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; lights(T, s, { shadow: true }); ground(T, s); instanced(T, s); } },
+  { id: 'transmission', label: '투과 재질 (transmission)', build(T, s) { lights(T, s); box(T, s, new T.MeshStandardMaterial({ color: 0xcc6644 })).position.x = -1; const g = new T.Mesh(new T.SphereGeometry(0.6, 24, 16), new T.MeshPhysicalMaterial({ transmission: 1, roughness: 0.1, thickness: 0.5 })); s.add(g); } },
+  { id: 'tonemap', label: 'ACES 톤매핑', build(T, s, r) { r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.82; lights(T, s); box(T, s, new T.MeshStandardMaterial({ color: 0x88aaff })); } },
+  { id: 'pageLike', label: '페이지와 같은 조합 (전부)', build(T, s, r) {
+      r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.82;
+      s.environment = env(T, r); lights(T, s, { shadow: true }); ground(T, s);
+      for (let i = 0; i < 3; i++) { const p = new T.PointLight(0xff8844, 8, 6); p.position.set(i - 1, 1.5, 1); s.add(p); }
+      box(T, s, new T.MeshStandardMaterial({ color: 0x8899aa, metalness: 0.6, roughness: 0.35 }));
+      const t = box(T, s, new T.MeshStandardMaterial({ color: 0x66ccff, transparent: true, opacity: 0.35, depthWrite: false })); t.scale.setScalar(1.4);
+      instanced(T, s);
+    } },
+];
+
+const results = {}; // results[version][caseId] = { ok, log }
+const infos = {};
+
+function renderGrid() {
+  let h = '<thead><tr><th>기능</th>' + VERSIONS.map(v => `<th>three ${v}</th>`).join('') + '</tr></thead><tbody>';
+  for (const c of CASES) {
+    h += `<tr><td>${c.label}</td>` + VERSIONS.map(v => {
+      const r = results[v]?.[c.id];
+      return `<td class="v">${!r ? '<span class="chip wait">대기</span>' : r.ok ? '<span class="chip ok">정상</span>' : '<span class="chip bad">실패</span>'}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('grid').innerHTML = h + '</tbody>';
+  const logs = [];
+  for (const v of VERSIONS) for (const c of CASES) { const r = results[v]?.[c.id]; if (r && !r.ok) logs.push(`<details><summary>${c.label} · three ${v}</summary><pre></pre></details>`); }
+  $('logs').innerHTML = logs.join('');
+  let i = 0;
+  for (const v of VERSIONS) for (const c of CASES) { const r = results[v]?.[c.id]; if (r && !r.ok) { $('logs').querySelectorAll('pre')[i++].textContent = r.log; } }
+}
+
+function renderInfo() {
+  const i = infos[VERSIONS[0]] || infos[VERSIONS[1]];
+  if (!i) return;
+  $('info').innerHTML = Object.entries(i).map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join('');
+  const dds = $('info').querySelectorAll('dd'); Object.values(i).forEach((v, n) => { dds[n].textContent = String(v); });
+}
+
+async function runVersion(v) {
+  results[v] = {};
+  let T;
+  try { T = await import(`https://cdn.jsdelivr.net/npm/three@${v}/build/three.module.js`); }
+  catch (e) { for (const c of CASES) results[v][c.id] = { ok: false, log: 'three.js 불러오기 실패: ' + e.message }; return; }
+  const canvas = document.createElement('canvas'); canvas.width = 240; canvas.height = 180;
+  let r;
+  try { r = new T.WebGLRenderer({ canvas, antialias: true }); }
+  catch (e) { for (const c of CASES) results[v][c.id] = { ok: false, log: 'WebGLRenderer 생성 실패: ' + e.message }; return; }
+  r.setSize(240, 180, false);
+  const gl = r.getContext();
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  infos[v] = {
+    'GPU': dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    'Vendor': dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+    'Version': gl.getParameter(gl.VERSION),
+    'GLSL': gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+    'MAX_TEXTURE_IMAGE_UNITS': gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS),
+    'MAX_FRAGMENT_UNIFORM_VECTORS': gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS),
+    'MAX_VERTEX_UNIFORM_VECTORS': gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS),
+    'MAX_VARYING_VECTORS': gl.getParameter(gl.MAX_VARYING_VECTORS),
+    'User agent': navigator.userAgent,
+  };
+  renderInfo();
+
+  let cur = null; const errs = {};
+  const clip = (s, n = 2500) => (s && s.length > n ? s.slice(0, n) + '\n…(생략)' : s || '(비어 있음)');
+  r.debug.onShaderError = (g, prog, vs, fs) => {
+    (errs[cur] ||= []).push([
+      `LINK_STATUS=${g.getProgramParameter(prog, g.LINK_STATUS)}  VALIDATE_STATUS=${g.getProgramParameter(prog, g.VALIDATE_STATUS)}`,
+      'program log: ' + clip(g.getProgramInfoLog(prog)),
+      'vertex log: ' + clip(g.getShaderInfoLog(vs)),
+      'fragment log: ' + clip(g.getShaderInfoLog(fs)),
+    ].join('\n'));
+  };
+  const origErr = console.error;
+  console.error = (...a) => { if (cur) (errs[cur] ||= []).push('console.error: ' + clip(a.map(String).join(' '), 1200)); origErr.apply(console, a); };
+
+  for (const c of CASES) {
+    cur = c.id; $('status').textContent = `three ${v} · ${c.label} 테스트 중…`;
+    while (gl.getError() !== gl.NO_ERROR) { /* clear stale errors */ }
+    r.shadowMap.enabled = false; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
+    const s = new T.Scene(); s.background = new T.Color(0x202630);
+    const cam = new T.PerspectiveCamera(50, 4 / 3, 0.1, 100); cam.position.set(3, 2.5, 4); cam.lookAt(0, 0, 0);
+    let thrown = null;
+    try { c.build(T, s, r); r.render(s, cam); r.render(s, cam); } catch (e) { thrown = e.message; }
+    const ge = gl.getError();
+    const log = [...(errs[c.id] || []), thrown ? 'exception: ' + thrown : '', ge !== gl.NO_ERROR ? 'gl.getError() = ' + ge : ''].filter(Boolean).join('\n\n');
+    results[v][c.id] = { ok: !log, log };
+    s.traverse(o => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : [m]).forEach(x => x?.dispose?.()); });
+    s.environment?.dispose?.();
+    renderGrid();
+    await new Promise(res => setTimeout(res, 30));
+  }
+  cur = null; console.error = origErr;
+  r.dispose(); r.forceContextLoss?.();
+}
+
+function reportText() {
+  const lines = ['# MLCC 3D WebGL 진단 결과', ''];
+  const i = infos[VERSIONS[0]] || infos[VERSIONS[1]];
+  if (i) for (const [k, v] of Object.entries(i)) lines.push(`${k}: ${v}`);
+  lines.push('');
+  for (const c of CASES) lines.push(`${c.label}: ` + VERSIONS.map(v => `${v}=${results[v]?.[c.id] ? (results[v][c.id].ok ? 'OK' : 'FAIL') : '-'}`).join('  '));
+  for (const v of VERSIONS) for (const c of CASES) { const r = results[v]?.[c.id]; if (r && !r.ok) lines.push('', `## ${c.label} · three ${v}`, r.log); }
+  return lines.join('\n');
+}
+
+$('copy').addEventListener('click', () => {
+  const text = reportText();
+  const ta = $('report'); ta.value = text;
+  navigator.clipboard.writeText(text).then(() => { $('copyMsg').textContent = '복사했습니다. 대화창에 붙여 넣어 주세요.'; ta.hidden = true; })
+    .catch(() => { ta.hidden = false; ta.focus(); ta.select(); $('copyMsg').textContent = '자동 복사가 막혔습니다. 아래 텍스트를 직접 복사해 주세요.'; });
+});
+
+renderGrid();
+(async () => {
+  for (const v of VERSIONS) await runVersion(v);
+  const fails = VERSIONS.flatMap(v => CASES.filter(c => !results[v][c.id]?.ok));
+  $('status').textContent = fails.length ? `완료 · 실패 ${fails.length}건. 결과 복사를 눌러 주세요.` : '완료 · 모든 기능 정상. 결과 복사를 눌러 주세요.';
+})();
+</script>
+</body>
+</html>
