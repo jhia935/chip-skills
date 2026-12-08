@@ -2,7 +2,7 @@
 title: "TDK MLCC Product Guide (CGA / C-Series, 2012 catalog via Octopart)"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/market/octopart-tdk-cga8l3c0g.md
 tags:
@@ -37,7 +37,7 @@ TDK's 2012 full MLCC product line-up. The most comprehensive single TDK document
 - "Guaranteed TC Bias and Hot IR performance" for automotive-grade parts (CGA) is the explicit reliability commitment vs commercial-grade C-series — the AEC-Q200 envelope.
 - High-temperature dielectric performance: C-series "Stable temperature characteristics (±7.5 %) up to 125 °C" for the X7T variant, "Stable temperature characteristics (±15 %) up to 150 °C" for X8R.
 - Sintered Ni inner electrode, sintered Cu outer termination + Ni barrier + Sn plating — the standard BME stack.
-- Soft-termination variants ("CC-Cap") add a conductive resin layer between Cu termination and Ni barrier to absorb board-flex stress — analogous to [[kemet]]'s FT-CAP.
+- Soft-termination variants ("CC-Cap") add a conductive resin layer between Cu termination and Ni barrier to absorb [[board-flex-cracking-mlcc|board-flex]] stress — analogous to [[kemet]]'s FT-CAP.
 
 ## Implications for the lineup matrix
 

@@ -2,7 +2,7 @@
 title: Cubic→Tetragonal Phase Transition (BaTiO₃ Cooldown)
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 status: complete
 importance: medium
 sources:
@@ -41,7 +41,7 @@ Sub-100-µs domain formation right at the transition (essentially structural, no
 
 ## "Aging clock" reset
 Heating above T_C **erases all domain structure**. Upon cooling back below T_C, a fresh domain pattern forms and the aging clock restarts at t=0. This is the basis of:
-- Post-solder de-aging (parts re-aged after wave/reflow soldering)
+- Post-solder [[mlcc-measurement-conditions|de-aging]] (parts re-aged after wave/reflow soldering)
 - The "1 day or 24 h after last heat" reference time in vendor datasheets
 - The Vishay 150 °C × 1 h thermal recovery from [[dc-bias-aging]]
 

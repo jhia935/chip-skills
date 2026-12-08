@@ -2,7 +2,7 @@
 title: C0G / NP0 (Class I Ultra-Stable Dielectric)
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -27,7 +27,7 @@ C0G is the **only** ceramic dielectric class that behaves like a "textbook ideal
 Base: **[[cazro3|CaZrO₃]]**, εr ≈ 31. Compatible with Ni inner electrodes + reducing-atmosphere firing. Replaces legacy PME C0G in most commercial production since the late 2000s.
 
 ### Legacy PME C0G
-Base: **BaNd-titanate (BNT, Ba₆Ti₁₇O₄₀-based)**, εr ≈ 70. Fired in air with Pd or Ag/Pd inner electrodes. Still used in some high-rel / mil-spec applications. Now largely superseded by BME C0G on cost and reliability ([[escies-bme-mlcc-high-reliability]]: 13.9× HALT MTTF advantage for BME).
+Base: **BaNd-titanate (BNT, Ba₆Ti₁₇O₄₀-based)**, εr ≈ 70. Fired in air with Pd or Ag/Pd inner electrodes. Still used in some high-rel / mil-spec applications. Now largely superseded by BME C0G on cost and reliability ([[escies-bme-mlcc-high-reliability]]: 13.9× [[accelerated-life-testing-mlcc|HALT]] MTTF advantage for BME).
 
 ### Extended-range Class I (Negative-TCC variants)
 Adds a tunable negative TCC by introducing small amounts of **CaTiO₃, SrTiO₃, or TiO₂** to the C0G base. These are mildly ferroelectric ions that shift the Curie peak just outside the operating range, producing **near-linear, predictable temperature characteristics** with εr up to ~500.

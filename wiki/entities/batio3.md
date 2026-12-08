@@ -2,7 +2,7 @@
 title: Barium Titanate (BaTiO₃)
 type: entity
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - psma-ceramic-capacitor-basics.md
   - vishay-x7r-cap-drift-dc-bias.md
@@ -43,7 +43,7 @@ A [[perovskite-structure|perovskite-structure]] ferroelectric oxide. The dominan
 - Long-time DC bias drives slow domain redistribution → [[dc-bias-aging]].
 - Time alone drives domain relaxation → [[aging-class-2]].
 - AC signal can re-orient domain walls → piezoelectricity and electrostriction → audible "singing" cap problem at high AC fields.
-- Heating above `T_c` randomizes domains → full de-aging reset.
+- Heating above `T_c` randomizes domains → full [[mlcc-measurement-conditions|de-aging]] reset.
 
 ## See also
 - [[eia-rs-198-dielectric-classes]]

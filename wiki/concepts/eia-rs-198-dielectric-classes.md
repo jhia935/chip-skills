@@ -2,7 +2,7 @@
 title: EIA RS-198 Dielectric Classes
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -14,7 +14,7 @@ tags:
 
 # EIA RS-198 Dielectric Classes
 
-The EIA RS-198 standard (also tracked by IEC 60384-9/-22) names MLCC dielectric materials with three-character codes that fully specify temperature behavior. The code differs between **Class I** (linear) and **Class II/III** (ferroelectric).
+The EIA RS-198 standard (also tracked by [[iec-60384|IEC 60384-9]]/-22) names MLCC dielectric materials with three-character codes that fully specify temperature behavior. The code differs between **Class I** (linear) and **Class II/III** (ferroelectric).
 
 ## Class I — significant figure × multiplier × tolerance
 Used for **paraelectric** dielectrics (e.g., CaZrO₃-based). Linear, low-loss, no aging, no DC-bias derating. Trade-off: low `εr` (20–100), low capacitance density.

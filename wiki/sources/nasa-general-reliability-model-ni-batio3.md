@@ -2,7 +2,7 @@
 title: "NASA / Liu — A General Reliability Model for Ni-BaTiO₃ MLCCs (CARTS 2014)"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/literature/nasa-general-reliability-model-ni-batio3.md
 tags:
@@ -33,7 +33,7 @@ Liu uses this as the empirical justification for the two-mode (catastrophic + sl
 
 The single most valuable extraction from this paper for the [[capacitance-simulation-from-recipe-and-geometry|chip-sim simulator]]: Table III lists **24 commercial Ni-BaTiO₃ MLCCs with full disclosed (d_fired, N_a, grain size)** — a rarity in the literature. Vendors are anonymized as **A / B / C / P**, but the part metadata in the CAP ID (`<mfr><case><class><cap_code><V>`) gives the case, class, capacitance and voltage rating.
 
-| CAP ID | Case | C | V | grain (µm) | d_fired (µm) | N_a | 1000-h HALT |
+| CAP ID | Case | C | V | grain (µm) | d_fired (µm) | N_a | 1000-h [[accelerated-life-testing-mlcc\|HALT]] |
 |---|---|---|---|---|---|---|---|
 | A08X22525 | 0805 | 2.2 µF | 25 V | 0.305 | 3.89  | 211 | fail |
 | B08X33425 | 0805 | 330 nF | 25 V | 0.420 | 5.80  | 74  | pass |

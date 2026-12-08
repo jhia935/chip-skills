@@ -2,7 +2,7 @@
 title: BME MLCC Reliability Model
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -66,6 +66,9 @@ Effective single-dielectric-layer area scales by **6.76×** going from 0402 to 0
 1. The structure factor `(1 − (r̄/d)^α)^N` is a sharp cliff: as `d` approaches `r̄`, reliability falls off precipitously. This sets a hard floor on the achievable `d`.
 2. For BME, MTTF projections via P-V alone over-predict lifetime at low voltages. The two-mode model is necessary for accurate consumer-rated parts.
 3. The simulator should expose `(N, d, r̄)` as user inputs and surface `R_t(t)` and MTTF as outputs.
+
+## Test practice
+How HALT windows, failure criteria and two-mode fits are run in practice, and the spread of n and Ea across studies: [[accelerated-life-testing-mlcc]].
 
 ## References
 - [[nasa-nepp-bme-mlcc-reliability]] (Liu, EEE Parts Bulletin, 2013)

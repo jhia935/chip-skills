@@ -2,7 +2,7 @@
 title: "NASA / Liu — Insulation Resistance Degradation in Ni-BaTiO₃ MLCCs (IEEE TCPMT 2015)"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/literature/nasa-ir-degradation-ni-batio3-2015.md
 tags:
@@ -35,7 +35,7 @@ Three commercial AEC-Q200 BME 0.47 µF / 50 V / 0805 parts (Manufacturers A, B, 
 | Mfr B (AB47450) | 100 | 5.80 µm | 0.33 µm | 14.13 |
 | Mfr C (AC47450) | 103 | 8.10 µm | 0.40 µm | 12.45 |
 
-V/grain values are tightly clustered (12.5–14.8) confirming the **"voltage per grain boundary" invariant** that Liu first identified in his 2013 work with Murata HALT data.
+V/grain values are tightly clustered (12.5–14.8) confirming the **"voltage per grain boundary" invariant** that Liu first identified in his 2013 work with Murata [[accelerated-life-testing-mlcc|HALT]] data.
 
 ## Key physics
 - **Heywang-Jonker model**: double Schottky depletion layers at grain boundaries explain the positive temperature coefficient of resistance (PTCR) in donor-doped BaTiO₃ and the high resistivity of the grain-boundary network.

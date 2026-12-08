@@ -2,7 +2,7 @@
 title: "ROHM — Multi-layer Ceramic Capacitor Used in Buck Converter Circuit (App Note 62AN089E)"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/design-rules/rohm-ceramic-cap-app-note.md
 tags:
@@ -52,7 +52,7 @@ Confirms field, not voltage, as the dominant variable.
 ## Other content
 - Standardized dielectric class table covering JIS B/R + EIA X5R/X5S/X5T/X6S/X6T/X7R/X7S/X7T/X7U/X8R/Y5V/Z5U/Z5V — explicit tolerance brackets confirming the [[eia-rs-198-dielectric-classes]] table.
 - BaTiO₃ εr stated as 1000–20 000; CaZrO₃/TiO₂ paraelectric εr 20–300.
-- Ripple current self-heating chart for 10 µF / 10 V / B / 3216: temperature rises < 10 °C up to 1 A_rms; ~100 °C at 6 A_rms.
+- [[ripple-current-self-heating|Ripple current]] self-heating chart for 10 µF / 10 V / B / 3216: temperature rises < 10 °C up to 1 A_rms; ~100 °C at 6 A_rms.
 - Stability warning: MLCC's very low ESR can over-rotate phase in older switching regulator feedback designs; ≥ 10 mΩ series resistor recommended when designing in legacy controllers.
 
 ## Concepts discussed

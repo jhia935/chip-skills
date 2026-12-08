@@ -2,7 +2,7 @@
 title: Weibull Distribution (Reliability)
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 status: complete
 importance: medium
 sources:
@@ -63,3 +63,4 @@ A counterintuitive observation by [[donhang-liu|Liu]]: in modern thin-layer BME 
 - [[nasa-nepp-bme-mlcc-reliability]]
 - [[nasa-batio3-mlcc-failure-mechanisms]]
 - [[insulation-resistance]]
+- [[accelerated-life-testing-mlcc]] — BX life vs MTTF, mixed-mode fits

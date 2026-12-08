@@ -2,7 +2,7 @@
 title: "AEC-Q200 Rev E — Stress Test Qualification for Passive Electrical Components"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/design-rules/aec-q200-rev-e-2023.md
 tags:
@@ -20,7 +20,7 @@ importance: high
 
 ## Summary
 
-The de-facto industry qualification standard for any passive component used in automotive applications. AEC-Q200 defines, per component family, the **stress sequence**, test conditions, and parametric acceptance criteria a part must pass before it can be marketed as automotive-grade. For ceramic capacitors specifically, Table 2 enumerates 14 stresses (temperature cycling, humidity bias, operating life, mechanical shock, vibration, board flex, terminal strength, ESD, etc.), each with explicit MIL-STD or JESD reference test method and **additional requirements** that tighten the underlying spec. Acceptance criteria for Class I (Table 2B-1) and Class II/III (Table 2B-2) parts are specified per measured parameter (capacitance, Q or DF, IR).
+The de-facto industry qualification standard for any passive component used in automotive applications. AEC-Q200 defines, per component family, the **stress sequence**, test conditions, and parametric acceptance criteria a part must pass before it can be marketed as automotive-grade. For ceramic capacitors specifically, Table 2 enumerates 14 stresses (temperature cycling, [[humidity-reliability-mlcc|humidity bias]], operating life, mechanical shock, vibration, [[board-flex-cracking-mlcc|board flex]], terminal strength, ESD, etc.), each with explicit MIL-STD or JESD reference test method and **additional requirements** that tighten the underlying spec. Acceptance criteria for Class I (Table 2B-1) and Class II/III (Table 2B-2) parts are specified per measured parameter (capacitance, Q or DF, IR).
 
 ## Key conditions for ceramic capacitors (Table 2)
 
@@ -42,7 +42,10 @@ The de-facto industry qualification standard for any passive component used in a
 - Rev E added Jump Start Endurance and Load Dump Endurance (Tests 35–36) for fuses; ceramic table unchanged in conditions but acceptance-criteria tables 2B-1 / 2B-2 fully restructured.
 
 ## Implications for the simulator
-- AEC-Q200 grade doesn't change the **equations** in the simulator — it constrains the **margin**. A part passing Q200 endurance at rated V + T_max is implicitly OK for ≥10 yr at 80 % V_rated / (T_max − 20 °C) (Murata's published rule of thumb).
+- AEC-Q200 grade doesn't change the **equations** in the simulator — it constrains the **margin**. A part passing Q200 endurance at rated V + T_max is implicitly OK for longer life at reduced stress; Murata's caution page gives estimated life > 5 years (1 % cumulative failure), extendable beyond 5 years at ≤ 80 % V_rated and ≤ T_max − 20 °C, as reference only ([[voltage-derating-mlcc]]).
+
+> [!warning] Contradiction: Murata life rule of thumb
+> This page previously quoted "≥ 10 yr at 80 % V_rated / (T_max − 20 °C)". Murata's caution page says > 5 years, extendable beyond 5 years under those conditions ([[mlcc-electrical-stress-research-notes]]).
 - Acceptance criterion `ΔC ≤ ±x %` over 1000 h endurance is what the supplier guarantees — typical X7R automotive limits are ±15 % over the test for Class II.
 
 ## Concepts discussed

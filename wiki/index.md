@@ -2,7 +2,7 @@
 title: Wiki Index
 type: index
 created: 2026-05-19
-updated: 2026-11-10
+updated: 2026-12-08
 ---
 
 # Wiki Index
@@ -61,6 +61,9 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[fumihiro-wakai]] — Tokyo Tech; continuum sintering-mechanics theorist; senior author Okuma 2021.
 - [[michael-sampson]] — NASA GSFC parts engineer; co-author of the 2011 BME MLCC construction/DPA database.
 - [[alexander-teverovsky]] — NASA GSFC/NEPP; most prolific author of the MLCC characterization corpus (rating, leakage, breakdown, cracking, mechanics).
+
+### Standards
+- [[iec-60384]] — IEC 60384 fixed-capacitor family (-1 generic, -21 Class 1, -22 Class 2, -14 X/Y safety); JIS C 5101 identical; measuring conditions, IR form, damp heat, bending.
 
 ### Organizations
 - [[nasa-nepp]] — NASA Electronic Parts and Packaging program; primary public sponsor of BME reliability research.
@@ -179,6 +182,19 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[decoupling-design-rules]] — PDN target impedance, "myth of 3 cap values", same-value-paralleled approach, ESR-controlled damping.
 - [[mlcc-pcb-layout-rules]] — IPC-7351 pad design, anti-tombstoning, flex-zone exclusion, reflow profile.
 - [[s-parameter-de-embedding-mlcc]] — How to separate chip ESL from fixture parasitics; chip-vs-mounting ESL hierarchy.
+
+### Design rules & reliability
+- [[mlcc-design-rule-checklist]] — One-page selection + board-integration checklist (capacitance, voltage, life, board) with worked 10 µF / 3.3 V example.
+- [[mlcc-measurement-conditions]] — IEC vs vendor C / tan δ conditions (1 kHz / 120 Hz, 0.5 vs 1.0 Vrms), de-aging, IR, DWV; why readings differ from datasheets.
+- [[voltage-derating-mlcc]] — What counts as applied voltage; vendor (none / Murata 80 %), NASA 0.60, ESA 60→40 %; "50 %" is folklore; field not voltage.
+- [[ripple-current-self-heating]] — ΔT < 20 °C at 25 °C ambient; ΔT = I²·ESR·R_th; X7R ambient ≤ 105 °C at full rise; AC V_rms < U_R/(2√2).
+- [[surge-esd-robustness-mlcc]] — No MLCC surge rating; DWV is a screen; hot-plug ≈ 2 × V_in; AEC-Q200-002 ESD classes; small C takes the gun voltage.
+- [[high-voltage-and-safety-mlcc]] — Surface arc-over, slots/coating, ArcShield/HVArc Guard, IEC 60384-14 X/Y impulse levels.
+- [[accelerated-life-testing-mlcc]] — HALT window, voltage vs temperature acceleration, failure criteria, two-mode Weibull, n 3–9 / Ea 0.9–2.2 eV spread, FIT via χ².
+- [[humidity-reliability-mlcc]] — 85/85, HSSLV 1.3 V, HAST; PME Ag dendrites vs BME; Ag-epoxy termination migration; coating; whiskers.
+- [[board-flex-cracking-mlcc]] — Bend tests, 2.25 vs 8.2 mm (std vs soft), orientation parallel to break line, 5–10 mm keep-out, depaneling, strain 500/1 000 µε, shock/vibration, placement.
+- [[solder-joint-thermal-cycling-mlcc]] — CTE 9.5–11.5 vs FR-4 ≈ 17–18 ppm/K; AEC 1 000 cycles vs GRM 5; Pb-free fillet cracking by 3 000 cycles.
+- [[soldering-thermal-shock-mlcc]] — Cold vs hot shock, preheat ≥ 150 °C, ΔT limits 40–190 °C by vendor/size, iron and hot-air rules.
 - [[nano-grain-batio3-epsilon-r]] — Quantitative εr vs grain size 5 µm → 10 nm; critical size; dead-layer model.
 
 ## Sources
@@ -264,6 +280,10 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[mlcc-termination-plating-research-notes]] — 2026-11 patent + NASA survey: chamfer, Cu termination firing, Ni/Sn plating (10 docs).
 - [[mlcc-test-sort-packaging-research-notes]] — 2026-11 vendor + NASA survey: test handlers, screening, burn-in, tape & reel (12 docs).
 - [[mlcc-process-equipment-research-notes]] — 2026-11-11 equipment & line-sequence survey for all 10 process steps (~150 patents / maker pages).
+- [[mlcc-standards-measurement-research-notes]] — 2026-12-08 IEC 60384 / JIS / EIA + vendor measuring conditions, de-aging, IR, DWV, damp heat, bending.
+- [[mlcc-electrical-stress-research-notes]] — 2026-12-08 ripple, AC limits, derating (vendor/NASA/ESA), surge, ESD, HV & safety (35 sources).
+- [[mlcc-life-humidity-reliability-research-notes]] — 2026-12-08 HALT design & extrapolation, FIT, humidity tests, PME/BME migration, whiskers, screening (27 sources).
+- [[mlcc-board-level-reliability-research-notes]] — 2026-12-08 board flex, solder fatigue, soldering thermal shock, shock/vibration, placement, coatings (19 sources).
 
 ### Patents
 - [[us-4115493-murata-sakabe-1978-bme-foundational]] — Sakabe & Seno 1978; the foundational Ca-doped BaTiO₃ non-reducing dielectric that enabled Ni-electrode MLCC; expired 1997. Composition `{(Ba₁₋ₓCaₓ)O}ₘ(Ti₁₋ᵧZrᵧ)O₂` with m=1.005-1.03, x=0.02-0.22.

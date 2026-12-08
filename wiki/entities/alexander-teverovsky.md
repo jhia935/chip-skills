@@ -2,7 +2,8 @@
 title: Alexander Teverovsky
 type: entity
 created: 2026-06-05
-updated: 2026-06-05
+updated: 2026-12-08
+importance: high
 sources:
   - gsfc-mlcc-space-spec-requirements.md
 tags:

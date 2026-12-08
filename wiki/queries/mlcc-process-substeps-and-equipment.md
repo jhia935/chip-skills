@@ -2,7 +2,9 @@
 title: MLCC Process — Sub-steps and Equipment per Sub-step
 type: query
 created: 2026-11-10
-updated: 2026-11-11
+updated: 2026-12-08
+importance: medium
+status: complete
 sources:
   - resources/manufacturing/10-powder-and-slurry.md
   - resources/manufacturing/20-tape-casting.md
@@ -99,7 +101,7 @@ tags:
 ## 15–16. Test, sort, packaging ([[production-test-and-screening-mlcc]])
 | Sub-step | Equipment |
 |---|---|
-| (Class II) de-aging bake for reference measurement | Oven (150 °C) |
+| (Class II) [[mlcc-measurement-conditions\|de-aging]] bake for reference measurement | Oven (150 °C) |
 | C/DF, IR, flash test + binning | Rotary test handler (e.g. Allegro XP class) with LCR meters and source-measure units |
 | Visual inspection | Optical/AOI image-inspection system |
 | High-rel screens | Burn-in ovens with current-monitored racks; C-SAM (acoustic microscope) |

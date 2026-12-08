@@ -2,7 +2,7 @@
 title: TDK Corporation
 type: entity
 created: 2026-05-19
-updated: 2026-06-24
+updated: 2026-12-08
 sources: []
 tags:
   - company
@@ -30,7 +30,7 @@ Founded 1935 (originally TDK Corporation, originally Tokyo Denki Kagaku Kogyo). 
 
 ### Specialty
 
-- **CKG** — open-mode design for flex-crack mitigation (analogous to [[us-8713770-kemet-flex-crack-voids|KEMET's FO-CAP]]). Single-digit size code.
+- **CKG** — open-mode design for [[board-flex-cracking-mlcc|flex-crack]] mitigation (analogous to [[us-8713770-kemet-flex-crack-voids|KEMET's FO-CAP]]). Single-digit size code.
 - **CNA** — soft-termination / flexible-termination for board-flex protection.
 - **CeraLink** — **anti-ferroelectric capacitors** for high-current power electronics. PbLaZrTi (PLZT)-based — NOT BaTiO₃-family. Sub-MHz switching DC-link replacement for electrolytic caps. From EPCOS heritage.
 

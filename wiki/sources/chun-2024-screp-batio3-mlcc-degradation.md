@@ -2,7 +2,7 @@
 title: "Chun et al. 2024 — Thermal Activation Energy on Electrical Degradation in BaTiO₃ MLCC"
 type: source
 created: 2026-05-29
-updated: 2026-06-13
+updated: 2026-12-08
 sources:
   - chun-2024-screp-batio3-mlcc-degradation.md
 tags:
@@ -45,7 +45,7 @@ The forward-prediction with default ε_r = 3000 doesn't fit — the implied N_a 
 
 ## Reliability findings (paper's primary contribution)
 
-The paper focuses on a **non-Arrhenius behavior** in lifetime estimation during HALT for X7R MLCCs — the conventional single-mode Arrhenius / Prokopowicz-Vaskas model under-predicts measured time-to-failure for these modern thin-layer parts (consistent with [[nasa-general-reliability-model-ni-batio3|Liu 2014's two-mode framework]]). Activation energies for the slow-degradation mode fall in the 1.0–1.5 eV range — close to the wiki's existing range from earlier NEPP work.
+The paper focuses on a **non-Arrhenius behavior** in lifetime estimation during [[accelerated-life-testing-mlcc|HALT]] for X7R MLCCs — the conventional single-mode Arrhenius / Prokopowicz-Vaskas model under-predicts measured time-to-failure for these modern thin-layer parts (consistent with [[nasa-general-reliability-model-ni-batio3|Liu 2014's two-mode framework]]). Activation energies for the slow-degradation mode fall in the 1.0–1.5 eV range — close to the wiki's existing range from earlier NEPP work.
 
 ## Implications for the simulator
 

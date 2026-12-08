@@ -2,7 +2,7 @@
 title: "US 8,713,770 — Prymak (KEMET) — Flex-Crack Mitigation Voids in MLCC (2014)"
 type: source
 created: 2026-05-27
-updated: 2026-05-27
+updated: 2026-12-08
 sources: []
 tags:
   - patent
@@ -12,7 +12,7 @@ importance: medium
 
 # US 8,713,770 — KEMET's flex-crack-mitigation void design (Prymak, 2014)
 
-A different angle on the [[failure-modes-mlcc|flex-crack failure mode]]: instead of suppressing cracks, **route them**. Prymak's invention prints sacrificial-material patterns into the MLCC's green stack that vaporise during firing, leaving precisely shaped voids that **channel any flex crack toward a non-active region of the chip** — where the crack can't short two opposing electrodes and cause electrical failure.
+A different angle on the [[failure-modes-mlcc|flex-crack failure mode]]: instead of suppressing cracks, **route them**. Prymak's invention prints sacrificial-material patterns into the MLCC's green stack that vaporise during firing, leaving precisely shaped voids that **channel any [[board-flex-cracking-mlcc|flex crack]] toward a non-active region of the chip** — where the crack can't short two opposing electrodes and cause electrical failure.
 
 This is the engineering reasoning behind KEMET's "Open Mode" / FO-CAP product line, which complements the FT-CAP soft-termination approach.
 

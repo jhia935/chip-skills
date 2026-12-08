@@ -2,7 +2,8 @@
 title: Gaku Okuma
 type: entity
 created: 2026-05-31
-updated: 2026-05-31
+updated: 2026-12-08
+importance: low
 sources:
   - okuma-2021-mlcc-electrode-nanoct.md
 tags:

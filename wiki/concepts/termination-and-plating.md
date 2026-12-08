@@ -2,7 +2,7 @@
 title: Termination & Plating (External Electrode Stack)
 type: concept
 created: 2026-05-19
-updated: 2026-11-10
+updated: 2026-12-08
 status: complete
 importance: medium
 sources:
@@ -67,7 +67,7 @@ For **PME parts** ([[bme-vs-pme|legacy noble-metal electrode]]): the termination
 - **Cu + Ni + Sn (full stack)**: Ni is a slow-diffusion barrier that limits Cu-Sn IMC growth; Sn provides clean solderability; Cu provides bulk conductivity and mechanical anchor.
 
 ## Flexible (soft) termination variants
-For flex-crack mitigation ([[failure-modes-mlcc]]), some manufacturers insert a **conductive epoxy layer** between Cu and Ni barrier:
+For [[board-flex-cracking-mlcc|flex-crack]] mitigation ([[failure-modes-mlcc]]), some manufacturers insert a **conductive epoxy layer** between Cu and Ni barrier:
 - KEMET FT-CAP
 - TDK soft-termination CC-Cap
 - Murata GRT series

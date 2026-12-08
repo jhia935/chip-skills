@@ -2,7 +2,7 @@
 title: "NASA GSFC MLCC Space Specs — S-311-P-838 / S-311-P-829 / EEE-INST-002"
 type: source
 created: 2026-06-05
-updated: 2026-06-05
+updated: 2026-12-08
 sources:
   - gsfc-mlcc-space-spec-requirements.md
 tags:
@@ -37,7 +37,7 @@ Builds on [[mil-prf-32535-spec|MIL-PRF-32535]] and adds two structural gates the
 Mirrors [[mil-prf-123-spec|MIL-PRF-123]]: min d 0.8 mil (≤50 V) / 1.0 mil (100 V), with a per-type Table I (X7R thinner at low V: 0.25–0.4 mil @5–6.3 V). **Max K = 4000 (X7R) / 100 (NP0)**, void ≤50 %, no layer cap, no PRVT (BME-only). Covers reverse-geometry low-inductance styles (0306/0508/0612/0912), 5–100 V.
 
 ## EEE-INST-002 — derating
-Ceramic (CCR/CKS/CKR/CDR): **voltage-derate factor 0.60, max ambient 110 °C**, applied to (DC + peak AC ripple). For <10 Vdc applications, use parts rated **≥100 Vdc** (Level 1; Level 2 may use <100 V with MIL-PRF-123 Group B HSSLV). No thickness/K/margin geometry rules — those live in 838/829.
+Ceramic (CCR/CKS/CKR/CDR): **voltage-derate factor 0.60, max ambient 110 °C**, applied to (DC + peak AC ripple). For <10 Vdc applications, use parts rated **≥100 Vdc** (Level 1; Level 2 may use <100 V with MIL-PRF-123 Group B [[humidity-reliability-mlcc|HSSLV]]). No thickness/K/margin geometry rules — those live in 838/829.
 
 ## Cross-references
 - [[mil-prf-32535-spec]] / [[mil-prf-123-spec]] — the DoD specs these extend

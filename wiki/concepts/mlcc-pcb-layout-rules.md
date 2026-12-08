@@ -2,12 +2,13 @@
 title: MLCC PCB Layout & Mechanical Handling Rules
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-08
 status: complete
 importance: medium
 sources:
   - kemet-mlcc-design-and-characteristics.md
   - psma-ceramic-capacitor-basics.md
+  - mlcc-board-level-reliability-research-notes.md
 tags:
   - paper
 ---
@@ -62,13 +63,19 @@ Practical:
 
 ### Flex-zone exclusion (for boards that flex)
 Standard MLCCs ([[failure-modes-mlcc|flex-crack-prone]] above 0805):
-- **No MLCCs within 5 mm** of board cutouts, panel-tab break-points, mounting screws (the high-stress zones).
-- **No MLCCs parallel to board flex axis** for cases ≥ 1206 — orient perpendicular so the chip length compresses, not bends.
+- **Keep MLCCs 5–10 mm away** from board edges, cutouts, panel-tab break-points, mounting screws and connectors (Knowles 5 mm stress zone, AVX ≥ 5.1 mm, Murata "10 mm or more"; [[board-flex-cracking-mlcc]]).
+- **Orient the long axis parallel to the bend / break line** (Murata position D, Knowles: parallel to the PCB edge), so the board bend runs across the short dimension of the chip.
+
+> [!warning] Contradiction: orientation vs the flex axis
+> This page previously said "No MLCCs parallel to board flex axis for cases ≥ 1206 — orient perpendicular". Murata's FEM ranking and Knowles both put the chip's long axis **parallel** to the break line or board edge ([[mlcc-board-level-reliability-research-notes]]). The old wording was ambiguous at best and inverted at worst; follow the vendor figures. The keep-out was also given as a flat 5 mm; sources range 5–10 mm.
 - For 1812 / 2220 cases in flex-prone designs, **mandate soft-termination** or open-mode designs ([[failure-modes-mlcc]] mitigation levels 2–3).
 
 ### Thermal-shock zones
 Hand-soldering / wave-soldering creates large local ΔT. Mitigations:
-- **Pre-heat the assembly** to within 80 °C of the soldering iron temperature before contact.
+- **Pre-heat the assembly to ≥ 150 °C** and keep the solder-to-part ΔT within the vendor limit (Murata reflow ≤ 190 °C for 0603–1206, ≤ 130 °C for 1210; hand-solder limits 40–150 °C by vendor and size). See [[soldering-thermal-shock-mlcc]].
+
+> [!warning] Contradiction: preheat rule
+> This page previously said to pre-heat "to within 80 °C of the soldering iron temperature". No source found gives 80 °C; limits range 40–190 °C, and most guidance says preheat ≥ 150 °C ([[mlcc-board-level-reliability-research-notes]]).
 - **Don't touch the chip body** with the soldering iron — only the pad.
 - **Larger case sizes more sensitive** to thermal shock (more thermal-expansion mismatch). 1812 / 2220 in high-thermal-shock environments need flex termination.
 

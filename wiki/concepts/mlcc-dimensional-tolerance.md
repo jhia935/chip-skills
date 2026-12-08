@@ -2,7 +2,7 @@
 title: MLCC Dimensional Tolerance (L / W / T)
 type: concept
 created: 2026-05-31
-updated: 2026-11-10
+updated: 2026-12-08
 sources:
   - okuma-2021-mlcc-electrode-nanoct.md
   - avx-automotive-kam-kaf-dimensions.md
@@ -78,4 +78,4 @@ The diced L/W are *fired* dimensions; the *green* print pattern is larger and sh
 ## References
 
 - [[okuma-2021-mlcc-electrode-nanoct]] — fired vs green / in-plane shrinkage
-- EIA RS-198, IEC 60384-1/-21/-22, JIS C 5101 (dimensional-tolerance standards)
+- EIA RS-198, [[iec-60384|IEC 60384-1]]/-21/-22, JIS C 5101 (dimensional-tolerance standards)

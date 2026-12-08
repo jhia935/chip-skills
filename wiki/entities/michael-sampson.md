@@ -2,7 +2,8 @@
 title: Michael J. Sampson
 type: entity
 created: 2026-06-05
-updated: 2026-06-05
+updated: 2026-12-08
+importance: low
 sources:
   - nasa-gsfc-liu-mlcc-construction-2011.md
 tags:

@@ -2,7 +2,7 @@
 title: Yageo
 type: entity
 created: 2026-05-19
-updated: 2026-05-20
+updated: 2026-12-08
 sources:
   - aec-q200-rev-e-2023.md
 tags:
@@ -29,7 +29,7 @@ Yageo + KEMET combined is the **third-largest MLCC supplier globally** by unit v
 - **AC HiCap**: high-capacitance automotive (>1 µF).
 - **AC HiTemp**: X8L / X8R high-temperature subline.
 
-All AEC-Q200 qualified + MIL-STD-020D moisture-resistance tested. Operating envelope **−55 °C to +150 °C** for X8R parts. 1000 h at 85 °C / 85 % RH humidity-bias tested.
+All AEC-Q200 qualified + MIL-STD-020D moisture-resistance tested. Operating envelope **−55 °C to +150 °C** for X8R parts. 1000 h at [[humidity-reliability-mlcc|85 °C / 85 % RH]] humidity-bias tested.
 
 ## KEMET-branded continuation
 Within Yageo, the KEMET brand continues to sell:

@@ -2,7 +2,7 @@
 title: Piezoelectricity in BaTiO₃ MLCC
 type: concept
 created: 2026-05-27
-updated: 2026-11-10
+updated: 2026-12-08
 sources:
   - covaci-gontean-2022-singing-mlcc.md
 tags:
@@ -25,7 +25,7 @@ Piezoelectricity is the linear effect; electrostriction is the quadratic effect.
 
 - A part being measured for the first time after manufacture shows small piezo response
 - The same part after [[aging-class-2|aging]] in service shows larger response
-- The same part after de-aging above T_C resets
+- The same part after [[mlcc-measurement-conditions|de-aging]] above T_C resets
 
 ## Relation to TCC × AC coupling
 

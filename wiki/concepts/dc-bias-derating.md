@@ -2,7 +2,7 @@
 title: DC Bias Derating (VCC)
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -78,7 +78,7 @@ Class-generic `(E₀, p)` underestimates the bias robustness of modern engineere
 Bulk-ceramic measurements systematically **under-state** finished-MLCC bias loss because the MLCC's thinner dielectric concentrates field near the electrode interfaces (Hwang 2024: bulk −17 % vs MLCC −28 %, same composition at 4 kV/mm).
 
 ## Recovery
-The VCC effect is **reversible**: removing the bias allows capacitance to recover, immediately for the "instant VCC" part and slowly (hours to days) for any [[dc-bias-aging]] component. Full recovery requires de-aging above [[curie-temperature]].
+The VCC effect is **reversible**: removing the bias allows capacitance to recover, immediately for the "instant VCC" part and slowly (hours to days) for any [[dc-bias-aging]] component. Full recovery requires [[mlcc-measurement-conditions|de-aging]] above [[curie-temperature]].
 
 ## Temperature dependence of f_V (the f_V vs T axis)
 

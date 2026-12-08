@@ -2,7 +2,7 @@
 title: "Samsung Electro-Mechanics — CL Series General-Purpose MLCC Datasheet"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/market/samsung-cl-series-mlcc-ds.md
 tags:
@@ -39,7 +39,7 @@ A comprehensive series datasheet that doubles as a vocabulary reference. Contain
 ## Why this source is high-importance
 1. It is the only vendor source we have with **explicit dimensional and thickness-option tables** — needed to derive `H_max` and `m_end / m_side` for the simulator.
 2. Letter-code tables are a Rosetta Stone for parsing other vendor part numbers.
-3. Test conditions (250 % withstand, 1 mm flex, etc.) are the verbatim AEC-Q200 / IEC 60384-style limits the simulator should mirror.
+3. Test conditions (250 % withstand, 1 mm flex, etc.) are the verbatim AEC-Q200 / [[iec-60384|IEC 60384]]-style limits the simulator should mirror.
 
 ## Concepts discussed
 - [[mlcc-capacitance-equation]] (implicit)

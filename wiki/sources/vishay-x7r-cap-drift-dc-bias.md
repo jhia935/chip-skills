@@ -2,7 +2,7 @@
 title: "Vishay — Time-Dependent Capacitance Drift of X7R MLCCs Under Constant DC Bias"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/design-rules/vishay-x7r-cap-drift-dc-bias.md
 tags:
@@ -19,7 +19,7 @@ importance: high
 
 ## Summary
 
-A white paper documenting the **DC-bias-accelerated aging** phenomenon: that prolonged exposure to a DC bias voltage produces capacitance drift over time that is much larger than the well-known VCC effect plus normal log-decade aging combined. Tests were on 0603 X7R 100 nF, 50 V MLCCs from Vishay and three competitors at 40 % (20 V_dc, 2.5 V/µm) and 100 % (50 V_dc, 6 V/µm) rated voltage for 1000 hours. Competing parts lost more than **20 % over the 1000-h test** at 40 % rated and proceeded faster at 100 % rated, **far exceeding** the 1–2 %/decade normal aging rate (some near 10 %/decade). Vishay's part remained ~5 % drift only at 40 % rated, but lost its advantage by 1000 h at 100 % rated. Recovery after bias removal was much faster for Vishay; competitors took 50–1000 h to recover to 95 % at room temperature. **All parts** recovered fully at 150 °C × 1 h thermal de-aging.
+A white paper documenting the **DC-bias-accelerated aging** phenomenon: that prolonged exposure to a DC bias voltage produces capacitance drift over time that is much larger than the well-known VCC effect plus normal log-decade aging combined. Tests were on 0603 X7R 100 nF, 50 V MLCCs from Vishay and three competitors at 40 % (20 V_dc, 2.5 V/µm) and 100 % (50 V_dc, 6 V/µm) rated voltage for 1000 hours. Competing parts lost more than **20 % over the 1000-h test** at 40 % rated and proceeded faster at 100 % rated, **far exceeding** the 1–2 %/decade normal aging rate (some near 10 %/decade). Vishay's part remained ~5 % drift only at 40 % rated, but lost its advantage by 1000 h at 100 % rated. Recovery after bias removal was much faster for Vishay; competitors took 50–1000 h to recover to 95 % at room temperature. **All parts** recovered fully at 150 °C × 1 h thermal [[mlcc-measurement-conditions|de-aging]].
 
 ## Key points / numerical data
 

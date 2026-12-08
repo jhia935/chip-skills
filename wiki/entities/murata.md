@@ -2,7 +2,7 @@
 title: Murata Manufacturing Co., Ltd.
 type: entity
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - psma-ceramic-capacitor-basics.md
   - murata-grm-series-tcc-data.md
@@ -32,7 +32,7 @@ The largest MLCC manufacturer in the world (Japan, HQ Nagaokakyo, Kyoto). The te
 WO2024247128A1 (filed May 2023, published Dec 2024) — BaTiO₃ with rare-earth `Re` + first-additive `Me` minor components. Indicates active dopant engineering ([[core-shell-batio3]]) is still the competitive frontier.
 
 ## Role in the public reliability literature
-Murata supplied the HALT data used by Donhang Liu ([[donhang-liu]]) to validate the `MTTF ∝ (d/r̄)^n` scaling — see [[nasa-nepp-bme-mlcc-reliability]] Figure 7. Strong public claim that "voltage per grain boundary" is the invariant reliability metric.
+Murata supplied the [[accelerated-life-testing-mlcc|HALT]] data used by Donhang Liu ([[donhang-liu]]) to validate the `MTTF ∝ (d/r̄)^n` scaling — see [[nasa-nepp-bme-mlcc-reliability]] Figure 7. Strong public claim that "voltage per grain boundary" is the invariant reliability metric.
 
 ## See also
 - [[murata-grm-series]]

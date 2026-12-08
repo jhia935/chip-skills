@@ -2,7 +2,7 @@
 title: KEMET
 type: entity
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - kemet-mlcc-design-and-characteristics.md
   - psma-ceramic-capacitor-basics.md
@@ -22,7 +22,7 @@ A US-headquartered passive-component manufacturer, acquired by [[yageo]] in 2020
 - **Floating-electrode / open-mode** designs for fail-open behavior.
 
 ## Public reference value
-The KEMET / PSMA training decks ([[kemet-mlcc-design-and-characteristics]], [[psma-ceramic-capacitor-basics]]) are the canonical open reference for MLCC construction, EIA classification tables, BME dielectric thickness progression, failure modes, and flex-crack mitigation hierarchy. Authored by Wilmer Companioni.
+The KEMET / PSMA training decks ([[kemet-mlcc-design-and-characteristics]], [[psma-ceramic-capacitor-basics]]) are the canonical open reference for MLCC construction, EIA classification tables, BME dielectric thickness progression, failure modes, and [[board-flex-cracking-mlcc|flex-crack]] mitigation hierarchy. Authored by Wilmer Companioni.
 
 ## See also
 - [[failure-modes-mlcc]]

@@ -2,7 +2,7 @@
 title: MLCC Acoustic Noise ("Singing Capacitors")
 type: concept
 created: 2026-05-27
-updated: 2026-11-10
+updated: 2026-12-08
 sources:
   - covaci-gontean-2022-singing-mlcc.md
 tags:
@@ -40,6 +40,7 @@ where `V_cb` is PCB vibration RMS velocity.
 - [[ac-voltage-coefficient-mlcc]] — sibling small-signal manifestation
 - [[soft-termination-mlcc]] — mitigation
 - [[covaci-gontean-2022-singing-mlcc]] — review
+- [[mlcc-design-rule-checklist]]
 
 ## References
 

@@ -2,7 +2,7 @@
 title: Curie Temperature (T_C)
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -19,7 +19,7 @@ The temperature above which a ferroelectric material loses its spontaneous polar
 ## Why T_C matters for MLCC engineering
 1. **Sets the operating envelope** for Class II / III dielectrics. Below T_C: ferroelectric, all the [[dc-bias-derating|VCC]], [[aging-class-2|aging]], piezoelectric effects apply. Above T_C: linear paraelectric, εr drops to the intra-domain value (~1500 vs 5000+ in the peak), but no aging.
 2. **Causes the [[cubic-tetragonal-transition|εr peak]] at T_C** — εr can spike to 9000–15 000 right at T_C in undoped BaTiO₃ (the diverging soft-mode susceptibility). This is the **Curie-Weiss singularity**.
-3. **Defines the "aging clock reset" temperature**: heating any Class II part above T_C for 1 h randomizes the domain structure, fully recovering all aging and DC-bias-aging losses. Reflow soldering does this for solder joints near 150 °C; deliberate "de-aging" anneals run at the same condition.
+3. **Defines the "aging clock reset" temperature**: heating any Class II part above T_C for 1 h randomizes the domain structure, fully recovering all aging and DC-bias-aging losses. Reflow soldering does this for solder joints near 150 °C; deliberate "[[mlcc-measurement-conditions|de-aging]]" anneals run at the same condition.
 
 ## Curie-Weiss law
 For a ferroelectric above T_C:

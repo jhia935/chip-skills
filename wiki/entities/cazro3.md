@@ -2,7 +2,7 @@
 title: Calcium Zirconate (CaZrO₃)
 type: entity
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - escies-bme-mlcc-high-reliability.md
   - rohm-ceramic-cap-app-note.md
@@ -26,7 +26,7 @@ A paraelectric perovskite oxide. The base dielectric for **modern BME C0G** MLCC
 [[escies-bme-mlcc-high-reliability]] documents:
 - BME C0G with CaZrO₃: εr ≈ 31, dielectric thickness 7.0 µm achievable.
 - Legacy PME C0G with BaNd-titanate (BNT): εr ≈ 70, dielectric thickness 11.6 µm.
-- For the same case-size and rated V, BME C0G (CaZrO₃) gives higher cap because of thinner d and more layers — **2× thinner, more than 13× longer HALT MTTF** at 175 °C / 400 V.
+- For the same case-size and rated V, BME C0G (CaZrO₃) gives higher cap because of thinner d and more layers — **2× thinner, more than 13× longer [[accelerated-life-testing-mlcc|HALT]] MTTF** at 175 °C / 400 V.
 - BME C0G has **higher IR at high T** (>120 °C, IR even rises) — direct consequence of the wide-band-gap and tight O-binding.
 
 ## Compositional tailoring

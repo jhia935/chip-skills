@@ -2,7 +2,7 @@
 title: X5R (Class II Lower-Temp Dielectric)
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-08
 status: complete
 importance: medium
 sources:
@@ -42,7 +42,7 @@ The mechanism: X5R formulations sit closer to the bulk BaTiO₃ Curie peak (no e
 ## When NOT to use X5R
 - Automotive (T_max routinely exceeds 85 °C)
 - Industrial high-T (steel mill electronics, oil/gas)
-- Anywhere ambient + self-heating could push the part past 85 °C
+- Anywhere ambient + [[ripple-current-self-heating|self-heating]] could push the part past 85 °C
 - **High-reliability** apps: the looser aging spec compounds with DC-bias-aging
 
 ## ROHM size/V_r comparison (10 µF / B-char ≈ X7R; lessons apply to X5R too)

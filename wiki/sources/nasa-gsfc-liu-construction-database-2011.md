@@ -2,7 +2,7 @@
 title: "Liu & Sampson 2011 — NASA GSFC MLCC Construction / DPA Database"
 type: source
 created: 2026-06-05
-updated: 2026-06-05
+updated: 2026-12-08
 sources:
   - nasa-gsfc-liu-mlcc-construction-2011.md
 tags:
@@ -67,7 +67,7 @@ Tables IV/V (+ [CARTS 2012](https://nepp.nasa.gov/files/24291/carts2012_liu_bati
 
 | ID | electrode | d µm | grain µm | grains/layer |
 |---|---|---|---|---|
-| A08X22525 | BME | 3.5 | 0.31 | 11.3 (all shorted in HALT) |
+| A08X22525 | BME | 3.5 | 0.31 | 11.3 (all shorted in [[accelerated-life-testing-mlcc\|HALT]]) |
 | B06X22425 | BME | 4.2 | 0.34 | 12.4 |
 | C06X10525 | BME | 3.1 | 0.44 | 7.1 |
 | A06X10425 | BME | 7.6 | 0.47 | 16.2 |

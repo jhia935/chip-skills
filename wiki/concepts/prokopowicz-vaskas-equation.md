@@ -2,12 +2,13 @@
 title: Prokopowicz-Vaskas Equation
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 status: complete
 importance: medium
 sources:
   - nasa-nepp-bme-mlcc-reliability.md
   - nasa-time-dependent-ir-2013-prb.md
+  - mlcc-life-humidity-reliability-research-notes.md
 tags:
   - paper
 ---
@@ -47,7 +48,10 @@ So P-V is the **temperature-only Arrhenius reduction** of the full Heywang-Jonke
    t_\text{use} \;=\; t_\text{HALT} \cdot \left(\frac{V_\text{HALT}}{V_\text{use}}\right)^n \exp\!\left[\frac{E_a}{k}\!\left(\frac{1}{T_\text{HALT}} - \frac{1}{T_\text{use}}\right)\right]
    $$
 2. **Comparing parts**: a part with lower `n` or `E_a` will fail relatively faster at high stress and relatively slower at low stress vs a part with higher exponents (= overall more sensitive to acceleration).
-3. **Production screening**: HALT at 2× rated V × max T for 1000 h is the AEC-Q200 operational-life test ([[aec-q200-rev-e-2023]]).
+3. **Qualification / screening**: AEC-Q200 operational life is **1 × rated voltage** at max rated temperature for 1000 h ([[aec-q200-rev-e-2023]]); 2 × U_R at 125 °C is the MIL/ESCC life and burn-in level. Test-design practice, failure criteria and the measured spread of n (3–9) and Ea (0.9–2.2 eV) are in [[accelerated-life-testing-mlcc]].
+
+> [!warning] Contradiction: AEC-Q200 operating-life voltage
+> This page previously said AEC-Q200 operational life is "HALT at 2× rated V × max T for 1000 h". AEC-Q200 Rev E Table 2 #8 specifies rated voltage at max rated temperature for 1000 h; Vishay and NASA (Liu) quote the same 1×. 2× U_R is the MIL-PRF-123 / ESCC level and some vendor extensions ([[mlcc-life-humidity-reliability-research-notes]]).
 
 ## Failure: BME mixed-mode parts
 For modern BME parts, the single-mode P-V **over-predicts** MTTF because the catastrophic mode (defect-driven, exponential in field) and the slow-degradation mode (vacancy-electromigration, exponential in 1/T) have different acceleration factors. Liu's measured discrepancy: predicted 2111 h vs measured 318 h = **6.6× over-prediction** at one specific BME sample condition.

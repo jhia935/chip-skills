@@ -2,7 +2,7 @@
 title: Decoupling Capacitor Design Rules (PDN Target Impedance)
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -120,6 +120,8 @@ The simulator's design-rule output should be:
 - [[vendor-spice-models]]
 - [[kyocera-avx-esr-esl-decoupling]]
 - [[mlcc-pcb-layout-rules]]
+- [[ripple-current-self-heating]]
+- [[mlcc-design-rule-checklist]]
 
 ## References
 - [[kyocera-avx-esr-esl-decoupling]] — Cain CARTS 1997

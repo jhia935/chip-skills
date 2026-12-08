@@ -2,7 +2,7 @@
 title: BME C0G (KEMET)
 type: entity
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - escies-bme-mlcc-high-reliability.md
 tags:
@@ -22,7 +22,7 @@ For 25–30 years C0G/NP0 was the **PME holdout** even as Class II went BME: the
 |---|---|---|
 | Dielectric constant | ~70 | ~31 |
 | Dielectric layer thickness (1206 / 10 nF) | 11.6 µm | 7.0 µm |
-| HALT MTTF (175 °C, 400 V) | 62.6 min | **869.6 min** |
+| [[accelerated-life-testing-mlcc\|HALT]] MTTF (175 °C, 400 V) | 62.6 min | **869.6 min** |
 | BDV at 150 °C | (lower) | > 200 V/µm |
 | IR @ 200 °C | typical drop | rises (CaZrO₃ wide-bandgap) |
 

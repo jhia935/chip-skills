@@ -2,7 +2,7 @@
 title: "Hernández-López et al. 2018 — KEMET X7R MLCC Reliability During HALT"
 type: source
 created: 2026-05-29
-updated: 2026-05-29
+updated: 2026-12-08
 sources:
   - hernandez-lopez-2018-kemet-x7r-halt.md
 tags:
@@ -13,7 +13,7 @@ importance: medium
 
 # Hernández-López et al. 2018 — Reliability of X7R Multilayer Ceramic Capacitors During High Accelerated Life Testing (HALT)
 
-**Source**: Hernández-López, A. M., et al. (2018). **Reliability of X7R Multilayer Ceramic Capacitors During High Accelerated Life Testing (HALT)**. *Materials*, **11** (10), 1900.
+**Source**: Hernández-López, A. M., et al. (2018). **Reliability of X7R Multilayer Ceramic Capacitors During High Accelerated Life Testing ([[accelerated-life-testing-mlcc|HALT]])**. *Materials*, **11** (10), 1900.
 DOI: [10.3390/ma11101900](https://doi.org/10.3390/ma11101900)
 Open access via [PMC6213711](https://pmc.ncbi.nlm.nih.gov/articles/PMC6213711/).
 

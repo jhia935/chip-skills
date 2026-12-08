@@ -2,7 +2,7 @@
 title: "NASA NEPP — Reliability of Multilayer Ceramic Capacitors with Base-Metal Electrodes"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/literature/nasa-nepp-bme-mlcc-reliability.md
 tags:
@@ -46,7 +46,7 @@ The single most useful synthesis for an MLCC reliability simulator. Liu builds a
 ## Entities mentioned
 - [[donhang-liu]] — author
 - [[nasa-nepp]] — funding program
-- [[murata]] — provided HALT data for grain-size analysis
+- [[murata]] — provided [[accelerated-life-testing-mlcc|HALT]] data for grain-size analysis
 - [[intel]] — 2010 report of BaTiO₃ MLCC life degradation as `d` shrinks
 
 ## Concepts discussed

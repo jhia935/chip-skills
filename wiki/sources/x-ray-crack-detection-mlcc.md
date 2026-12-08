@@ -2,7 +2,7 @@
 title: "Andersson & Ingman et al. — Detection of Cracks in MLCCs by X-ray Imaging (2016)"
 type: source
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-12-08
 sources:
   - resources/literature/x-ray-crack-detection-mlcc.md
 tags:
@@ -34,7 +34,7 @@ Establishes the **inherent limit of X-ray** for MLCC crack FA: a tight, unopened
 
 ## Concepts discussed
 - [[mlcc-failure-analysis-techniques]]
-- [[failure-modes-mlcc]] (flex crack)
+- [[failure-modes-mlcc]] ([[board-flex-cracking-mlcc|flex crack]])
 - [[soft-termination-mlcc]] (flex-crack mitigation context)
 
 ## References

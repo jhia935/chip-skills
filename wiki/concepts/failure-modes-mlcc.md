@@ -2,7 +2,7 @@
 title: MLCC Failure Modes
 type: concept
 created: 2026-05-19
-updated: 2026-06-24
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -71,6 +71,14 @@ The simulator should flag:
 
 ## Finding these defects
 Detection and root-cause methods (C-SAM, X-ray/CT, DPA cross-section, functional acoustic screening, electrical) are cataloged on [[mlcc-failure-analysis-techniques]]. Key principle: a defect's **openness** decides the modality — tightly closed cracks/delaminations need acoustic methods, not X-ray.
+
+## Design-rule and reliability pages
+- Flex, placement, shock: [[board-flex-cracking-mlcc]]
+- Solder fatigue and soldering shock: [[solder-joint-thermal-cycling-mlcc]], [[soldering-thermal-shock-mlcc]]
+- Humidity, migration, whiskers: [[humidity-reliability-mlcc]]
+- Life testing and extrapolation: [[accelerated-life-testing-mlcc]]
+- Electrical overstress: [[surge-esd-robustness-mlcc]], [[ripple-current-self-heating]]
+- Checklist: [[mlcc-design-rule-checklist]]
 
 ## References
 - [[kemet-mlcc-design-and-characteristics]]

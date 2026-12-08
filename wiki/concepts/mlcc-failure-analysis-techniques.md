@@ -2,7 +2,7 @@
 title: MLCC Failure Analysis Techniques
 type: concept
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -37,7 +37,7 @@ A tightly closed crack can be **radiographically invisible** (no density contras
 The **preferred method for delamination detection** ([[acoustic-microscopy-tight-delaminations-mlcc]]). An immersion ultrasonic scan images internal interfaces; reflections at a delamination/crack/void invert in phase. Resolves gaps **down to ~0.1 µm**. Limitation: it flags an anomaly but **cannot give root cause** — it still drives a subsequent cut.
 
 ### X-ray (2D radiography and 3D CT)
-Reveals **open cracks, voids, termination disconnects, and electrode registration/overlap** geometry. 3D CT gives orientation-independent virtual sectioning. Quantified in [[x-ray-crack-detection-mlcc]] (300 bent MLCCs): **tightly closed flex cracks are difficult** to see in 2D; CT helps. Same modality used non-destructively for construction metrology (see [[okuma-2021-mlcc-electrode-nanoct]] nano-CT of electrodes, [[electrode-overlap-and-registration]]).
+Reveals **open cracks, voids, termination disconnects, and electrode registration/overlap** geometry. 3D CT gives orientation-independent virtual sectioning. Quantified in [[x-ray-crack-detection-mlcc]] (300 bent MLCCs): **tightly closed [[board-flex-cracking-mlcc|flex cracks]] are difficult** to see in 2D; CT helps. Same modality used non-destructively for construction metrology (see [[okuma-2021-mlcc-electrode-nanoct]] nano-CT of electrodes, [[electrode-overlap-and-registration]]).
 
 ### Optical microscopy + vicinal illumination
 External and (after potting/sectioning) internal inspection. **Vicinal (grazing) illumination** brings out tightly spaced surface cracks that flat lighting washes out; delamination can show as **discoloration** (per [[nasa-cracking-low-voltage-mlcc]]).

@@ -2,7 +2,7 @@
 title: Murata SPICE Library & Sample DC-Bias Curves
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-08
 status: complete
 importance: medium
 sources:
@@ -83,7 +83,7 @@ From [[murata-grm-series-tcc-data]] (the public 2-page reference PDF):
 | 40 | 0 | −40 | −80 |
 | 50 | 0 | **−50** | **−90** |
 
-(Approximate values read from the published curves; vendor measurement conditions: C0G at 1 MHz, X7R/Y5V at 1 kHz.)
+(Approximate values read from the published curves; vendor [[mlcc-measurement-conditions|measurement conditions]]: C0G at 1 MHz, X7R/Y5V at 1 kHz.)
 
 ### Capacitance vs AC voltage (50 V parts)
 | V_AC_rms (V) | C0G | X7R | Y5V |
@@ -126,7 +126,7 @@ Per the GRM data PDF (graphical, family-specific):
 - GRM18 (0603): up to ~ 3 VA at ~ 30 MHz
 - GRM31 (1206): up to ~ 30 VA at ~ 30 MHz
 
-These limit derived from ΔT = 20 °C self-heating constraint.
+These limit derived from ΔT = 20 °C [[ripple-current-self-heating|self-heating]] constraint.
 
 ## How a simulator should use this
 1. **Class-level f_VCC fit** from the GRM Series data: X7R 0805 50 V drops to −50 % at 50 V_DC (rated) — calibrates the simulator's `f_VCC` sigmoid for X7R.

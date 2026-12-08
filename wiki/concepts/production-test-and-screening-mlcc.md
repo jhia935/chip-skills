@@ -2,7 +2,7 @@
 title: Production Test, Sort, Screening & Packaging of MLCCs
 type: concept
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-12-08
 sources:
   - resources/manufacturing/80-test-sort-and-packaging.md
 tags:
@@ -88,6 +88,8 @@ The model in [nepp-guidelines-2012] equates 96 h at 125 °C and 2×V_R to more t
 ## Cross-references
 - [[insulation-resistance]] · [[dielectric-breakdown]] · [[aging-class-2]] · [[weibull-distribution]]
 - [[termination-and-plating]] (upstream) · [[failure-modes-mlcc]] · [[mlcc-failure-analysis-techniques]]
+- [[mlcc-measurement-conditions]] — IEC/vendor measuring conditions, DWV, IR
+- [[accelerated-life-testing-mlcc]] — burn-in voltage and PDA
 
 ## References
 - [[mlcc-test-sort-packaging-research-notes]]

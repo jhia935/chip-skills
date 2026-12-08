@@ -2,7 +2,7 @@
 title: "PSMA / KEMET — Ceramic Capacitor Basics (MLCCs Design and Characteristics)"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/design-rules/psma-ceramic-capacitor-basics.md
 tags:
@@ -28,7 +28,7 @@ The most quantitatively dense of the foundational sources. Covers the full MLCC 
 - DC bias example: 1210 vs 0805, X7R, 10 µF, 6.3 V — the smaller case loses ~60 % at rated, the larger only ~10 %. Field, not voltage, is the driver.
 - BaTiO₃: cubic above 130 °C (no dipole, no ferroelectricity); tetragonal below (dipole, ferroelectricity).
 - Aging law: X7R loses 1.5 %/decade-hour (industry max). Reversible above Curie.
-- Four-level flex-crack mitigation hierarchy:
+- Four-level [[board-flex-cracking-mlcc|flex-crack]] mitigation hierarchy:
   - L0: standard, 2 mm, fail-short
   - L1: open-mode / floating electrode, 2 mm, fail-open
   - L2: flexible termination, 5 mm, fail-short

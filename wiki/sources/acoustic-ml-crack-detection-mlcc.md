@@ -2,7 +2,7 @@
 title: "Acoustic Detection of Cracks and Delamination in MLCCs (IEEE 2017/2018)"
 type: source
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-12-08
 sources:
   - resources/literature/acoustic-ml-crack-detection-mlcc.md
 tags:
@@ -30,7 +30,7 @@ A **functional / in-circuit** FA modality, complementary to imaging methods (X-r
 ## Concepts discussed
 - [[mlcc-failure-analysis-techniques]]
 - [[mlcc-acoustic-noise]] (same electromechanical excitation, used here as a diagnostic)
-- [[failure-modes-mlcc]] (flex crack, delamination)
+- [[failure-modes-mlcc]] ([[board-flex-cracking-mlcc|flex crack]], delamination)
 
 ## References
 _Original source: `resources/literature/acoustic-ml-crack-detection-mlcc.md`_

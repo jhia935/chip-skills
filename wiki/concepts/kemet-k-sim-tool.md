@@ -2,7 +2,7 @@
 title: KEMET K-SIM Parameter Simulation Tool
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-08
 status: complete
 importance: medium
 sources: []
@@ -23,7 +23,7 @@ For a selected part number, K-SIM models:
 - **AC current vs frequency**: derived from ripple capability + heating
 - **AC voltage vs frequency**: same, V-side
 - **Capacitance vs DC voltage**: the [[dc-bias-derating|VCC curve]]
-- **Temperature rise vs AC current**: self-heating prediction (a feature SimSurfing doesn't expose as cleanly)
+- **Temperature rise vs AC current**: [[ripple-current-self-heating|self-heating]] prediction (a feature SimSurfing doesn't expose as cleanly)
 - **Lifetime vs operating condition**: Arrhenius-Eyring style prediction for some series (especially tantalum / KO-CAP)
 
 URL: <https://ksim3.kemet.com/capacitor-simulation>
@@ -44,7 +44,7 @@ $$
 - `n` is voltage acceleration exponent (varies by family; ~ 17 for tantalum, ~ 5 for polymer)
 - Doubling for every 10 °C reduction is the simplified Arrhenius rule (10 °C → Ea ≈ 0.4 eV equivalent)
 
-For **ceramic (MLCC)**, K-SIM doesn't expose a separate lifetime number — relies on the Class II aging spec and AEC-Q200 / IEC 60384 endurance test data. This is consistent with how ceramic reliability is treated industry-wide ([[prokopowicz-vaskas-equation|P-V model]] is used internally by vendors but rarely surfaced in a public tool).
+For **ceramic (MLCC)**, K-SIM doesn't expose a separate lifetime number — relies on the Class II aging spec and AEC-Q200 / [[iec-60384|IEC 60384]] endurance test data. This is consistent with how ceramic reliability is treated industry-wide ([[prokopowicz-vaskas-equation|P-V model]] is used internally by vendors but rarely surfaced in a public tool).
 
 ## How a third-party simulator should use K-SIM
 1. **For non-ceramic comparison**: Pull tantalum / polymer / aluminum lifetime predictions from K-SIM for the same Z_target as the ceramic solution. Lets the simulator output "you'd need 8 MLCCs vs 2 tantalums for this decoupling problem".

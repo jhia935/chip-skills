@@ -2,12 +2,14 @@
 title: Dielectric Breakdown
 type: concept
 created: 2026-05-19
-updated: 2026-06-24
+updated: 2026-12-08
 status: complete
 importance: medium
 sources:
   - escies-bme-mlcc-high-reliability.md
   - psma-ceramic-capacitor-basics.md
+  - mlcc-electrical-stress-research-notes.md
+  - mlcc-standards-measurement-research-notes.md
 tags:
   - paper
 ---
@@ -38,14 +40,23 @@ Surface arcing happens at fields **much lower** than bulk intrinsic breakdown �
 |---|---|
 | Intrinsic bulk breakdown | 80–150 V/µm (laboratory) |
 | Defect-localized breakdown | 25–50 V/µm (real parts) |
-| **Rated field for commercial X7R BME** | ≈ 25 V/µm (typical) |
+| **Rated field for commercial X7R BME** | ≈ 25 V/µm (typical; unsourced — see callout) |
 | Withstanding voltage test (250 % rated V, 1–5 s) | implicit field 60+ V/µm |
 | [[bme-c0g|BME C0G CaZrO₃]] breakdown at 150 °C | **> 200 V/µm** (much higher than BaTiO₃-based) |
 
 The CaZrO₃ advantage at high T is one of the key reasons BME C0G works for energy-storage and pulse applications.
 
-## Withstanding voltage test (per AEC-Q200 Table 2B)
-For both Class I and Class II/III: **250 % of rated voltage applied for 1–5 s** at 25 °C without dielectric breakdown or mechanical breakdown. Current limited to < 50 mA. This is the standard production-screen and qualification test.
+> [!warning] Unsourced value: rated field
+> The ≈ 25 V/µm rated-field figure has no primary citation. Space-grade BME X7R (GSFC S-311-P-838 minimum fired thickness) works out to only 3.5–6.6 V/µm at rated voltage, ≈ 2.1–3.9 V/µm after NASA's 0.60 derating ([[mlcc-electrical-stress-research-notes]], [[voltage-derating-mlcc]]). Commercial high-CV parts run much higher fields than space parts, but a measured value still needs cross-section data.
+
+## Withstanding voltage test (DWV)
+A production screen and qualification test, not an application rating ([[surge-esd-robustness-mlcc]]):
+- **AEC-Q200 Rev E Table 2:** 250 % of rated voltage. The Rev E text gives only the percentage.
+- **[[iec-60384|IEC 60384-21]]/-22:** 1 min for qualification, 1 s lot-by-lot, charging current ≤ 50 mA ([[mlcc-measurement-conditions]]).
+- **Vendors:** Samsung 250 % (Class 2) / 300 % (Class 1), 1–5 s, < 50 mA; Würth 5 s; KEMET 5 ± 1 s. High-voltage parts use 120–200 %.
+
+> [!warning] Contradiction: DWV duration and current
+> This page previously attributed "1–5 s, < 50 mA" to AEC-Q200 Table 2B. Those values come from Samsung's datasheet, not AEC-Q200; IEC uses 1 min / 1 s ([[mlcc-standards-measurement-research-notes]]).
 
 ## Mitigation
 - **Increase dielectric thickness `d`** — directly raises voltage capability proportionally. Trade-off: fewer layers → lower capacitance.

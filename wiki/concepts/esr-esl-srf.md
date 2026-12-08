@@ -2,7 +2,7 @@
 title: ESR, ESL, and Self-Resonant Frequency
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -67,6 +67,9 @@ Adding capacitance does not always reduce ripple — at fixed ESR, the ESR sets 
 1. The simulator outputs `Z(f)` over the full frequency range, with SRF marked.
 2. ESR is decomposed into a frequency-dependent dielectric-loss term and a frequency-flat electrode term. Vendor curves are fit to a 4-element transmission-line-like model for better accuracy ([Equivalent-Circuit Model for High-Capacitance MLCC](https://www.researchgate.net/publication/254059571_Equivalent-Circuit_Model_for_High-Capacitance_MLCC_Based_on_Transmission-Line_Theory)).
 3. ESL is mostly a function of case-size + termination geometry — the simulator gets it from a small lookup table keyed by case + construction (standard / reverse / LICC).
+
+## Related design rules
+Ripple self-heating from ESR (ΔT < 20 °C): [[ripple-current-self-heating]]. Selection checklist: [[mlcc-design-rule-checklist]].
 
 ## References
 - [[kyocera-avx-esr-esl-decoupling]]

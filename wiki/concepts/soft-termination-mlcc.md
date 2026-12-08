@@ -2,7 +2,7 @@
 title: Soft-Termination MLCC
 type: concept
 created: 2026-05-27
-updated: 2026-11-10
+updated: 2026-12-08
 sources:
   - covaci-gontean-2022-singing-mlcc.md
 tags:
@@ -53,6 +53,9 @@ Soft termination is a **recipe-level toggle** that affects the strain-coupled co
 - [[us-8713770-kemet-flex-crack-voids]] — sibling technology (different KEMET patent path)
 - [[ac-voltage-coefficient-mlcc]] — second-order effect
 - [[piezoelectricity-batio3]], [[electrostriction]] — root mechanisms
+- [[board-flex-cracking-mlcc]] — measured flex capability, standard vs soft
+- [[humidity-reliability-mlcc]] — Ag-epoxy migration caveat; Cu-epoxy shift
+- [[solder-joint-thermal-cycling-mlcc]]
 
 ## References
 

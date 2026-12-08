@@ -2,7 +2,7 @@
 title: Green-Chip Cutting & Attached Side Margins
 type: concept
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-12-08
 sources:
   - resources/manufacturing/40-lamination-and-dicing.md
 tags:
@@ -49,7 +49,7 @@ Compare this with the ≥15–25 µm spec minimums and the 65–340 µm as-built
 ## Defect modes
 
 - Voids at the body/side-margin interface → field concentration, lower BDV. A lower-density sintered margin → poorer moisture resistance [us11348730].
-- Thin margins fail humidity bias tests (IR <10 MΩ at 45 °C / 95% RH / 10 V). Keeping entry portions below the end-margin size held failures to ≤10% [us10460876].
+- Thin margins fail [[humidity-reliability-mlcc|humidity bias]] tests (IR <10 MΩ at 45 °C / 95% RH / 10 V). Keeping entry portions below the end-margin size held failures to ≤10% [us10460876].
 - Barrel-polishing *green* chips can crack or peel the chip-to-side-margin interface, because the margin is less dense before sintering [us10020117]. See [[barrel-chamfering-mlcc]].
 
 ## Implications for the simulator

@@ -2,12 +2,52 @@
 title: Activity Log
 type: log
 created: 2026-05-19
-updated: 2026-11-11
+updated: 2026-12-08
 ---
 
 # Activity Log
 
 Chronological record of wiki operations. Newest entries first.
+
+---
+
+## [2026-12-08] lint | Wiki health check
+
+Found: 0 errors, 6 warnings, 4 suggestion groups (264 pages). **Auto-fixed (option 2: warnings + cross-references):** filled `importance`/`status` on 6 pages; added 57 inline links from older pages to the new design-rule pages (first unlinked mention only; capacitance-"derating factor" mentions and sintering "thermal shock" deliberately not linked to [[voltage-derating-mlcc]] / [[soldering-thermal-shock-mlcc]]). Re-run: 0 errors, 0 warnings.
+- Errors: none. 21 apparent broken links were `[[slug\|label]]` escaped pipes inside tables (valid Obsidian syntax); one "missing resource" was a URL substring. Index is consistent both directions; every entity carries exactly one classification tag; no over-tagged pages or tag/slug duplicates.
+- Warnings (fixed): `importance`/`status` absent on 4 person entities, [[overview]] and [[mlcc-process-substeps-and-equipment]].
+- 30 `Contradiction` callouts: 19 from the 2026-12-08 design-rule ingest (mostly corrections already resolved toward the primary source; the open ones need AEC-Q200-005, AEC-Q200-002 and the IEC 60384-22:2024 tables), 11 older (process, termination).
+- Suggestions: unlinked mentions of the new design-rule pages (fixed) (e.g. "IEC 60384", "HALT", "flex crack", "self-heating", "de-aging") on ≈ 40 older pages; 44 draft pages; 45 single-source concept pages.
+
+---
+
+## [2026-12-08] ingest | MLCC design rules & reliability (standards, electrical stress, life/humidity, board-level)
+
+Gap review showed the wiki had process and materials depth but thin application rules and reliability. Four research passes produced raw notes `resources/design-rules/dr-01-standards-and-measurement.md` … `dr-04-board-level-mechanical-reliability.md` (≈ 100 sources: IEC/JIS previews and drafts, AEC-Q200, NASA EEE-INST-002 and NEPP papers, ESA ECSS-Q-ST-30-11C, vendor FAQs/caution pages/app notes, peer-reviewed HALT and humidity papers). TDK pages, AEC-Q200-002/-005 and the 2024 IEC tables could not be read; those values are snippet- or paraphrase-level and flagged in each page.
+
+**Source pages created:** [[mlcc-standards-measurement-research-notes]], [[mlcc-electrical-stress-research-notes]], [[mlcc-life-humidity-reliability-research-notes]], [[mlcc-board-level-reliability-research-notes]].
+**Entity created:** [[iec-60384]] (standard).
+**Concepts created:** [[mlcc-design-rule-checklist]], [[mlcc-measurement-conditions]], [[voltage-derating-mlcc]], [[ripple-current-self-heating]], [[surge-esd-robustness-mlcc]], [[high-voltage-and-safety-mlcc]], [[accelerated-life-testing-mlcc]], [[humidity-reliability-mlcc]], [[board-flex-cracking-mlcc]], [[solder-joint-thermal-cycling-mlcc]], [[soldering-thermal-shock-mlcc]].
+**Pages updated:**
+- [[prokopowicz-vaskas-equation]]: AEC-Q200 life is 1 × U_R, not 2× (corrected, callout).
+- [[mlcc-pcb-layout-rules]]: orientation is long axis parallel to the break line; keep-out 5–10 mm; preheat ≥ 150 °C instead of "within 80 °C of the iron" (corrected, callouts).
+- [[dielectric-breakdown]]: "≈ 25 V/µm rated field" flagged unsourced; DWV "1–5 s, < 50 mA" re-attributed from AEC-Q200 to Samsung; IEC 1 min / 1 s added.
+- [[aging-class-2]]: de-aging conditions table (IEC vs vendors).
+- [[insulation-resistance]]: IEC post-test IR limits and vendor table.
+- [[aec-q200-rev-e-2023]]: Murata life rule is > 5 years, not ≥ 10 years (corrected, callout).
+- Backlinks: [[failure-modes-mlcc]], [[weibull-distribution]], [[bme-reliability-model]], [[soft-termination-mlcc]], [[decoupling-design-rules]], [[esr-esl-srf]], [[mlcc-acoustic-noise]], [[production-test-and-screening-mlcc]]; [[index]], [[overview]].
+
+**Contradictions logged:**
+- measuring level 0.5 vs 1.0 Vrms for ≤ 10 µF ≤ 6.3 V parts (IEC/Murata vs Samsung/TDK); ≤ 100 pF frequency 1 MHz vs 1 kHz;
+- de-aging at upper category temperature (IEC) vs 125–150 °C (vendors);
+- self-heating limit 20 °C vs KEMET 25 °C;
+- derating: vendors none / Murata 80 % / NASA 0.60 / ESA 60→40 % vs folklore 50 %;
+- arc-over onset > 1 000 V vs documented 500 V failure; HV DWV multiple 120–200 %;
+- MLCC as ESD shunt (Vishay) vs "static ≤ U_R" (Murata, KYOCERA);
+- voltage exponent n = 3 vs 3–9 and Ea 0.87 vs 1.0–2.2 eV; burn-in 2× vs 4× U_R;
+- low-voltage humidity test relevance for BME (Ag-free electrodes ≠ Ag-free terminations);
+- coating benefit (acrylic THB vs silicone water-drop);
+- case-size sensitivity to flex and cycling (NASA vs Knowles vs AVX vs Vishay); Pb-free solder effect; routing stress (old AVX vs Murata); AEC-Q200 shock condition C vs 1 500 g; FR-4 CTE.
 
 ---
 

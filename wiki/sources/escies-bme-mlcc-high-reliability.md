@@ -2,7 +2,7 @@
 title: "KEMET / Gurav et al. — Base-Metal Electrode (BME) Ceramic Capacitors for High Reliability Applications (ESA)"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - resources/literature/escies-bme-mlcc-high-reliability.md
 tags:
@@ -19,7 +19,7 @@ importance: high
 
 ## Summary
 
-The most useful single-source comparison of **BME C0G** (CaZrO₃-based, Class I BME) vs traditional **PME C0G** (BaNdTi-based, Class I PME), grounded in measured HALT data. Establishes that modern [[bme-vs-pme|BME]] technology has surpassed PME on reliability **even for Class I parts** — historically the last preserve of PME.
+The most useful single-source comparison of **BME C0G** (CaZrO₃-based, Class I BME) vs traditional **PME C0G** (BaNdTi-based, Class I PME), grounded in measured [[accelerated-life-testing-mlcc|HALT]] data. Establishes that modern [[bme-vs-pme|BME]] technology has surpassed PME on reliability **even for Class I parts** — historically the last preserve of PME.
 
 ## Key quantitative findings
 

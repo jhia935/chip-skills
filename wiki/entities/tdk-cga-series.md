@@ -2,7 +2,7 @@
 title: TDK CGA Series (Automotive MLCC)
 type: entity
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 sources:
   - octopart-tdk-cga8l3c0g-product-guide.md
   - aec-q200-rev-e-2023.md
@@ -18,7 +18,7 @@ importance: high
 
 ## Variants
 - **CGA general grade** — full case-size + temperature-characteristic matrix (C0G, X7R, X8R) AEC-Q200 qualified.
-- **CGA soft-termination** — conductive resin layer between Cu termination and Ni barrier for flex-crack mitigation up to 5 mm PCB flex; AEC-Q200.
+- **CGA soft-termination** — conductive resin layer between Cu termination and Ni barrier for [[board-flex-cracking-mlcc|flex-crack]] mitigation up to 5 mm PCB flex; AEC-Q200.
 - **CGA conductive-epoxy** — AgPdCu termination for conductive-glue mounting, reduced silver migration risk.
 - **CGA mid-voltage / high-voltage** — purpose-built for automotive battery line, OBC, BMS applications. Marketed as "Excellent DC bias properties" — engineered to flatten the VCC sigmoid.
 
