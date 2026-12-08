@@ -149,7 +149,7 @@ const outE = N.map(() => []), inE = N.map(() => []);
 E.forEach(e => { outE[e.a].push(e); inE[e.b].push(e); });
 const mOut = N.map(() => []), mIn = N.map(() => []);
 D.mentions.forEach(([a, b]) => { mOut[a].push(b); mIn[b].push(a); });
-let sel = byId.get('prop.capacitance') ?? 0, view = 'map';
+let sel = byId.get('prop.capacitance') ?? 0, view = 'map', focusSel = true; /* focusSel: full graph labels only the selection's neighbours */
 const C = D.counts;
 document.getElementById('sub').innerHTML = `노드 <b>${C.nodes.toLocaleString()}</b> · 엣지 <b>${C.edges.toLocaleString()}</b> (위키 링크 ${C.mentions.toLocaleString()}, 수작업 타입 엣지 <b>${C.manual}</b>) · 빌드 ${esc(D.built)} · 이름은 모두 임시`;
 
@@ -271,7 +271,7 @@ const X = new Float32Array(N.length), Y = new Float32Array(N.length), VX = new F
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 N.forEach((n, i) => { const a = rnd() * 6.283, r = 60 + rnd() * 260; X[i] = Math.cos(a) * r; Y[i] = Math.sin(a) * r; });
 const deg = N.map((_, i) => outE[i].length + inE[i].length + mOut[i].length + mIn[i].length);
-let alpha = 1, sc = 1, ox = 0, oy = 0, hov = -1, running = false, laid = false;
+let alpha = 1, sc = 1, ox = 0, oy = 0, hov = -1, running = false, laid = false, userView = false;
 const PRODUCT = new Set(['Part', 'Series', 'Company', 'DielectricClass']);
 const visible = i => (N[i].t !== 'WikiPage' || document.getElementById('showWiki').checked) && (!PRODUCT.has(N[i].t) || document.getElementById('showParts').checked) && (N[i].t !== 'Claim' || document.getElementById('showClaims').checked);
 function links() {
@@ -316,27 +316,33 @@ function drawFull() {
   const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
   if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const cs = css(), nb = new Set([sel]);
+  const cs = css(), nb = new Set([sel]), foc = focusSel && sel != null;
   if (sel != null) { outE[sel].concat(inE[sel]).forEach(e => { nb.add(e.a); nb.add(e.b); }); mOut[sel].concat(mIn[sel]).forEach(j => nb.add(j)); }
   for (const [a, b, t] of LK) {
     const on = a === sel || b === sel;
-    ctx.strokeStyle = on ? cs.ink : (t === 1 ? cs.mute : t === 2 ? cs.pru : cs.mute); ctx.globalAlpha = on ? .9 : (t === 1 ? .5 : t === 2 ? .35 : .12); ctx.lineWidth = on ? 1.4 : (t === 1 ? .9 : .6);
+    ctx.strokeStyle = on ? cs.ink : (t === 1 ? cs.mute : t === 2 ? cs.pru : cs.mute); ctx.globalAlpha = on ? .9 : (t === 1 ? .5 : t === 2 ? .35 : .12) * (foc ? .3 : 1); ctx.lineWidth = on ? 1.4 : (t === 1 ? .9 : .6);
     const [x1, y1] = toS(X[a], Y[a]), [x2, y2] = toS(X[b], Y[b]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   }
   ctx.globalAlpha = 1;
   for (const i of VIS) {
     const n = N[i], [x, y] = toS(X[i], Y[i]), r = Math.min(10, 2.2 + Math.sqrt(deg[i]) * .55) * Math.max(.7, Math.min(sc, 1.6));
+    ctx.globalAlpha = foc && !nb.has(i) ? .25 : 1;
     ctx.fillStyle = colorOf(n, cs); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
     if (n.t === 'WikiPage') { ctx.strokeStyle = cs.mute; ctx.lineWidth = .6; ctx.stroke(); }
+    ctx.globalAlpha = 1;
     if (i === sel) { ctx.strokeStyle = cs.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 6.283); ctx.stroke(); }
   }
   ctx.font = '12px Inter, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = cs.bg; ctx.fillStyle = cs.ink;
+  const lab = i => { const [x, y] = toS(X[i], Y[i]), t = N[i].l.length > 34 ? N[i].l.slice(0, 33) + '…' : N[i].l; ctx.strokeText(t, x + 7, y - 6); ctx.fillText(t, x + 7, y - 6); };
   for (const i of VIS) {
-    const show = i === hov || nb.has(i) || (sc > 1.5 && N[i].t !== 'WikiPage') || (sc > 2.6);
-    if (!show) continue;
-    const [x, y] = toS(X[i], Y[i]), t = N[i].l.length > 34 ? N[i].l.slice(0, 33) + '…' : N[i].l;
-    ctx.strokeText(t, x + 7, y - 6); ctx.fillText(t, x + 7, y - 6);
+    const show = foc ? (nb.has(i) && i !== sel) || i === hov
+      : i === hov || nb.has(i) || (sc > 1.5 && N[i].t !== 'WikiPage') || (sc > 2.6);
+    if (show && i !== sel) lab(i);
   }
+  if (sel != null && VIS.includes(sel)) { ctx.font = '600 13px Inter, sans-serif'; lab(sel); }
+  ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = cs.mute;
+  const hint = foc ? '선택 노드의 이웃만 이름 표시 · 빈 곳을 누르면 전체' : '노드를 누르면 그 이웃만 표시';
+  ctx.strokeText(hint, 12, H - 16); ctx.fillText(hint, 12, H - 16);
 }
 function fit() {
   let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
@@ -344,28 +350,70 @@ function fit() {
   sc = Math.min(cv.clientWidth / (b - a + 60), cv.clientHeight / (d - c + 60)); ox = -(a + b) / 2 * sc; oy = -(c + d) / 2 * sc;
 }
 function startSim() {
-  VIS = N.map((_, i) => i).filter(visible); LK = links(); alpha = 1;
+  VIS = N.map((_, i) => i).filter(visible); LK = links(); alpha = 1; userView = false;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) { for (let k = 0; k < 320; k++) tick(); fit(); drawFull(); return; }
   if (running) return; running = true;
   let k = 0;
-  (function loop() { for (let s = 0; s < 3; s++) tick(); if (k++ % 6 === 0 || k < 30) fit(); drawFull(); if (alpha > .02 && view === 'full') requestAnimationFrame(loop); else { running = false; fit(); drawFull(); } })();
+  (function loop() { for (let s = 0; s < 3; s++) tick(); k++; if (!userView && (k % 6 === 1 || k < 30)) fit(); drawFull(); if (alpha > .02 && view === 'full') requestAnimationFrame(loop); else { running = false; if (!userView) fit(); drawFull(); } })();
 }
-let drag = null;
-cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, ox, oy, moved: false}; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => {
-  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; ox = drag.ox + dx; oy = drag.oy + dy; drawFull(); return; }
-  const h = pick(e); if (h !== hov) { hov = h; cv.style.cursor = h >= 0 ? 'pointer' : 'grab'; drawFull(); }
+/* pan: one pointer; pinch-zoom: two pointers (touch); wheel and ctrl+wheel (mouse, trackpad pinch);
+   gesture* events (Safari trackpad pinch). Any of these stops the auto-fit while the layout settles. */
+let drag = null, pinch = null, gestured = false;
+const pts = new Map();
+const local = (x, y) => { const r = cv.getBoundingClientRect(); return [x - r.left, y - r.top]; };
+function pinchState() {
+  const [a, b] = [...pts.values()];
+  const [mx, my] = local((a.x + b.x) / 2, (a.y + b.y) / 2);
+  return {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx, my};
+}
+cv.addEventListener('pointerdown', e => {
+  pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  try { cv.setPointerCapture(e.pointerId); } catch (_) { /* pointer already gone */ }
+  if (pts.size === 1) { gestured = false; drag = {x: e.clientX, y: e.clientY, ox, oy, moved: false}; }
+  else if (pts.size === 2) { drag = null; gestured = true; pinch = pinchState(); }
 });
-cv.addEventListener('pointerup', e => { if (drag && !drag.moved) { const i = pick(e); if (i >= 0) select(i); } drag = null; });
-cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.offsetX, e.offsetY); }, {passive: false});
-function zoomAt(f, px, py) { const cx = px - cv.clientWidth / 2, cy = py - cv.clientHeight / 2; ox = cx - (cx - ox) * f; oy = cy - (cy - oy) * f; sc *= f; drawFull(); }
+cv.addEventListener('pointermove', e => {
+  if (pts.has(e.pointerId)) pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pinch && pts.size >= 2) {
+    const p = pinchState();
+    ox += p.mx - pinch.mx; oy += p.my - pinch.my;
+    zoomAt(p.d / pinch.d, p.mx, p.my);
+    pinch = p; return;
+  }
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; userView = true; } ox = drag.ox + dx; oy = drag.oy + dy; drawFull(); return; }
+  if (e.pointerType === 'mouse') { const h = pick(e); if (h !== hov) { hov = h; cv.style.cursor = h >= 0 ? 'pointer' : 'grab'; drawFull(); } }
+});
+function pointerEnd(e) {
+  pts.delete(e.pointerId);
+  if (e.type === 'pointerup' && drag && !drag.moved && !gestured && pts.size === 0) { const i = pick(e); if (i >= 0) select(i); else if (focusSel) { focusSel = false; drawFull(); } }
+  if (pts.size < 2) pinch = null;
+  if (pts.size === 1) { const [q] = [...pts.values()]; drag = {x: q.x, y: q.y, ox, oy, moved: true}; } else drag = null;
+}
+cv.addEventListener('pointerup', pointerEnd);
+cv.addEventListener('pointercancel', pointerEnd);
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  const f = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015));
+  const [px, py] = local(e.clientX, e.clientY);
+  zoomAt(Math.min(2, Math.max(.5, f)), px, py);
+}, {passive: false});
+let gScale = 1;
+cv.addEventListener('gesturestart', e => { e.preventDefault(); gScale = 1; });
+cv.addEventListener('gesturechange', e => { e.preventDefault(); if (pts.size >= 2) return; const [px, py] = local(e.clientX, e.clientY); zoomAt(e.scale / gScale, px, py); gScale = e.scale; });
+cv.addEventListener('gestureend', e => e.preventDefault());
+function zoomAt(f, px, py) {
+  const s2 = Math.min(40, Math.max(.02, sc * f)); f = s2 / sc;
+  const cx = px - cv.clientWidth / 2, cy = py - cv.clientHeight / 2;
+  ox = cx - (cx - ox) * f; oy = cy - (cy - oy) * f; sc = s2; userView = true; drawFull();
+}
 function pick(e) { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = -1, bd = 144; for (const i of VIS) { const [x, y] = toS(X[i], Y[i]), d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } } return best; }
 document.getElementById('zIn').onclick = () => zoomAt(1.3, cv.clientWidth / 2, cv.clientHeight / 2);
 document.getElementById('zOut').onclick = () => zoomAt(1 / 1.3, cv.clientWidth / 2, cv.clientHeight / 2);
-document.getElementById('zFit').onclick = () => { fit(); drawFull(); };
+document.getElementById('zFit').onclick = () => { userView = false; fit(); drawFull(); };
 ['showWiki', 'showParts', 'showClaims'].forEach(id => document.getElementById(id).addEventListener('change', startSim));
-function centerOn(i) { if (!visible(i)) return; ox = -X[i] * sc; oy = -Y[i] * sc; }
+function centerOn(i) { if (!visible(i)) return; ox = -X[i] * sc; oy = -Y[i] * sc; userView = true; }
 
 /* ---------- detail panel ---------- */
 const det = document.getElementById('det');
@@ -436,7 +484,7 @@ function setView(v) {
   if (v === 'map') drawMap(); else if (!laid) { laid = true; startSim(); } else drawFull();
 }
 function select(i) {
-  sel = i; renderDet();
+  sel = i; focusSel = true; renderDet();
   if (colOf(N[i]) < 0 || (N[i].t === 'SubStep' && view === 'map' && !document.getElementById('allSub').checked && !outE[i].some(e => e.r !== 'part_of'))) {
     if (view === 'map' && colOf(N[i]) < 0) setView('full');
   }
