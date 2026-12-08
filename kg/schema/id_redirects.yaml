@@ -1,3 +1,9 @@
-# old_id -> new_id. Appended by extract/migrate.py; resolved by build and lint.
-# Never delete entries: private data may still hold old ids.
-redirects: []
+redirects:
+- from: fail.cast_pinhole
+  to: fail.tape_casting.pinhole
+  date: '2026-12-08'
+  reason: area-scoped process defects (detailed granularity)
+- from: fail.sheet_crack_curl
+  to: fail.tape_casting.crack_curl
+  date: '2026-12-08'
+  reason: area-scoped process defects (detailed granularity)

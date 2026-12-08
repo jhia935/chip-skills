@@ -1,0 +1,902 @@
+# Dielectric-property layer: the material physics between composition / microstructure (process side)
+# and product properties / reliability. Area `dielectric` for material and microstructural ParameterDefs
+# not defined elsewhere; global mech.* / model.* / prop.* for dielectric physics; Claims on the
+# DielectricClass nodes (class.*, built from parts data) and on the new nodes.
+# Mined from: grain-growth-dopant-pinning, ferroelectric-domain-wall, nano-grain-batio3-epsilon-r,
+# cubic-tetragonal-transition, core-shell-batio3, core-shell-formation-mechanism, tetragonality-c-a-ratio,
+# bi-lone-pair-doping, curie-temperature, class-specific-tc-engineering, epsilon-r-from-dopant-composition,
+# x8r-x8l-x9r-high-temperature-dielectrics, x7r-dielectric, x5r-dielectric, c0g-npo-dielectric,
+# y5v-z5u-class-iii-dielectric, eia-rs-198-dielectric-classes, dielectric-class-comparison,
+# permittivity-stability-tradeoff, rayleigh-analysis, permittivity, polarization-mechanisms,
+# dopant-site-occupancy-batio3, defect-chemistry-batio3, polar-nanoregions-pnr, relaxor-ferroelectric,
+# field-induced-curie-shift, electrostriction, piezoelectricity-batio3, landau-devonshire-permittivity-model,
+# tcc-ac-coupling, tcc-dc-bias-interaction, dielectric-tunability, empirical-c-t-vdc-academic-measurements,
+# perovskite-structure, dc-bias-vs-tcc-relationship, capacitance-simulation-from-recipe-and-geometry,
+# and source pages hwang-2024-coreshell-electrode-dc-bias, he-2025-bsite-ca-batio3-pnr,
+# fujii-trolier-mckinstry-2023-batio3-nonlinearity, yoon-kim-2020-batio3-tetragonality-dc-bias.
+#
+# Conventions in this file:
+# - εr itself is param.design.permittivity_effective (reused, not redefined).
+# - Signs on edges into prop.tcc refer to the magnitude |TCC| (larger = less temperature-stable).
+# - Composition quantities not defined in proc_front.yaml are param.dielectric.*_content (mol%);
+#   candidates to move to the powder area at review.
+# - Units missing from schema/node_types.yaml are written in the definition ("unit pending") and the
+#   ParameterDef carries unit "1" (same convention as rel_electrical.yaml).
+nodes:
+  # ================================================================== material / microstructure parameters
+  # --- Curie transition ---
+  - {id: param.dielectric.curie_temperature, type: ParameterDef, role: output, unit: °C, described_by: curie-temperature,
+     label: "Curie temperature T_C of the fired dielectric",
+     definition: "Temperature of the ferroelectric (tetragonal) to paraelectric (cubic) transition of the fired dielectric, i.e. the position of the εr(T) peak; set by composition, grain size, stress and DC field.",
+     aliases: [{term: 퀴리 온도, lang: ko, scope: wiki}, {term: T_C, lang: en, scope: wiki}, {term: Curie point, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.curie_peak_permittivity, type: ParameterDef, role: output, unit: "1", described_by: curie-temperature,
+     label: "Peak permittivity at T_C (ε_r,peak)",
+     definition: "Maximum of the εr(T) curve at the Curie temperature; the quantity that dopant slope tables (α_i) report.",
+     aliases: [{term: 퀴리 피크 유전율, lang: ko, scope: wiki}, {term: "ε_r,peak", lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.curie_peak_width, type: ParameterDef, role: output, unit: °C, described_by: class-specific-tc-engineering,
+     label: "Curie-peak width (diffuseness)",
+     definition: "Temperature width of the εr(T) peak (smaller d²ε/dT²); raised by core-shell, B-site rare earths, PNR/relaxor formers and fine grain.",
+     aliases: [{term: 퀴리 피크 폭, lang: ko, scope: wiki}, {term: 피크 확산도, lang: ko, scope: wiki}, {term: peak broadening, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.curie_weiss_constant, type: ParameterDef, role: output, unit: "K", described_by: curie-temperature,
+     label: "Curie–Weiss constant C",
+     definition: "Constant C in εr = ε∞ + C/(T − T0) above T_C (K).",
+     aliases: [{term: 퀴리-바이스 상수, lang: ko, scope: wiki}, {term: C_cw, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.curie_weiss_temperature, type: ParameterDef, role: output, unit: °C, described_by: curie-temperature,
+     label: "Curie–Weiss temperature T0",
+     definition: "Temperature T0 of the Curie–Weiss divergence, slightly below T_C in real ceramics.",
+     aliases: [{term: 퀴리-바이스 온도, lang: ko, scope: wiki}, {term: T_0, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.curie_shift_coefficient, type: ParameterDef, role: output, unit: "°C·cm/kV", described_by: field-induced-curie-shift,
+     label: "Field-induced Curie-shift coefficient dT_C/dE",
+     definition: "Upward shift of T_C per unit DC field (°C per kV/cm); scales with tetragonality.",
+     aliases: [{term: 전계 유기 퀴리 이동 계수, lang: ko, scope: wiki}, {term: dT_C/dE, lang: en, scope: wiki}], status: provisional}
+
+  # --- domain walls / Rayleigh decomposition ---
+  - {id: param.dielectric.domain_wall_contribution, type: ParameterDef, role: output, unit: "1", described_by: ferroelectric-domain-wall,
+     label: "Extrinsic (domain-wall) permittivity contribution",
+     definition: "Part of εr supplied by ferroelectric domain-wall motion (reversible vibration plus irreversible jumps), as opposed to intrinsic lattice/electronic polarization.",
+     aliases: [{term: 도메인 벽 유전 기여, lang: ko, scope: wiki}, {term: extrinsic permittivity, lang: en, scope: wiki}, {term: DW contribution, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.rayleigh_irreversible_coefficient, type: ParameterDef, role: output, unit: "cm/kV", described_by: rayleigh-analysis,
+     label: "Irreversible Rayleigh coefficient α'",
+     definition: "Slope of ε' versus AC field amplitude in the sub-coercive range (per kV/cm); entirely from irreversible domain-wall motion.",
+     aliases: [{term: 레일리 비가역 계수, lang: ko, scope: wiki}, {term: "α'", lang: en, scope: wiki}, {term: Rayleigh coefficient, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.reversible_permittivity, type: ParameterDef, role: output, unit: "1", described_by: rayleigh-analysis,
+     label: "Reversible permittivity ε'_init",
+     definition: "Zero-AC-amplitude intercept of the Rayleigh fit: intrinsic ionic + electronic + reversible domain-wall vibration.",
+     aliases: [{term: 가역 유전율, lang: ko, scope: wiki}, {term: "ε'_init", lang: en, scope: wiki}], status: provisional}
+
+  # --- grain-size effect ---
+  - {id: param.dielectric.dead_layer_thickness, type: ParameterDef, role: output, unit: nm, described_by: nano-grain-batio3-epsilon-r,
+     label: "Grain-surface dead-layer thickness",
+     definition: "Thickness of the paraelectric surface layer of each grain in which ferroelectric order is suppressed.",
+     aliases: [{term: 데드 레이어 두께, lang: ko, scope: wiki}, {term: dead layer, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.epsr_half_grain_size, type: ParameterDef, role: output, unit: nm, described_by: nano-grain-batio3-epsilon-r,
+     label: "Half-amplitude grain size r_crit of εr(r̄)",
+     definition: "Grain size at which εr falls to half its coarse-grain value in εr(r̄) ≈ εr,∞ / (1 + (r_crit/r̄)^p); a fitted model parameter.",
+     aliases: [{term: 유전율 반감 입경, lang: ko, scope: wiki}, {term: r_crit, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.ferroelectric_critical_size, type: ParameterDef, role: material, unit: nm, described_by: nano-grain-batio3-epsilon-r,
+     label: "Critical size for ferroelectricity",
+     definition: "Grain or particle size below which BaTiO₃ stays cubic (no spontaneous polarization) at room temperature; depends on material form.",
+     aliases: [{term: 강유전 임계 크기, lang: ko, scope: wiki}, {term: critical size, lang: en, scope: wiki}], status: provisional}
+
+  # --- core-shell ---
+  - {id: param.dielectric.shell_volume_fraction, type: ParameterDef, role: output, unit: vol%, described_by: core-shell-batio3,
+     label: "Shell volume fraction (shell ratio)",
+     definition: "Volume fraction of the dopant-enriched paraelectric shell in a core-shell grain; f_shell in εr_eff = f_core·εr_core + f_shell·εr_shell + f_GB·εr_GB.",
+     aliases: [{term: 쉘 분율, lang: ko, scope: wiki}, {term: 쉘 비율, lang: ko, scope: wiki}, {term: shell ratio, lang: en, scope: wiki}, {term: f_shell, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.core_size, type: ParameterDef, role: output, unit: nm, described_by: core-shell-batio3,
+     label: "Ferroelectric core diameter",
+     definition: "Diameter of the undoped tetragonal core of a core-shell grain (starting particle size minus the shell).",
+     aliases: [{term: 코어 크기, lang: ko, scope: wiki}, {term: core size, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.shell_re_concentration, type: ParameterDef, role: output, unit: mol%, described_by: core-shell-batio3,
+     label: "Rare-earth concentration in the shell",
+     definition: "Local rare-earth content of the shell (mol%), several times the nominal bulk loading.",
+     aliases: [{term: 쉘 희토류 농도, lang: ko, scope: wiki}, {term: shell doping concentration, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.core_shell_interdiffusion, type: ParameterDef, role: output, unit: "1", described_by: core-shell-formation-mechanism,
+     label: "Core-shell interdiffusion (gradient wash-out)",
+     definition: "Degree to which dopant has diffused past the shell into the core, smearing the core/shell step (index; 0 = sharp step, 1 = homogeneous).",
+     aliases: [{term: 코어-쉘 상호확산, lang: ko, scope: wiki}, {term: interdiffusion, lang: en, scope: wiki}], status: provisional}
+
+  # --- defect chemistry / site occupancy ---
+  - {id: param.dielectric.re_b_site_fraction, type: ParameterDef, role: output, unit: "1", described_by: dopant-site-occupancy-batio3,
+     label: "Rare-earth B-site occupancy fraction",
+     definition: "Fraction of the amphoteric rare earth sitting on the Ti (B) site as acceptor; the rest is on the Ba (A) site as donor.",
+     aliases: [{term: 희토류 B-사이트 점유율, lang: ko, scope: wiki}, {term: A/B site partition, lang: en, scope: wiki}, {term: site occupancy, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.re_ionic_radius, type: ParameterDef, role: material, unit: nm, described_by: dopant-site-occupancy-batio3,
+     label: "Rare-earth ionic radius",
+     definition: "Ionic radius of the rare-earth dopant (CN 12, stated in pm on the wiki: 0.117 nm = 117 pm); sets its A/B site preference.",
+     aliases: [{term: 희토류 이온 반경, lang: ko, scope: wiki}, {term: ionic radius, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.oxygen_vacancy_concentration, type: ParameterDef, role: output, unit: "1", described_by: defect-chemistry-batio3,
+     label: "Residual oxygen-vacancy concentration [V_O]",
+     definition: "Concentration of V_O•• left in the fired dielectric after sintering and re-oxidation (relative).",
+     aliases: [{term: 잔류 산소 공공 농도, lang: ko, scope: wiki}, {term: "[V_O]", lang: en, scope: wiki}], status: provisional}
+
+  # --- composition (substituents not in proc_front.yaml) ---
+  - {id: param.dielectric.sr_content, type: ParameterDef, role: material, unit: mol%, described_by: class-specific-tc-engineering,
+     label: "Sr substitution on the A site",
+     definition: "Sr²⁺ for Ba²⁺ in mol%; a T_C down-shifter (BST).",
+     aliases: [{term: Sr 치환량, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.dielectric.zr_content, type: ParameterDef, role: material, unit: mol%, described_by: class-specific-tc-engineering,
+     label: "Zr substitution on the B site",
+     definition: "Zr⁴⁺ for Ti⁴⁺ in mol%; a strong T_C down-shifter (BZT), relaxor former at high content.",
+     aliases: [{term: Zr 치환량, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.dielectric.bi_content, type: ParameterDef, role: material, unit: mol%, described_by: bi-lone-pair-doping,
+     label: "Bi³⁺ (lone-pair) content on the A site",
+     definition: "Bi³⁺ on the Ba site in mol%, usually with a charge-balancing B-site cation (BiYbO₃, BMT, BiScO₃); T_C up-shifter.",
+     aliases: [{term: Bi 첨가량, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.dielectric.ca_b_site_content, type: ParameterDef, role: material, unit: mol%, described_by: polar-nanoregions-pnr,
+     label: "Ca substitution on the B (Ti) site",
+     definition: "Ca²⁺ on the Ti site in mol%; disrupts long-range ferroelectric order into polar nanoregions.",
+     aliases: [{term: B-사이트 Ca 치환량, lang: ko, scope: wiki}, {term: Ca-at-B, lang: en, scope: wiki}], status: provisional}
+  - {id: param.dielectric.sm_content, type: ParameterDef, role: material, unit: mol%, described_by: epsilon-r-from-dopant-composition,
+     label: "Sm (A-site donor) content",
+     definition: "Sm³⁺ on the Ba site in mol%; a large-radius donor rare earth that lowers T_C and raises the peak εr.",
+     aliases: [{term: Sm 첨가량, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.dielectric.yb_content, type: ParameterDef, role: material, unit: mol%, described_by: epsilon-r-from-dopant-composition,
+     label: "Yb (B-site acceptor) content",
+     definition: "Yb³⁺ on the Ti site in mol%; a small-radius acceptor rare earth that raises T_C (X8R formulations).",
+     aliases: [{term: Yb 첨가량, lang: ko, scope: wiki}], status: provisional}
+
+  # --- electromechanical ---
+  - {id: param.dielectric.electrostriction_m33, type: ParameterDef, role: material, unit: "m²/V²", described_by: electrostriction,
+     label: "Electrostriction coefficient M33",
+     definition: "Coefficient M in the quadratic strain s = M·E² (m²/V²); active above and below T_C.",
+     aliases: [{term: 전왜 계수, lang: ko, scope: wiki}, {term: M_33, lang: en, scope: wiki}], status: provisional}
+
+  # ================================================================== properties
+  - {id: prop.dielectric_tunability, type: Property, label: Dielectric tunability, unit: "%", described_by: dielectric-tunability, status: provisional,
+     definition: "Fractional εr decrease under a DC field, η = (εr(0) − εr(E))/εr(0) × 100 = (1 − f_V) × 100; the material-level view of DC-bias loss.",
+     aliases: [{term: 유전 가변율, lang: ko, scope: wiki}, {term: tunability, lang: en, scope: wiki}]}
+
+  # ================================================================== mechanisms
+  - {id: mech.domain_wall_motion, type: Mechanism, label: Extrinsic domain-wall motion, described_by: ferroelectric-domain-wall, status: provisional,
+     definition: "Reversible vibration and irreversible jumps of 90°/180° domain walls under the measuring field; supplies ~99 % of Class II εr and every Class II instability.",
+     aliases: [{term: 도메인 벽 운동, lang: ko, scope: wiki}, {term: DW motion, lang: en, scope: wiki}]}
+  - {id: mech.size_effect_dead_layer, type: Mechanism, label: Grain-size effect (dead-layer dilution), described_by: nano-grain-batio3-epsilon-r, status: provisional,
+     definition: "A paraelectric surface dead layer of fixed thickness occupies a growing volume share as grains shrink, so εr falls below ~200 nm; intrinsic size effect below ~30 nm.",
+     aliases: [{term: 크기 효과, lang: ko, scope: wiki}, {term: 데드 레이어 희석, lang: ko, scope: wiki}, {term: size effect, lang: en, scope: wiki}]}
+  - {id: mech.retained_transformation_stress, type: Mechanism, label: Retained cubic-tetragonal transformation stress, described_by: cubic-tetragonal-transition, status: provisional,
+     definition: "Fine grains cannot nucleate 90° twins to relieve the c/a strain formed on cooling through T_C; the retained stress suppresses tetragonality and εr.",
+     aliases: [{term: 상전이 잔류 응력, lang: ko, scope: wiki}]}
+  - {id: mech.curie_peak_broadening_core_shell, type: Mechanism, label: Curie-peak broadening by the core-shell structure, described_by: core-shell-batio3, status: provisional,
+     definition: "The paraelectric, dopant-graded shell buffers the core's Curie peak, flattening εr(T) into the X7R envelope.",
+     aliases: [{term: 코어-쉘 퀴리 피크 완화, lang: ko, scope: wiki}]}
+  - {id: mech.stress_induced_curie_shift, type: Mechanism, label: Stress-induced Curie shift, described_by: field-induced-curie-shift, status: provisional,
+     definition: "Uniaxial or internal stress shifts T_C the same way a DC field does (pressure-field equivalence); used chemically by CaZrO₃ core-shell stress.",
+     aliases: [{term: 응력 유기 퀴리 이동, lang: ko, scope: wiki}]}
+  - {id: mech.lone_pair_distortion, type: Mechanism, label: Bi³⁺ lone-pair lattice distortion, described_by: bi-lone-pair-doping, status: provisional,
+     definition: "The stereochemically active 6s² lone pair of A-site Bi³⁺ distorts the local lattice, stabilizing the tetragonal phase and raising T_C at trace levels.",
+     aliases: [{term: 비공유 전자쌍 격자 왜곡, lang: ko, scope: wiki}, {term: lone-pair effect, lang: en, scope: wiki}]}
+  - {id: mech.pnr_relaxor_response, type: Mechanism, label: Polar-nanoregion (relaxor) diffuse transition, described_by: polar-nanoregions-pnr, status: provisional,
+     definition: "Long-range ferroelectric order is replaced by nanoscale polar regions in a paraelectric matrix: diffuse, frequency-dependent peak, weak field dependence.",
+     aliases: [{term: 극성 나노영역, lang: ko, scope: wiki}, {term: 릴랙서 확산 상전이, lang: ko, scope: wiki}, {term: PNR, lang: en, scope: wiki}]}
+  - {id: mech.donor_acceptor_compensation, type: Mechanism, label: Donor/acceptor charge compensation, described_by: dopant-site-occupancy-batio3, status: provisional,
+     definition: "A-site rare-earth donors and B-site acceptors (Mg, Mn, B-site RE) compensate each other's carriers so the dielectric is neither n-type nor defect-laden.",
+     aliases: [{term: 도너-억셉터 보상, lang: ko, scope: wiki}]}
+  - {id: mech.vo_trapping_rare_earth, type: Mechanism, label: Oxygen-vacancy trapping by rare earths (B-site / shell / GB), described_by: dopant-site-occupancy-batio3, status: provisional,
+     definition: "B-site rare earths and RE-Mg complexes in the shell and grain boundary bind V_O at neighbouring oxygen sites, slowing electromigration.",
+     aliases: [{term: 희토류 산소공공 포획, lang: ko, scope: wiki}, {term: V_O trapping, lang: en, scope: wiki}]}
+  - {id: mech.solute_drag, type: Mechanism, label: Solute drag on grain boundaries (Cahn-Lücke), described_by: grain-growth-dopant-pinning, status: provisional,
+     definition: "Dissolved dopants segregated at a moving grain boundary drag it, lowering GB mobility and grain growth.",
+     aliases: [{term: 용질 끌림, lang: ko, scope: wiki}, {term: solute drag, lang: en, scope: wiki}]}
+  - {id: mech.zener_pinning, type: Mechanism, label: Second-phase (Zener) grain-boundary pinning, described_by: grain-growth-dopant-pinning, status: provisional,
+     definition: "Precipitates (RE-rich oxide pockets) at grain boundaries pin them mechanically; F = 4π·γ_GB·r·f_v/3.",
+     aliases: [{term: 제너 피닝, lang: ko, scope: wiki}, {term: Zener pinning, lang: en, scope: wiki}]}
+
+  # ================================================================== models
+  - {id: model.landau_devonshire, type: Model, label: "Landau–Devonshire free energy F(P,T,E) and the σ = ln εr surface",
+     described_by: landau-devonshire-permittivity-model, status: provisional,
+     aliases: [{term: 란다우-데본셔 모델, lang: ko, scope: wiki}, {term: LD model, lang: en, scope: wiki}]}
+  - {id: model.curie_weiss, type: Model, label: "Curie–Weiss law εr = ε∞ + C/(T − T0)", described_by: curie-temperature, status: provisional,
+     aliases: [{term: 퀴리-바이스 법칙, lang: ko, scope: wiki}]}
+  - {id: model.johnson_tunability, type: Model, label: "Johnson tunability f_V = [1 + B·εr(0)³·E²]^(−1/3)", described_by: landau-devonshire-permittivity-model, status: provisional,
+     aliases: [{term: 존슨 가변 모델, lang: ko, scope: wiki}]}
+  - {id: model.rayleigh_law, type: Model, label: "Pseudo-Rayleigh law ε'(E_AC) = ε'_init + α'·E_AC", described_by: rayleigh-analysis, status: provisional,
+     aliases: [{term: 레일리 법칙, lang: ko, scope: wiki}]}
+  - {id: model.core_shell_effective_medium, type: Model, label: "Core-shell effective medium εr_eff = f_core·εr_core + f_shell·εr_shell + f_GB·εr_GB",
+     described_by: core-shell-batio3, status: provisional, aliases: [{term: 코어-쉘 유효 매질 모델, lang: ko, scope: wiki}]}
+  - {id: model.grain_size_permittivity, type: Model, label: "Grain-size εr sigmoid εr(r̄) ≈ εr,∞ / (1 + (r_crit/r̄)^p)",
+     described_by: nano-grain-batio3-epsilon-r, status: provisional, aliases: [{term: 입경-유전율 시그모이드, lang: ko, scope: wiki}]}
+  - {id: model.dopant_linear_superposition, type: Model, label: "Linear dopant superposition εr ≈ εr⁰ + Σ α_i·x_i, T_C ≈ T_C⁰ + Σ β_i·x_i",
+     described_by: epsilon-r-from-dopant-composition, status: provisional, aliases: [{term: 도펀트 선형 중첩 모델, lang: ko, scope: wiki}]}
+  - {id: model.goldschmidt_tolerance, type: Model, label: "Goldschmidt tolerance factor t = (r_A + r_O) / (√2·(r_B + r_O))",
+     described_by: perovskite-structure, status: provisional, aliases: [{term: 골드슈미트 허용인자, lang: ko, scope: wiki}]}
+
+  # ================================================================== measurements
+  - {id: meas.dielectric.rayleigh_ac_sweep, type: MeasurementItem, unit: "1", method: "ε' versus AC field amplitude sweep at fixed frequency, linear fit below E_c/3",
+     described_by: rayleigh-analysis, label: Rayleigh AC-amplitude sweep,
+     definition: "Splits the small-signal permittivity into ε'_init (intercept) and α' (slope) from an AC-amplitude sweep; optionally repeated over temperature.",
+     condition: {ac_field: "< E_coercive / 3", frequency: fixed},
+     aliases: [{term: 레일리 분석, lang: ko, scope: wiki}, {term: Rayleigh analysis, lang: en, scope: wiki}], status: provisional}
+  - {id: meas.dielectric.stem_eds_profile, type: MeasurementItem, unit: nm, method: "STEM-EDS dopant line profile across core and shell",
+     described_by: core-shell-formation-mechanism, label: STEM-EDS core-shell dopant profile,
+     definition: "Dopant concentration profile across a grain; gives shell thickness, shell dopant level and whether the core/shell step is sharp or graded.",
+     aliases: [{term: STEM-EDS 도펀트 분석, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.dielectric.thz_spectroscopy, type: MeasurementItem, unit: "1", method: "high-frequency (THz / IR) dielectric spectroscopy",
+     described_by: core-shell-formation-mechanism, label: THz / IR dielectric spectroscopy,
+     definition: "Detects the interfacial-polarization term created by core-shell interdiffusion, which 1 kHz / 1 MHz measurements miss.",
+     aliases: [{term: 테라헤르츠 유전 분광, lang: ko, scope: wiki}], status: provisional}
+
+  # ================================================================== mitigations (material-design choices)
+  - {id: mitig.dielectric.core_shell_engineering, type: Mitigation, label: Core-shell grain engineering, described_by: core-shell-batio3, status: provisional,
+     aliases: [{term: 코어-쉘 설계, lang: ko, scope: wiki}]}
+  - {id: mitig.dielectric.re_mg_codoping, type: Mitigation, label: Rare-earth + Mg (donor-acceptor) co-doping, described_by: defect-chemistry-batio3, status: provisional,
+     aliases: [{term: 희토류-Mg 공동 도핑, lang: ko, scope: wiki}]}
+  - {id: mitig.dielectric.pnr_relaxor_formulation, type: Mitigation, label: PNR / relaxor formulation, described_by: relaxor-ferroelectric, status: provisional,
+     aliases: [{term: 릴랙서 조성 설계, lang: ko, scope: wiki}]}
+  - {id: mitig.dielectric.ba_excess_formulation, type: Mitigation, label: Slight Ba-excess formulation, described_by: tetragonality-c-a-ratio, status: provisional,
+     aliases: [{term: Ba 과잉 조성, lang: ko, scope: wiki}]}
+
+  # ================================================================== failure mode
+  - {id: fail.tcc_envelope_violation, type: FailureMode, label: TCC envelope violation in use, described_by: tcc-dc-bias-interaction, status: provisional,
+     definition: "Part leaves its class's temperature envelope (e.g. X7R ±15 %) under operating DC bias or AC level although it passes at the datasheet condition.",
+     aliases: [{term: 온도특성 규격 이탈, lang: ko, scope: wiki}]}
+
+  # ================================================================== dielectric class not built from parts data
+  - {id: class.y5v, type: DielectricClass, label: Y5V, described_by: y5v-z5u-class-iii-dielectric, status: provisional,
+     aliases: [{term: Y5V, lang: en, scope: wiki}]}
+
+  # ================================================================== claims
+  # --- Curie temperature ---
+  - {id: claim.dielectric.tc_bulk_bt, type: Claim, about: param.dielectric.curie_temperature, grade: textbook, context: "bulk undoped BaTiO₃",
+     value_text: "T_C ≈ 393 K = 120 °C (some sources 122–130 °C)", value: {nominal: 120, unit: °C}, sources: [wiki],
+     evidence: {page: curie-temperature, quote: "T_C ≈ 393 K = 120 °C (some sources give 122–130 °C depending on dopants, grain size, and stress state)"}}
+  - {id: claim.dielectric.tc_pure_bt_he, type: Claim, about: param.dielectric.curie_temperature, grade: peer_reviewed, context: "pure BT vs BaTi0.96Ca0.04O3",
+     value_text: "129 °C (pure BT) → 60 °C (4 mol% Ca on B site), peak also broadened", sources: [he-2025-bsite-ca-batio3-pnr],
+     evidence: {page: he-2025-bsite-ca-batio3-pnr, quote: "Curie temperature shift: 129 °C (pure BT) → 60 °C (BTC4)."}}
+  - {id: claim.dielectric.tc_x8r_shift, type: Claim, about: param.dielectric.curie_temperature, grade: general_practice, context: X8R-grade BaTiO₃,
+     value_text: "shifted to ~130–140 °C", value: {min: 130, max: 140, unit: °C}, sources: [wiki],
+     evidence: {page: curie-temperature, quote: "X8R-grade BaTiO₃ | shifted to ~ 130–140 °C"}}
+  - {id: claim.dielectric.tc_slope_sr, type: Claim, about: param.dielectric.sr_content, grade: general_practice, context: "dT_C/dx, Sr²⁺ → Ba",
+     value_text: "−3.0 °C per mol% (linear)", value: {nominal: -3.0, unit: °C}, sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "| Sr²⁺ → Ba | −3.0 |"}}
+  - {id: claim.dielectric.tc_slope_zr, type: Claim, about: param.dielectric.zr_content, grade: general_practice, context: "dT_C/dx, Zr⁴⁺ → Ti",
+     value_text: "−4.1 °C per mol% (canonical BZT)", value: {nominal: -4.1, unit: °C}, sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "| Zr⁴⁺ → Ti | −4.1 (canonical) |"}}
+  - {id: claim.dielectric.tc_bi_trace, type: Claim, about: param.dielectric.bi_content, grade: peer_reviewed, context: "BiYbO₃ trace doping, ΔT_C",
+     value_text: "+10 K at 0.005 mol% BiYbO₃; saturates by 0.01 mol%; T–O transition drops ~50 K", value: {nominal: 0.005, unit: mol%},
+     sources: [deluca-2018-biybo3-batio3-doping], evidence: {page: bi-lone-pair-doping, quote: "Effect saturates by 0.01 mol%"}}
+  - {id: claim.dielectric.bi_mn_regime, type: Claim, about: param.dielectric.bi_content, grade: peer_reviewed, context: "Bi + Mn co-doping",
+     value_text: "0.1–0.5 mol% Bi raises c/a; 0.5 mol% Bi recovers the Mn-induced T_C drop", value: {min: 0.1, max: 0.5, unit: mol%},
+     sources: [yabuta-2017-bi-mn-batio3-tetragonality], evidence: {page: bi-lone-pair-doping, quote: "Mn-induced T_C reduction is recovered by 0.5 mol% Bi"}}
+  - {id: claim.dielectric.bi_volatility, type: Claim, about: param.dielectric.bi_content, grade: general_practice, context: "sintering of Bi-shifted X8R/X9R",
+     value_text: "Bi volatile above ~1100 °C: fire at 1180–1250 °C vs 1280–1320 °C for standard X7R", value: {min: 1180, max: 1250, unit: °C}, sources: [wiki],
+     evidence: {page: bi-lone-pair-doping, quote: "often 1180-1250 °C vs 1280-1320 °C"}}
+  - {id: claim.dielectric.tc_slope_sm, type: Claim, about: param.dielectric.sm_content, grade: peer_reviewed, context: "Sm on A site with Mn 1 mol% (Liu 2019)",
+     value_text: "Δε_r,peak +1 950 and ΔT_C −17 °C per mol%; Sm 7 mol% + Mn 1 mol% gives ε_r,peak ≈ 15 000, tan δ < 0.03", sources: [liu-2019-sm-mn-codoped-batio3-permittivity],
+     evidence: {page: epsilon-r-from-dopant-composition, quote: "Sm 7 mol% + Mn 1 mol% achieves ε_r,peak ≈ 15,000 with tan δ < 0.03"}}
+  - {id: claim.dielectric.tc_slope_yb, type: Claim, about: param.dielectric.yb_content, grade: derived, context: "Yb on B site with Mg/Mn, best estimate from snippets",
+     value_text: "ΔT_C +8 °C per mol%", value: {nominal: 8, unit: °C}, sources: [wiki],
+     evidence: {page: epsilon-r-from-dopant-composition, quote: "| Yb (B-site) | small | +8 °C |"}}
+  - {id: claim.dielectric.tc_re_total_small, type: Claim, about: param.powder.re_content, grade: general_practice, context: "Y, Dy, Ho with Mg/Mn at 0.5–2 mol%",
+     value_text: "total T_C effect < |±2| K", sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "| RE (Y, Dy, Ho, Mg/Mn) at typical 0.5-2 mol% | < |±2| K total |"}}
+  - {id: claim.dielectric.tc_cazro3_stress, type: Claim, about: mech.stress_induced_curie_shift, grade: general_practice, context: CaZrO₃ via core-shell stress,
+     value_text: "+3 to +6 K (process-dependent)", sources: [cazro3-x8r-batio3-2015],
+     evidence: {page: class-specific-tc-engineering, quote: "| CaZrO₃ via core-shell stress | +3 to +6 K (process-dependent) |"}}
+  - {id: claim.dielectric.tc_slope_uncertainty, type: Claim, about: model.dopant_linear_superposition, grade: general_practice,
+     value_text: "dopant T_C slopes uncertain to ~30 %; linear superposition fails above ~5 mol% of one dopant; trace Bi needs a separate non-linear model", sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "A simulator should treat the dopant slopes as uncertain to ~30 % unless calibrated against a vendor part with known recipe."}}
+  - {id: claim.dielectric.tc_ca_a_raises, type: Claim, about: param.dielectric.curie_temperature, grade: general_practice, context: "Ca²⁺ on the A site",
+     value_text: "Ca (like Pb) raises T_C", sources: [wiki],
+     evidence: {page: batio3, quote: "T_c can be shifted by doping (Sr → lower, Ca/Pb → higher)."}}
+  - {id: claim.dielectric.tc_ca_a_neutral, type: Claim, about: param.dielectric.curie_temperature, grade: general_practice, context: "Ca²⁺ on the A site, low %",
+     value_text: "≈ neutral on T_C (~ −0.5 °C/mol%); lowers c/a", sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "| Ca²⁺ → Ba (low %) | ~ −0.5 (small) |"}}
+  - {id: claim.dielectric.curie_peak_bt, type: Claim, about: param.dielectric.curie_peak_permittivity, grade: textbook, context: undoped BaTiO₃ at T_C,
+     value_text: "εr spikes to 9 000–15 000 at T_C", value: {min: 9000, max: 15000, unit: "1"}, sources: [wiki],
+     evidence: {page: curie-temperature, quote: "εr can spike to 9000–15 000 right at T_C in undoped BaTiO₃"}}
+  - {id: claim.dielectric.curie_constant_order, type: Claim, about: param.dielectric.curie_weiss_constant, grade: textbook, context: BaTiO₃,
+     value_text: "C ~10⁵ K", sources: [wiki], evidence: {page: curie-temperature, quote: "C = Curie constant (~10⁵ K for BaTiO₃"}}
+  - {id: claim.dielectric.curie_constant_ld, type: Claim, about: param.dielectric.curie_weiss_constant, grade: textbook, context: Landau–Devonshire,
+     value_text: "C_cw ≈ 1.5 × 10⁵ K; T0 ≈ T_C", sources: [wiki],
+     evidence: {page: landau-devonshire-permittivity-model, quote: "C_cw ≈ 1.5×10⁵ K is the Curie constant"}}
+  - {id: claim.dielectric.curie_weiss_t0, type: Claim, about: param.dielectric.curie_weiss_temperature, grade: textbook,
+     value_text: "T0 slightly below T_C; the gap is attributed to dead-layer effects", sources: [wiki],
+     evidence: {page: curie-temperature, quote: "T_0 = Curie-Weiss temperature (slightly below T_C; difference attributed to \"dead-layer\" effects in real ceramics)"}}
+  - {id: claim.dielectric.transition_hysteresis, type: Claim, about: param.dielectric.curie_temperature, grade: textbook,
+     value_text: "first-order transition, ~1–2 °C thermal hysteresis; c/a ≈ 1.01 on cooling; orthorhombic below 5 °C, rhombohedral below −90 °C", sources: [wiki],
+     evidence: {page: cubic-tetragonal-transition, quote: "First-order with a small thermal hysteresis (~1–2 °C)."}}
+  - {id: claim.dielectric.transition_stress, type: Claim, about: mech.retained_transformation_stress, grade: peer_reviewed,
+     value_text: "internal stresses of order 100 MPa on cooling through T_C", value: {nominal: 100, unit: MPa}, sources: [arxiv-batio3-cubic-to-tetragonal-md],
+     evidence: {page: cubic-tetragonal-transition, quote: "Internal stresses of order 100 MPa range, depending on grain size and constraint."}}
+
+  # --- field-induced Curie shift ---
+  - {id: claim.dielectric.curie_shift_hysteresis, type: Claim, about: param.dielectric.curie_shift_coefficient, grade: peer_reviewed, context: "hysteresis loops, E ≤ 6 kV/cm, linear",
+     value_text: "+1.42 °C/(kV/cm)", value: {nominal: 1.42, unit: "°C·cm/kV"}, sources: [dulkin-roth-2020-batio3-curie-shift],
+     evidence: {page: field-induced-curie-shift, quote: "| Hysteresis loops | +1.42 °C/(kV/cm) | E ≤ 6 kV/cm, linear |"}}
+  - {id: claim.dielectric.curie_shift_birefringence, type: Claim, about: param.dielectric.curie_shift_coefficient, grade: peer_reviewed, context: "birefringence, E ≤ 12 kV/cm",
+     value_text: "+1.25 °C/(kV/cm) average", value: {nominal: 1.25, unit: "°C·cm/kV"}, sources: [dulkin-roth-2020-batio3-curie-shift],
+     evidence: {page: field-induced-curie-shift, quote: "| Birefringence | +1.25 °C/(kV/cm) avg |"}}
+  - {id: claim.dielectric.curie_shift_ae, type: Claim, about: param.dielectric.curie_shift_coefficient, grade: peer_reviewed, context: "acoustic emission, E ≤ 2 kV/cm",
+     value_text: "+1.5 °C/(kV/cm)", value: {nominal: 1.5, unit: "°C·cm/kV"}, sources: [dulkin-roth-2020-batio3-curie-shift],
+     evidence: {page: field-induced-curie-shift, quote: "| Acoustic emission | +1.5 °C/(kV/cm) |"}}
+  - {id: claim.dielectric.curie_shift_electrocaloric, type: Claim, about: param.dielectric.curie_shift_coefficient, grade: peer_reviewed, context: "electrocaloric, E ≤ 10 kV/cm",
+     value_text: "+0.85 °C/(kV/cm) average", value: {nominal: 0.85, unit: "°C·cm/kV"}, sources: [dulkin-roth-2020-batio3-curie-shift],
+     evidence: {page: field-induced-curie-shift, quote: "| Electrocaloric | +0.85 °C/(kV/cm) avg |"}}
+  - {id: claim.dielectric.curie_shift_rule_kvcm, type: Claim, about: param.dielectric.curie_shift_coefficient, grade: derived, context: "low-field slope (single crystals, E ≤ ~1 V/µm); saturates above",
+     value_text: "ΔT_C/ΔE ≈ +1.3 °C per kV/cm (= +13 °C per V/µm, since 1 V/µm = 10 kV/cm)", value: {nominal: 1.3, unit: "°C·cm/kV"}, sources: [dulkin-roth-2020-batio3-curie-shift],
+     evidence: {page: field-induced-curie-shift, quote: "about +1.3 °C per kV/cm (+13 °C per V/µm) at low field, saturating at higher field."}}
+  - {id: claim.dielectric.curie_shift_mk_per_vum, type: Claim, about: param.dielectric.curie_shift_coefficient, grade: superseded, context: "earlier wiki revisions, restated per V/µm",
+     value_text: "+130 mK per V/µm (+650 mK at 5 V/µm, +1.3 K at 10 V/µm), called negligible",
+     note: "100× unit error: 1 V/µm = 10 kV/cm gives +13 °C per V/µm; wiki corrected 2026-12-08 and the old figure kept only in the Correction callout",
+     sources: [wiki], evidence: {page: field-induced-curie-shift, quote: "Earlier revisions converted this as +130 mK/(V/µm) and called the shift negligible."}}
+  - {id: claim.dielectric.curie_shift_low_field, type: Claim, about: param.dielectric.curie_shift_coefficient, grade: derived, context: "single crystals at 10 kV/cm (1 V/µm)",
+     value_text: "ΔT_C ≈ +9 to +13 °C at 1 V/µm; no figure at 5–20 V/µm (outside measured range, T_C(E) saturates)", sources: [dulkin-roth-2020-batio3-curie-shift],
+     evidence: {page: field-induced-curie-shift, quote: "| 1 V/µm (10 kV/cm) | ≈ +9 to +13 °C (top of measured range; electrocaloric average gives the low end) |"}}
+  - {id: claim.dielectric.pressure_field_factor, type: Claim, about: mech.stress_induced_curie_shift, grade: peer_reviewed,
+     value_text: "pressure–field equivalence p/E ≈ 23.8 bar·cm/kV", sources: [dulkin-roth-2020-batio3-curie-shift],
+     evidence: {page: field-induced-curie-shift, quote: "p/E ≈ 23.8 (bar·cm/kV)"}}
+  - {id: claim.dielectric.curie_shift_tcc_error, type: Claim, about: fail.tcc_envelope_violation, grade: general_practice, context: "high-CV sub-µm parts at high bias",
+     value_text: "ignoring the peak shift underestimates TCC excursion near T_C by 5–10 %", sources: [wiki],
+     evidence: {page: field-induced-curie-shift, quote: "this is a known source of 5–10 % underestimation of TCC excursion near T_C"}}
+
+  # --- domain walls / Rayleigh ---
+  - {id: claim.dielectric.dw_extrinsic_ratio, type: Claim, about: param.dielectric.domain_wall_contribution, grade: peer_reviewed,
+     value_text: "extrinsic DW εr ~2 orders of magnitude larger than intrinsic; ~99 % of Class II εr", sources: [arxiv-batio3-domain-wall-motion],
+     evidence: {page: permittivity-stability-tradeoff, quote: "the domain-wall contribution is ~2 orders of magnitude larger than the intrinsic part"}}
+  - {id: claim.dielectric.dw_frequencies, type: Claim, about: mech.domain_wall_motion, grade: peer_reviewed, context: "BaTiO₃ at room T",
+     value_text: "180° DW vibration ~10 GHz; intra-domain (intrinsic) response ~500 GHz; εr roughly flat DC–100 MHz", sources: [arxiv-batio3-domain-wall-motion],
+     evidence: {page: ferroelectric-domain-wall, quote: "| 180° DW vibration | ~10 GHz |"}}
+  - {id: claim.dielectric.rayleigh_validity, type: Claim, about: model.rayleigh_law, grade: peer_reviewed,
+     value_text: "linear Rayleigh form valid for E_AC < E_coercive / ~3; 1 Vrms / 1 kHz small-signal testing is inside it", sources: [fujii-trolier-mckinstry-2023-batio3-nonlinearity],
+     evidence: {page: rayleigh-analysis, quote: "The Rayleigh law is empirical and applies for E_AC < E_coercive / ~3."}}
+  - {id: claim.dielectric.rayleigh_above_tc, type: Claim, about: param.dielectric.rayleigh_irreversible_coefficient, grade: peer_reviewed, context: "above T_C (~125 °C)",
+     value_text: "α' → 0 above T_C (paraelectric, no mobile walls)", value: {nominal: 0, unit: "cm/kV"}, sources: [fujii-trolier-mckinstry-2023-batio3-nonlinearity],
+     evidence: {page: fujii-trolier-mckinstry-2023-batio3-nonlinearity, quote: "Above the Curie temperature, the dielectric permittivity shows very limited dependence on the amplitude of the ac electric field."}}
+  - {id: claim.dielectric.rayleigh_ac_range, type: Claim, about: meas.dielectric.rayleigh_ac_sweep, grade: peer_reviewed,
+     value_text: "AC up to 4 kV/cm (undoped ceramic), 12–15 kV/cm (model MLCC); −180 to +150 °C on cooling", sources: [fujii-trolier-mckinstry-2023-batio3-nonlinearity],
+     evidence: {page: fujii-trolier-mckinstry-2023-batio3-nonlinearity, quote: "AC field amplitudes: up to 4 kV/cm for undoped ceramic; 12–15 kV/cm for model MLCCs."}}
+  - {id: claim.dielectric.low_ac_x5r_swing, type: Claim, about: prop.tcc, grade: peer_reviewed, context: "X5R, 10 mVrms vs 0.5 Vrms",
+     value_text: "f_T(85 °C) 0.81–0.83 at 0.01 Vrms vs 0.85 at 0.5 Vrms (~4 % extra loss at low AC)", sources: [herb-ma-2020-2022-mlcc-ac-dc-aging],
+     evidence: {page: tcc-ac-coupling, quote: "| 0.01 V_rms (low) | 0.81–0.83 | — |"}}
+
+  # --- grain-size effect ---
+  - {id: claim.dielectric.rcrit_nano_page, type: Claim, about: param.dielectric.epsr_half_grain_size, grade: derived, context: "εr(r̄) sigmoid fit",
+     value_text: "r_crit ≈ 80–120 nm, p ≈ 3–5, εr,∞ ≈ 5000", value: {min: 80, max: 120, unit: nm}, sources: [srep-batio3-grain-size-unfolding],
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "r_crit ≈ 80–120 nm (the half-amplitude point)"}}
+  - {id: claim.dielectric.rcrit_transition_page, type: Claim, about: param.dielectric.epsr_half_grain_size, grade: derived, context: "εr(r̄) sigmoid fit",
+     value_text: "r_crit ≈ 150 nm, p ≈ 4", value: {nominal: 150, unit: nm}, sources: [wiki],
+     evidence: {page: cubic-tetragonal-transition, quote: "with r_crit ≈ 150 nm and p ≈ 4"}}
+  - {id: claim.dielectric.eps_100nm_2551, type: Claim, about: param.design.permittivity_effective, grade: peer_reviewed, context: "100 nm BaTiO₃ (sigmoid anchor)",
+     value_text: "100 nm BaTiO₃ → εr ≈ 2551", value: {nominal: 2551, unit: "1"}, sources: [wiki],
+     evidence: {page: cubic-tetragonal-transition, quote: "anchored to data points like 100 nm BaTiO₃ → εr ≈ 2551"}}
+  - {id: claim.dielectric.critical_size_forms, type: Claim, about: param.dielectric.ferroelectric_critical_size, grade: peer_reviewed,
+     value_text: "epitaxial films a few nm; free nanoparticles 10–30 nm; dense nanoceramics 10–20 nm", value: {min: 10, max: 30, unit: nm}, sources: [srep-batio3-grain-size-unfolding],
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "Nanoparticles (free-standing): 10–30 nm"}}
+  - {id: claim.dielectric.dead_layer_thickness, type: Claim, about: param.dielectric.dead_layer_thickness, grade: peer_reviewed,
+     value_text: "~1–2 nm; 0.1–0.2 % of a 1 µm grain, 4–8 % of a 50 nm grain", value: {min: 1, max: 2, unit: nm}, sources: [srep-batio3-grain-size-unfolding],
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "For a 1 µm grain, the dead layer is 0.1–0.2 % of the volume; for a 50 nm grain, it's 4–8 %."}}
+  - {id: claim.dielectric.size_effect_regimes, type: Claim, about: mech.size_effect_dead_layer, grade: peer_reviewed,
+     value_text: "dead layer dominates 50–200 nm; intrinsic size effect only below ~30 nm", sources: [srep-batio3-grain-size-unfolding],
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "the dead layer is the dominant mechanism for the 50–200 nm range; intrinsic size effect kicks in only below ~ 30 nm"}}
+  - {id: claim.dielectric.eps_paraelectric_floor, type: Claim, about: param.design.permittivity_effective, grade: peer_reviewed, context: "below the critical size",
+     value_text: "εr saturates at ~100–300 (ionic + electronic) once ferroelectricity is lost", value: {min: 100, max: 300, unit: "1"}, sources: [srep-batio3-grain-size-unfolding],
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "εᵣ saturates at a small ionic + electronic value (~ 100–300)"}}
+  - {id: claim.dielectric.grain_dc_bias_window, type: Claim, about: param.sintering.grain_size, grade: peer_reviewed, context: "DC-bias robustness, three groups",
+     value_text: "150–260 nm sweet spot for DC-bias stability; bias loss rises sharply above ~500 nm", value: {min: 150, max: 260, unit: nm},
+     sources: [he-2022-dy-ho-batio3-dc-bias, wang-2023-x5r-ni-mlcc-combined-out-field, an-2026-grain-boundary-segregation-dc-bias],
+     evidence: {page: dc-bias-vs-tcc-relationship, quote: "The grain-size sweet spot for DC-bias robustness converges to 150–260 nm"}}
+
+  # --- core-shell ---
+  - {id: claim.dielectric.core_size_range, type: Claim, about: param.dielectric.core_size, grade: peer_reviewed,
+     value_text: "core 100–250 nm; total grain 200–300 nm", value: {min: 100, max: 250, unit: nm}, sources: [nasa-batio3-mlcc-failure-mechanisms],
+     evidence: {page: core-shell-batio3, quote: "Core size: 100–250 nm"}}
+  - {id: claim.dielectric.shell_re_concentration, type: Claim, about: param.dielectric.shell_re_concentration, grade: peer_reviewed,
+     value_text: "~3–10 mol% in the shell vs 0.5–2 mol% nominal bulk", value: {min: 3, max: 10, unit: mol%}, sources: [nasa-batio3-mlcc-failure-mechanisms],
+     evidence: {page: core-shell-batio3, quote: "Rare-earth concentration in shell: ~ 3–10 mol%"}}
+  - {id: claim.dielectric.shell_core_eps, type: Claim, about: model.core_shell_effective_medium, grade: peer_reviewed,
+     value_text: "core εr ~3000–5000; shell εr ~100–500", sources: [nasa-batio3-mlcc-failure-mechanisms],
+     evidence: {page: core-shell-batio3, quote: "where f's are volume fractions and εr_shell ≈ 100–500 typically"}}
+  - {id: claim.dielectric.core_shell_composite_eps, type: Claim, about: param.design.permittivity_effective, grade: general_practice, context: "core-shell vs uncontrolled fine grain",
+     value_text: "composite εr ~3000+ in a grain that would otherwise have ~1500; Tier-1 BME parts claim εr ~3000 at d = 0.3 µm", sources: [wiki],
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "Net effect: composite εᵣ ~ 3000+ in a grain that would otherwise have εᵣ ~ 1500."}}
+  - {id: claim.dielectric.core_shell_kinetics, type: Claim, about: param.dielectric.core_shell_interdiffusion, grade: peer_reviewed,
+     value_text: "dissolution-reprecipitation 1100–1300 °C, minutes to ~1 h; solid-state interdiffusion ~1300 °C, hours", sources: [wiki],
+     evidence: {page: core-shell-formation-mechanism, quote: "Solid-state interdiffusion: ~ 1300 °C, hours"}}
+  - {id: claim.dielectric.core_shell_diffusion_regime, type: Claim, about: param.dielectric.core_shell_interdiffusion, grade: peer_reviewed,
+     value_text: "Fickian diffusion contributes more at < 0.5 mol% loading and > 4 h sintering; shell grows as √(D·t)", sources: [wiki],
+     evidence: {page: core-shell-formation-mechanism, quote: "At moderate dopant loadings (< 0.5 mol%) and longer sintering times (> 4 h), solid-state diffusion contributes more"}}
+
+  # --- site occupancy / defect chemistry ---
+  - {id: claim.dielectric.amphoteric_crossover, type: Claim, about: param.dielectric.re_ionic_radius, grade: general_practice, context: "CN 12",
+     value_text: "A/B crossover at ~117 pm (Y³⁺ / Ho³⁺); Dy, Y, Ho, Er amphoteric; Yb, Lu B-site; La, Sm A-site", value: {nominal: 0.117, unit: nm}, sources: [wiki],
+     evidence: {page: epsilon-r-from-dopant-composition, quote: "The crossover is at ~117 pm (ionic radius ≈ Y³⁺ / Ho³⁺)"}}
+  - {id: claim.dielectric.ba_ti_site_control, type: Claim, about: param.powder.ba_ti_ratio, grade: general_practice, context: "Tier-1 site-partition control",
+     value_text: "slight Ba excess, Ba/Ti = 1.001–1.005, is common", value: {min: 1.001, max: 1.005, unit: "1"}, sources: [wiki],
+     evidence: {page: dopant-site-occupancy-batio3, quote: "Slight Ba-excess (Ba/Ti = 1.001–1.005) is common."}}
+  - {id: claim.dielectric.mg_re_site_ratio, type: Claim, about: param.powder.mg_re_ratio, grade: general_practice, context: "to force RE toward the A site",
+     value_text: "Mg/RE typically 1–2", value: {min: 1, max: 2, unit: "1"}, sources: [wiki],
+     evidence: {page: dopant-site-occupancy-batio3, quote: "Co-doping with Mg at a defined Mg/RE molar ratio (typically 1–2) forces the rare-earth toward A-site"}}
+  - {id: claim.dielectric.kv_regimes, type: Claim, about: param.dielectric.oxygen_vacancy_concentration, grade: textbook,
+     value_text: "[V_O] slope +1/4 vs log(1/PO₂) in the reducing regime; plateau (ionic compensation) around 10⁻⁵–10⁻¹⁰ atm; BME firing sits at that boundary", sources: [wiki],
+     evidence: {page: defect-chemistry-batio3, quote: "Low PO₂ (reducing): [V_O], [e'] high, slope +1/4 vs log(1/PO₂); n-type semiconductor regime."}}
+  - {id: claim.dielectric.ti3_radius, type: Claim, about: param.dielectric.oxygen_vacancy_concentration, grade: textbook,
+     value_text: "Ti³⁺ 0.67 Å vs Ti⁴⁺ 0.61 Å: reduced lattice swells and Ti diffusion accelerates", sources: [arxiv-electron-localization-cation-diffusion],
+     evidence: {page: defect-chemistry-batio3, quote: "Ti³⁺ is larger than Ti⁴⁺ (0.67 Å vs 0.61 Å)"}}
+
+  # --- PNR / relaxor / tunability ---
+  - {id: claim.dielectric.pnr_btc4, type: Claim, about: param.dielectric.ca_b_site_content, grade: peer_reviewed, context: "BaTi0.96Ca0.04O3 (BTC4)",
+     value_text: "4 mol% Ca on B site: εr ~2200 (RT, 1 kHz); DC-bias loss 15 % vs 60 % at 30 kV/cm; Ea 1.23 vs 1.0 eV; breakdown 243.5 kV/cm", value: {nominal: 4, unit: mol%},
+     sources: [he-2025-bsite-ca-batio3-pnr], evidence: {page: he-2025-bsite-ca-batio3-pnr, quote: "BTC4: 15 % at 30 kV/cm — a 4× improvement in DC-bias robustness."}}
+  - {id: claim.dielectric.tunability_graded, type: Claim, about: prop.dielectric_tunability, grade: peer_reviewed, context: "graded BTS-BCN MLCC, 200 V (50 kV/cm)",
+     value_text: "70 % tunability", value: {nominal: 70, unit: "%"}, sources: [song-2017-compositionally-graded-mlcc],
+     evidence: {page: dielectric-tunability, quote: "reported 70 % tunability at 200 V (50 kV/cm) in a graded BTS-BCN MLCC"}}
+  - {id: claim.dielectric.vcc_e0_wang_x5r, type: Claim, about: param.design.vcc_e0, grade: derived, context: "X5R Dy+Ho coated, 150 nm grain, 1210 (estimate from abstract)",
+     value_text: "E0 ~6.5 V/µm, p 2", value: {nominal: 6.5, unit: V/µm}, sources: [wang-2023-x5r-ni-mlcc-combined-out-field],
+     evidence: {page: empirical-c-t-vdc-academic-measurements, quote: "| X5R, Dy+Ho coated, 150 nm grain, 1210 | ~6.5 | 2 |"}}
+  - {id: claim.dielectric.vcc_e0_graded_bts, type: Claim, about: param.design.vcc_e0, grade: derived, context: "graded BTS-BCN tunable MLCC",
+     value_text: "E0 0.7 V/µm, p 1.0 (high-tunability target)", value: {nominal: 0.7, unit: V/µm}, sources: [song-2017-compositionally-graded-mlcc],
+     evidence: {page: empirical-c-t-vdc-academic-measurements, quote: "| Graded BTS-BCN, tunable | 0.7 | 1.0 |"}}
+  - {id: claim.dielectric.bias_loss_bulk_vs_mlcc, type: Claim, about: prop.dc_bias_loss, grade: peer_reviewed, context: "well-engineered X7R/X7S at 4 V/µm",
+     value_text: "15–30 % in bulk ceramic; 25–40 % in finished MLCC", sources: [wiki],
+     evidence: {page: empirical-c-t-vdc-academic-measurements, quote: "15–30 % in bulk ceramic; 25–40 % in finished MLCC"}}
+  - {id: claim.dielectric.vcc_y5v_class_page, type: Claim, about: param.design.vcc_e0, grade: derived, context: "Y5V, class page simulator note",
+     value_text: "E0 ≈ 1.5 V/µm, p ≈ 1.0", value: {nominal: 1.5, unit: V/µm}, sources: [wiki],
+     evidence: {page: y5v-z5u-class-iii-dielectric, quote: "sigmoid with E₀ ≈ 1.5 V/µm, p ≈ 1.0 — much sharper than X7R"}}
+  - {id: claim.dielectric.vcc_x7r_class_page, type: Claim, about: param.design.vcc_e0, grade: superseded, context: "X7R, class page simulator note",
+     value_text: "E0 ≈ 5 V/µm, p ≈ 1.3 (still on the X7R class page)", value: {nominal: 5, unit: V/µm}, sources: [wiki],
+     evidence: {page: x7r-dielectric, quote: "sigmoid with E₀ ≈ 5 V/µm, p ≈ 1.3 for typical X7R"}}
+
+  # --- perovskite / models ---
+  - {id: claim.dielectric.tolerance_thresholds, type: Claim, about: model.goldschmidt_tolerance, grade: textbook,
+     value_text: "t = 1 ideal cubic (SrTiO₃); 0.9–1.0 stable cubic or slight distortion; < 0.9 orthorhombic (CaZrO₃); > 1 tetragonal / off-centre B (BaTiO₃)", sources: [wiki],
+     evidence: {page: perovskite-structure, quote: "t > 1.0: tetragonal distortion (e.g., BaTiO₃ below T_C; if B is too small, it sits off-center → ferroelectric)"}}
+  - {id: claim.dielectric.ld_scope, type: Claim, about: model.landau_devonshire, grade: general_practice,
+     value_text: "homogeneous mean-field LD fixes the shape of εr(T,E,t); coefficients for a finished multi-additive part must be calibrated, not derived", sources: [wiki],
+     evidence: {page: landau-devonshire-permittivity-model, quote: "no model — LD, phase-field, or otherwise — predicts a finished multi-additive, distributed-grain MLCC's derating from recipe alone"}}
+  - {id: claim.dielectric.epsr_prediction_spread, type: Claim, about: param.design.permittivity_effective, grade: derived, context: "24 commercial X7R parts (Liu CARTS 2014), geometry known",
+     value_text: "geometric C model geomean ratio ≈ 1.0× but 1σ spread ~43 %, dominated by unknown εr", sources: [wiki],
+     evidence: {page: capacitance-simulation-from-recipe-and-geometry, quote: "a 1σ spread of ~43 %"}}
+
+  # --- dielectric classes ---
+  - {id: claim.dielectric.c0g_envelope, type: Claim, about: class.c0g, grade: standard,
+     value_text: "0 ± 30 ppm/°C over −55 to +125 °C; no aging, no DC-bias derating, no piezo; DF ≤ 0.15 %", sources: [psma-ceramic-capacitor-basics],
+     evidence: {page: c0g-npo-dielectric, quote: "TCC = 0 ± 30 ppm/°C over −55 °C to +125 °C"}}
+  - {id: claim.dielectric.c0g_eps, type: Claim, about: class.c0g, grade: general_practice,
+     value_text: "εr 20–100 (CaZrO₃ ≈ 31 BME; BaNd-titanate ≈ 70 PME); extended Class I up to ~500", value: {min: 20, max: 100, unit: "1"}, sources: [wiki],
+     evidence: {page: c0g-npo-dielectric, quote: "Base: CaZrO₃, εr ≈ 31."}}
+  - {id: claim.dielectric.c0g_strategy, type: Claim, about: class.c0g, grade: general_practice,
+     value_text: "paraelectric throughout: no T_C in range, intrinsically flat; CaZrO₃, Ba(Nd,Ti)O₃ or Ca-Sr-Zr titanate", sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "C0G: paraelectric throughout — no T_C in range, intrinsically flat"}}
+  - {id: claim.dielectric.x5r_envelope, type: Claim, about: class.x5r, grade: standard,
+     value_text: "−55 to +85 °C, ΔC ±15 %; εr 1000–3000; aging ~5 %/decade-hour; DF ≤ 2.5 %", sources: [rohm-ceramic-cap-app-note],
+     evidence: {page: x5r-dielectric, quote: "εr range: 1000–3000 typical for commercial X5R (vs 600–4000 for X7R)."}}
+  - {id: claim.dielectric.x5r_strategy, type: Claim, about: class.x5r, grade: general_practice,
+     value_text: "T_C ~120 °C; light Sr or no shifter; standard core-shell + RE + Mg + Mn (BT + Dy + Ho + Mg + Mn)", sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "| X5R | ~ 120 °C | Light Sr or none | Standard core-shell + RE + Mg + Mn |"}}
+  - {id: claim.dielectric.x5r_closer_to_peak, type: Claim, about: class.x5r, grade: general_practice,
+     value_text: "X5R sits closer to the bulk Curie peak: higher εr at 25 °C, harder field pinning, ~−70 % vs X7R ~−40 % at 6.3 V (1 µF 0402)", sources: [epci-high-cv-mlcc-bias-aging],
+     evidence: {page: x5r-dielectric, quote: "X5R formulations sit closer to the bulk BaTiO₃ Curie peak"}}
+  - {id: claim.dielectric.x7r_envelope, type: Claim, about: class.x7r, grade: standard,
+     value_text: "−55 to +125 °C, ΔC ±15 %; εr 600–4000; aging ≤ 1.5 %/decade-hour; DF ≤ 2.5 %", sources: [psma-ceramic-capacitor-basics],
+     evidence: {page: x7r-dielectric, quote: "Operating range −55 to +125 °C with ΔC ≤ ±15 %. εr typically 600–4000 depending on formulation and grain size."}}
+  - {id: claim.dielectric.x7r_strategy, type: Claim, about: class.x7r, grade: general_practice,
+     value_text: "BaTiO₃ + light shifter (T_C ~125 °C) + core-shell + RE + Mg + Mn for broadening", sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "X7R = BaTiO₃ + light shifter to keep T_C ~125 °C + core-shell + RE + Mg + Mn for broadening"}}
+  - {id: claim.dielectric.x7r_tc_125, type: Claim, about: class.x7r, grade: general_practice, context: "T_C placement",
+     value_text: "X7R T_C ~125 °C (operating range on the rising shoulder below T_C)", value: {nominal: 125, unit: °C}, sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "X7R / X5R: T_C ~120-130 °C — operating range is on the rising shoulder below T_C"}}
+  - {id: claim.dielectric.x7r_tc_70_80, type: Claim, about: class.x7r, grade: general_practice, context: "T_C placement",
+     value_text: "commercial X7R T_C shifted to ~70–80 °C by Zr/Sr doping", value: {min: 70, max: 80, unit: °C}, sources: [wiki],
+     evidence: {page: curie-temperature, quote: "shifted to ~ 70–80 °C by Zr/Sr doping"}}
+  - {id: claim.dielectric.x7r_tc_75_100, type: Claim, about: class.x7r, grade: general_practice, context: "T_C placement (simulator note)",
+     value_text: "broadened Curie peak ~75–100 °C in modern X7R", value: {min: 75, max: 100, unit: °C}, sources: [wiki],
+     evidence: {page: x7r-dielectric, quote: "~75–100 °C in modern X7R, shifted from bulk BaTiO₃'s 120 °C by Zr/Sr doping"}}
+  - {id: claim.dielectric.x7r_tc_near_25, type: Claim, about: class.x7r, grade: general_practice, context: "high-CV X5R/X7R",
+     value_text: "Curie peak engineered near 25 °C in high-CV X5R/X7R", sources: [wiki],
+     evidence: {page: tcc-dc-bias-interaction, quote: "For Class II parts engineered to have the Curie peak near 25 °C (high-CV X5R/X7R)"}}
+  - {id: claim.dielectric.x7r_eps_nominal, type: Claim, about: class.x7r, grade: general_practice, context: "simulator class lookup",
+     value_text: "εr,nominal: X7R ~2200, X5R ~2500, C0G ~30", value: {nominal: 2200, unit: "1"}, sources: [wiki],
+     evidence: {page: epsilon-r-from-dopant-composition, quote: "Lookup ε_r,nominal from dielectric class (C0G ~ 30, X5R ~ 2,500, X7R ~ 2,200)."}}
+  - {id: claim.dielectric.x7s_envelope, type: Claim, about: class.x7s, grade: general_practice,
+     value_text: "−55 to +125 °C, ΔC ±22 %; εr up to 5000; aging ~3 %/decade; DF 3.0 %; more aggressive core-shell, better effective C under bias than X7R", sources: [psma-ceramic-capacitor-basics],
+     evidence: {page: dielectric-class-comparison, quote: "| X7S | −55 to +125 °C | ±22 % | up to 5000 | ~ 3 % | 3.0 % |"}}
+  - {id: claim.dielectric.x8r_envelope, type: Claim, about: class.x8r, grade: general_practice,
+     value_text: "−55 to +150 °C, ΔC ±15 %; εr 1500–3500; aging ~2 %/decade; better DC-bias and DC-bias aging than X7R", sources: [wiki],
+     evidence: {page: dielectric-class-comparison, quote: "| X8R | −55 to +150 °C | ±15 % | 1500–3500 | ~ 2 % | 2.5 % |"}}
+  - {id: claim.dielectric.x8r_strategy_sr_zr, type: Claim, about: class.x8r, grade: general_practice, context: "composition strategy",
+     value_text: "Sr-Zr substitution to lower the bulk Curie point a bit + heavy core-shell to flatten the peak", sources: [wiki],
+     evidence: {page: x8r-x8l-x9r-high-temperature-dielectrics, quote: "Most commercial X8R formulations combine Sr-Zr substitution to lower the bulk Curie a bit + heavy core-shell engineering to flatten the peak"}}
+  - {id: claim.dielectric.x8r_strategy_upshift, type: Claim, about: class.x8r, grade: general_practice, context: "composition strategy",
+     value_text: "T_C up-shifter (Bi-based or CaZrO₃ core-shell stress) + RE + Mg + Mn, T_C ~140 °C", sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "X8R = BaTiO₃ + up-shifter (Bi-based or core-shell-stress) + RE + Mg + Mn"}}
+  - {id: claim.dielectric.y5v_envelope, type: Claim, about: class.y5v, grade: general_practice,
+     value_text: "−30 to +85 °C, ΔC +22/−82 %; εr 4 000–18 000; aging 5–7 %/decade; DF up to 16 % at 6.3 V; ~−90 % at rated V", sources: [murata-grm-series-tcc-data],
+     evidence: {page: y5v-z5u-class-iii-dielectric, quote: "| Y5V | −30 to +85 °C | +22 / −82 % | 4000–18 000 | 5–7 %/decade | up to 16 % at 6.3 V | Legacy bulk decoupling |"}}
+  - {id: claim.dielectric.y5v_strategy, type: Claim, about: class.y5v, grade: general_practice,
+     value_text: "T_C ~25 °C (inside range) via heavy Zr⁴⁺ or Sr²⁺; relaxor/PNR broadening; little RE / core-shell", sources: [wiki],
+     evidence: {page: class-specific-tc-engineering, quote: "Y5V = BaTiO₃ + heavy down-shifter (Zr, Sr) to put T_C ~25 °C + relaxor/PNR broadening"}}
+  - {id: claim.dielectric.eia_class2_code, type: Claim, about: std.eia_198, grade: standard,
+     value_text: "Class II/III code = T_low letter (X −55, Y −30, Z +10 °C) + T_high digit (5 = 85, 7 = 125, 8 = 150, 9 = 200 °C) + ΔC letter (R ±15 %, S ±22 %, V +22/−82 %)", sources: [psma-ceramic-capacitor-basics],
+     evidence: {page: eia-rs-198-dielectric-classes, quote: "| X = −55 °C | 4 = +65 °C | A = ±1.0 |"}}
+  - {id: claim.dielectric.eia_eps_ranges, type: Claim, about: std.eia_198, grade: general_practice,
+     value_text: "εr at 25 °C: Class I 20–100; stable mid-K (X7R, X5R, X8R) 600–4000; high-K (X6S, X7S, X7T) 4000–8000; Class III 4000–18 000", sources: [psma-ceramic-capacitor-basics],
+     evidence: {page: eia-rs-198-dielectric-classes, quote: "| Class II \"stable mid-K\" (X7R, X5R, X8R) | 600–4000 | bypass, decoupling, general purpose |"}}
+
+edges:
+  # ================================================================== where parameters live / how measured
+  - {from: substep.powder.synthesis, rel: has_param, to: param.dielectric.sr_content, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: has_param, to: param.dielectric.zr_content, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: has_param, to: param.dielectric.ca_b_site_content, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.dielectric.bi_content, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.dielectric.sm_content, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.dielectric.yb_content, extracted_by: manual}
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.dielectric.shell_volume_fraction, extracted_by: manual}
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.dielectric.core_shell_interdiffusion, extracted_by: manual}
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.dielectric.re_b_site_fraction, extracted_by: manual}
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.dielectric.oxygen_vacancy_concentration, extracted_by: manual}
+  - {from: param.dielectric.rayleigh_irreversible_coefficient, rel: measured_by, to: meas.dielectric.rayleigh_ac_sweep, extracted_by: manual}
+  - {from: param.dielectric.reversible_permittivity, rel: measured_by, to: meas.dielectric.rayleigh_ac_sweep, extracted_by: manual}
+  - {from: param.dielectric.domain_wall_contribution, rel: measured_by, to: meas.dielectric.rayleigh_ac_sweep, extracted_by: manual}
+  - {from: param.dielectric.shell_volume_fraction, rel: measured_by, to: meas.dielectric.stem_eds_profile, extracted_by: manual}
+  - {from: param.sintering.shell_thickness, rel: measured_by, to: meas.dielectric.stem_eds_profile, extracted_by: manual}
+  - {from: param.dielectric.shell_re_concentration, rel: measured_by, to: meas.dielectric.stem_eds_profile, extracted_by: manual}
+  - {from: param.dielectric.core_shell_interdiffusion, rel: measured_by, to: meas.dielectric.thz_spectroscopy, extracted_by: manual,
+     note: "THz/IR detects the interdiffusion polarization term; 1 kHz / 1 MHz does not"}
+
+  # ================================================================== 1 / 6. grain size → domain walls → εr → C, and the DW hub
+  - {from: param.sintering.grain_size, rel: propagates_to, to: param.dielectric.domain_wall_contribution, sign: "+", extracted_by: manual,
+     note: "below the ~1 µm εr peak",
+     evidence: {page: ferroelectric-domain-wall, quote: "smaller grains → fewer DWs per grain → less DW contribution → lower bulk εr"}}
+  - {from: param.dielectric.domain_wall_contribution, rel: propagates_to, to: param.design.permittivity_effective, sign: "+", extracted_by: manual,
+     formula: "εr = εr,intrinsic + εr,DW (εr,DW ≈ 100 × εr,intrinsic)",
+     evidence: {page: ferroelectric-domain-wall, quote: "Extrinsic εr from DW motion is ~2 orders of magnitude larger than the intrinsic intra-domain contribution."}}
+  - {from: param.dielectric.domain_wall_contribution, rel: propagates_to, to: param.dielectric.rayleigh_irreversible_coefficient, sign: "+", extracted_by: manual,
+     evidence: {page: rayleigh-analysis, quote: "Comes entirely from irreversible domain-wall motion"}}
+  - {from: param.dielectric.domain_wall_contribution, rel: propagates_to, to: param.reliability.aging_rate, sign: "+", extracted_by: manual,
+     evidence: {page: permittivity-stability-tradeoff, quote: "The rate tracks the wall contribution"}}
+  - {from: param.dielectric.domain_wall_contribution, rel: affects, to: prop.tcc, sign: "+", extracted_by: manual, note: "sign on |TCC|",
+     evidence: {page: permittivity-stability-tradeoff, quote: "Domain-wall response is maximal at T_C, so the εᵣ peak is the Curie peak."}}
+  - {from: param.dielectric.domain_wall_contribution, rel: affects, to: mech.domain_wall_relaxation, sign: "+", extracted_by: manual,
+     evidence: {page: ferroelectric-domain-wall, quote: "Aging → DWs relax to lower-energy positions, becoming harder to move → εr slowly decays."}}
+  - {from: param.dielectric.core_size, rel: propagates_to, to: param.dielectric.domain_wall_contribution, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "a core well above the critical size keeps its ferroelectric (domain) response",
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "Keeping the core at 100–200 nm crystalline diameter — well above critical size."}}
+  - {from: param.dielectric.reversible_permittivity, rel: propagates_to, to: param.design.permittivity_effective, sign: "+", extracted_by: manual,
+     formula: "ε'(E_AC) = ε'_init + α'·E_AC",
+     evidence: {page: rayleigh-analysis, quote: "ε'_init — reversible contribution (intrinsic ionic + electronic + reversible domain-wall vibration)."}}
+  - {from: param.dielectric.rayleigh_irreversible_coefficient, rel: propagates_to, to: param.design.permittivity_effective, sign: "+", extracted_by: manual,
+     formula: "ε'(E_AC) = ε'_init + α'·E_AC", note: "at finite AC drive amplitude",
+     evidence: {page: rayleigh-analysis, quote: "α' — irreversible Rayleigh coefficient. Slope of ε' vs E_AC."}}
+  - {from: param.dielectric.rayleigh_irreversible_coefficient, rel: affects, to: prop.dc_bias_loss, sign: "+", extracted_by: manual,
+     evidence: {page: rayleigh-analysis, quote: "The irreversible α' is the part of ε_r that DC bias suppresses by pinning the walls."}}
+  - {from: param.dielectric.rayleigh_irreversible_coefficient, rel: affects, to: prop.ac_voltage_coefficient, sign: "+", extracted_by: manual,
+     evidence: {page: ac-voltage-coefficient-mlcc, quote: "AC sensitivity comes from the domain-wall contribution to ε_r (the Rayleigh α' term)."}}
+  - {from: param.powder.dy_content, rel: propagates_to, to: param.dielectric.rayleigh_irreversible_coefficient, sign: "-", extracted_by: manual,
+     evidence: {page: rayleigh-analysis, quote: "formulated X7R-class BaTiO₃ has its α' substantially suppressed versus pure BT — exactly because the Dy + Mg + Mn dopant package pins the walls"}}
+  - {from: param.powder.mg_content, rel: propagates_to, to: param.dielectric.rayleigh_irreversible_coefficient, sign: "-", extracted_by: manual,
+     evidence: {page: rayleigh-analysis, quote: "formulated X7R-class BaTiO₃ has its α' substantially suppressed versus pure BT — exactly because the Dy + Mg + Mn dopant package pins the walls"}}
+  - {from: param.powder.mn_content, rel: propagates_to, to: param.dielectric.rayleigh_irreversible_coefficient, sign: "-", extracted_by: manual,
+     evidence: {page: rayleigh-analysis, quote: "formulated X7R-class BaTiO₃ has its α' substantially suppressed versus pure BT — exactly because the Dy + Mg + Mn dopant package pins the walls"}}
+  - {from: param.sintering.grain_size, rel: propagates_to, to: param.dielectric.rayleigh_irreversible_coefficient, sign: "+", extracted_by: manual,
+     note: "1.2 µm vs 76 µm ceramics",
+     evidence: {page: fujii-trolier-mckinstry-2023-batio3-nonlinearity, quote: "fine-grained materials (1.2 µm) suppress extrinsic α' relative to coarse-grained (76 µm)"}}
+  - {from: param.design.operating_field, rel: propagates_to, to: param.dielectric.rayleigh_irreversible_coefficient, sign: "-", extracted_by: manual,
+     evidence: {page: fujii-trolier-mckinstry-2023-batio3-nonlinearity, quote: "DC bias suppresses α' by pinning the walls."}}
+  - {from: param.design.operating_field, rel: affects, to: mech.domain_wall_pinning, sign: "+", extracted_by: manual,
+     evidence: {page: ferroelectric-domain-wall, quote: "DC bias → pins DWs along the field direction → εr drops."}}
+  - {from: param.sintering.grain_size, rel: affects, to: mech.domain_wall_motion, sign: "+", extracted_by: manual,
+     evidence: {page: ferroelectric-domain-wall, quote: "Fine grains below ~200 nm → DWs are absent because the grain is below the critical size for ferroelectricity"}}
+  - {from: mech.domain_wall_motion, rel: causes, to: prop.capacitance, extracted_by: manual,
+     evidence: {page: ferroelectric-domain-wall, quote: "DWs are the physical seat of most of the εr that MLCC engineering cares about."}}
+  - {from: mech.domain_wall_motion, rel: causes, to: prop.dc_bias_loss, extracted_by: manual,
+     evidence: {page: ferroelectric-domain-wall, quote: "anything that suppresses DWs (field, time, fine grain) both crashes εr and is itself a derating axis"}}
+  - {from: mech.domain_wall_motion, rel: causes, to: prop.tcc, extracted_by: manual,
+     evidence: {page: ferroelectric-domain-wall, quote: "DW response gets bigger as T → T_C"}}
+  - {from: mech.domain_wall_motion, rel: causes, to: prop.ac_voltage_coefficient, extracted_by: manual,
+     evidence: {page: ac-voltage-coefficient-mlcc, quote: "AC sensitivity comes from the domain-wall contribution to ε_r (the Rayleigh α' term)."}}
+
+  # --- size effect / transformation stress ---
+  - {from: param.sintering.grain_size, rel: affects, to: mech.size_effect_dead_layer, sign: "-", extracted_by: manual,
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "For a 1 µm grain, the dead layer is 0.1–0.2 % of the volume; for a 50 nm grain, it's 4–8 %."}}
+  - {from: mech.size_effect_dead_layer, rel: causes, to: prop.capacitance, extracted_by: manual,
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "at some point, smaller grains reduce εᵣ faster than thinner layers increase volumetric efficiency"}}
+  - {from: param.dielectric.dead_layer_thickness, rel: propagates_to, to: param.design.permittivity_effective, sign: "-", extracted_by: manual,
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: 'As grain shrinks, dead-layer "dilution" dominates → effective εᵣ drops.'}}
+  - {from: param.dielectric.epsr_half_grain_size, rel: propagates_to, to: param.design.permittivity_effective, sign: "-", extracted_by: manual,
+     formula: "εr(r̄) ≈ εr,∞ / (1 + (r_crit/r̄)^p)",
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "r_crit ≈ 80–120 nm (the half-amplitude point)"}}
+  - {from: param.sintering.grain_size, rel: affects, to: mech.retained_transformation_stress, sign: "-", extracted_by: manual,
+     evidence: {page: cubic-tetragonal-transition, quote: "In dense nanocrystalline ceramics: no room for 90° domains; stress is retained → tetragonal distortion is suppressed"}}
+  - {from: mech.retained_transformation_stress, rel: causes, to: prop.capacitance, extracted_by: manual,
+     evidence: {page: cubic-tetragonal-transition, quote: "no 90° domain twins form because the grain is too small to nucleate them → stress builds up and εr drops"}}
+  - {from: param.sintering.grain_size, rel: affects, to: prop.dc_bias_loss, sign: "+", extracted_by: manual, note: "above ~500 nm; the 150–260 nm window is the optimum",
+     evidence: {page: empirical-c-t-vdc-academic-measurements, quote: "above ~500 nm the bias loss rises sharply"}}
+
+  # ================================================================== 4. tetragonality
+  - {from: param.dielectric.bi_content, rel: propagates_to, to: param.sintering.tetragonality, sign: "+", extracted_by: manual,
+     evidence: {page: bi-lone-pair-doping, quote: "Tetragonality (c/a) increases with Bi content"}}
+  - {from: param.dielectric.zr_content, rel: propagates_to, to: param.sintering.tetragonality, sign: "-", extracted_by: manual,
+     evidence: {page: tetragonality-c-a-ratio, quote: "Dopants (Sn, Zr, Ca on B-site; rare earths): mostly reduce c/a."}}
+  - {from: param.dielectric.ca_b_site_content, rel: propagates_to, to: param.sintering.tetragonality, sign: "-", extracted_by: manual,
+     evidence: {page: tetragonality-c-a-ratio, quote: "Dopants (Sn, Zr, Ca on B-site; rare earths): mostly reduce c/a."}}
+  - {from: param.sintering.tetragonality, rel: propagates_to, to: param.dielectric.curie_shift_coefficient, sign: "+", extracted_by: manual,
+     evidence: {page: tetragonality-c-a-ratio, quote: "Smaller field-induced T_C shift: stiffer/less responsive Landau expansion."}}
+  - {from: param.sintering.tetragonality, rel: propagates_to, to: param.design.vcc_e0, sign: "-", extracted_by: manual,
+     note: "lower c/a → higher E0 (slower saturation)",
+     evidence: {page: tetragonality-c-a-ratio, quote: "Flatter f_V(V_DC) curve: slower saturation under bias."}}
+  - {from: param.sintering.tetragonality, rel: affects, to: mech.field_induced_curie_shift, sign: "+", extracted_by: manual,
+     evidence: {page: field-induced-curie-shift, quote: "Smaller field-induced T_C shift (less stiff Landau response)"}}
+
+  # ================================================================== 5. composition → T_C / peak shape → TCC
+  - {from: param.dielectric.sr_content, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "-", extracted_by: manual,
+     formula: "ΔT_C ≈ −3.0 °C per mol% Sr", evidence: {page: curie-temperature, quote: "Substitute Sr²⁺ for Ba²⁺ → T_C drops (BST formulations)."}}
+  - {from: param.dielectric.zr_content, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "-", extracted_by: manual,
+     formula: "ΔT_C ≈ −4.1 °C per mol% Zr", evidence: {page: curie-temperature, quote: "Substitute Zr⁴⁺ for Ti⁴⁺ → T_C drops dramatically (BZT formulations)."}}
+  - {from: param.dielectric.bi_content, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "+", extracted_by: manual,
+     note: "trace regime; saturates by ~0.01 mol%", evidence: {page: bi-lone-pair-doping, quote: "0.005 mol% BiYbO₃ → T_C +10 K"}}
+  - {from: param.dielectric.sm_content, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "-", extracted_by: manual,
+     formula: "T_C ≈ T_C⁰ + Σ β_i·x_i, β_Sm = −17 °C/mol%", evidence: {page: epsilon-r-from-dopant-composition, quote: "| Sm | +1,950 | −17 °C |"}}
+  - {from: param.dielectric.sm_content, rel: propagates_to, to: param.dielectric.curie_peak_permittivity, sign: "+", extracted_by: manual,
+     formula: "ε_r,peak ≈ ε⁰ + Σ α_i·x_i, α_Sm = +1950/mol%",
+     evidence: {page: epsilon-r-from-dopant-composition, quote: "A-site donor (La, Sm) → typically reduces T_C and increases ε_r,peak by softening the soft mode."}}
+  - {from: param.dielectric.yb_content, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "+", extracted_by: manual,
+     formula: "β_Yb ≈ +8 °C/mol%", evidence: {page: epsilon-r-from-dopant-composition, quote: "| Yb (B-site) | small | +8 °C |"}}
+  - {from: param.powder.mn_content, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "-", extracted_by: manual,
+     evidence: {page: bi-lone-pair-doping, quote: "Mn-induced T_C reduction is recovered by 0.5 mol% Bi"}}
+  - {from: param.dielectric.ca_b_site_content, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "-", extracted_by: manual,
+     evidence: {page: he-2025-bsite-ca-batio3-pnr, quote: "Curie temperature shift: 129 °C (pure BT) → 60 °C (BTC4)."}}
+  - {from: param.dielectric.ca_b_site_content, rel: propagates_to, to: param.dielectric.curie_peak_width, sign: "+", extracted_by: manual,
+     evidence: {page: he-2025-bsite-ca-batio3-pnr, quote: "The peak is also broadened, not just shifted."}}
+  - {from: param.dielectric.re_b_site_fraction, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "+", extracted_by: manual,
+     evidence: {page: epsilon-r-from-dopant-composition, quote: "B-site acceptor (Yb, Lu) → typically raises T_C and broadens the dielectric peak"}}
+  - {from: param.dielectric.re_b_site_fraction, rel: propagates_to, to: param.dielectric.curie_peak_width, sign: "+", extracted_by: manual,
+     evidence: {page: epsilon-r-from-dopant-composition, quote: "B-site acceptor (Yb, Lu) → typically raises T_C and broadens the dielectric peak"}}
+  - {from: param.sintering.grain_size, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "+", extracted_by: manual, note: "sub-200 nm regime",
+     evidence: {page: curie-temperature, quote: "In fine-grain (sub-200 nm grain) BaTiO₃, the effective T_C drops and the transition broadens"}}
+  - {from: param.sintering.grain_size, rel: propagates_to, to: param.dielectric.curie_peak_width, sign: "-", extracted_by: manual, note: "sub-200 nm regime",
+     evidence: {page: curie-temperature, quote: "In fine-grain (sub-200 nm grain) BaTiO₃, the effective T_C drops and the transition broadens"}}
+  - {from: param.dielectric.curie_temperature, rel: affects, to: prop.tcc, sign: "±", extracted_by: manual,
+     note: "non-monotone: what matters is T_C placement relative to the class's operating window (shoulder vs in-range broadened peak)",
+     evidence: {page: curie-temperature, quote: "T_C is the primary handle for tailoring temperature stability of a Class II dielectric"}}
+  - {from: param.dielectric.curie_temperature, rel: affects, to: prop.dc_bias_aging_drift, sign: "-", extracted_by: manual, note: "X8R vs X7R comparison",
+     evidence: {page: x8r-x8l-x9r-high-temperature-dielectrics, quote: "because the higher effective T_C and more aggressive doping pin the domain walls more strongly"}}
+  - {from: param.dielectric.curie_peak_width, rel: affects, to: prop.tcc, sign: "-", extracted_by: manual, note: "sign on |TCC|",
+     evidence: {page: x7r-dielectric, quote: "The resulting flattened Curie peak, combined with the core-shell shell's paraelectric response, keeps εr within ±15 % of the 25 °C value across the full operating range."}}
+  - {from: param.dielectric.curie_peak_width, rel: propagates_to, to: param.dielectric.curie_peak_permittivity, sign: "-", extracted_by: manual,
+     evidence: {page: x8r-x8l-x9r-high-temperature-dielectrics, quote: "The flatter the plateau, the lower the maximum εr."}}
+  - {from: param.dielectric.curie_peak_width, rel: affects, to: prop.dc_bias_loss, sign: "-", extracted_by: manual,
+     evidence: {page: x8r-x8l-x9r-high-temperature-dielectrics, quote: "because the broadened Curie peak puts the part further from the steep ferroelectric-to-paraelectric transition"}}
+  - {from: param.dielectric.bi_content, rel: affects, to: mech.lone_pair_distortion, sign: "+", extracted_by: manual,
+     evidence: {page: bi-lone-pair-doping, quote: "the lone-pair electrons hybridize with surrounding O 2p orbitals and create strong local lattice distortion"}}
+  - {from: mech.lone_pair_distortion, rel: causes, to: prop.tcc, extracted_by: manual,
+     evidence: {page: bi-lone-pair-doping, quote: "This is the modern lead-free workhorse mechanism for upward T_C shifts in X8R/X9R formulations"}}
+
+  # --- field / stress shift of T_C ---
+  - {from: param.design.operating_field, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "+", extracted_by: manual,
+     formula: "ΔT_C = (dT_C/dE) · E",
+     evidence: {page: field-induced-curie-shift, quote: "Applying a DC electric field to a BaTiO₃-based ferroelectric shifts its Curie temperature (T_C) upward"}}
+  - {from: param.dielectric.curie_shift_coefficient, rel: propagates_to, to: param.dielectric.curie_temperature, sign: "+", extracted_by: manual,
+     formula: "ΔT_C = (dT_C/dE) · E", note: "at fixed non-zero DC field",
+     evidence: {page: field-induced-curie-shift, quote: "about +1.3 °C per kV/cm (+13 °C per V/µm) at low field, saturating at higher field."}}
+  - {from: param.design.operating_field, rel: propagates_to, to: param.dielectric.curie_peak_permittivity, sign: "-", extracted_by: manual,
+     evidence: {page: field-induced-curie-shift, quote: "while simultaneously suppressing the peak dielectric constant"}}
+  - {from: param.design.operating_field, rel: affects, to: mech.field_induced_curie_shift, sign: "+", extracted_by: manual,
+     evidence: {page: tcc-dc-bias-interaction, quote: "A large DC bias (E > 5 V/µm for X7R, E > 1 V/µm for Y5V) shifts and broadens the dielectric peak."}}
+  - {from: param.board.strain, rel: affects, to: mech.stress_induced_curie_shift, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "board strain as the uniaxial stress source; the page states the pressure-field equivalence",
+     evidence: {page: field-induced-curie-shift, quote: "uniaxial pressure and DC field shift T_C in identical ways"}}
+  - {from: material.cazro3, rel: affects, to: mech.stress_induced_curie_shift, sign: "+", extracted_by: manual,
+     evidence: {page: class-specific-tc-engineering, quote: "Internal-stress core-shell: CaZrO₃ diffusion creating tensile-strained core"}}
+  - {from: mitig.soft_termination, rel: affects, to: mech.stress_induced_curie_shift, sign: "-", extracted_by: manual,
+     evidence: {page: field-induced-curie-shift, quote: "Soft-terminated MLCCs should show smaller T_C shifts in flex-loaded boards than standard-termination parts"}}
+  - {from: mech.stress_induced_curie_shift, rel: causes, to: prop.tcc, extracted_by: manual,
+     evidence: {page: field-induced-curie-shift, quote: "Piezoelectric and electrostrictive strain coupling can produce the same effective T_C shift as a direct DC bias"}}
+
+  # ================================================================== 7. site occupancy, defect chemistry → IR
+  - {from: param.dielectric.re_ionic_radius, rel: propagates_to, to: param.dielectric.re_b_site_fraction, sign: "-", extracted_by: manual,
+     evidence: {page: epsilon-r-from-dopant-composition, quote: "RE smaller than this are preferentially B-site acceptors; RE larger are preferentially A-site donors."}}
+  - {from: param.powder.ba_ti_ratio, rel: propagates_to, to: param.dielectric.re_b_site_fraction, sign: "+", extracted_by: manual,
+     evidence: {page: dopant-site-occupancy-batio3, quote: "Ba-excess (Ba/Ti > 1) → vacant Ti sites → dopants preferentially go to B-site → acceptor behavior."}}
+  - {from: param.sintering.peak_po2, rel: propagates_to, to: param.dielectric.re_b_site_fraction, sign: "-", extracted_by: manual,
+     evidence: {page: dopant-site-occupancy-batio3, quote: "reducing atmosphere shifts equilibrium toward B-site"}}
+  - {from: param.powder.mg_re_ratio, rel: propagates_to, to: param.dielectric.re_b_site_fraction, sign: "-", extracted_by: manual,
+     evidence: {page: dopant-site-occupancy-batio3, quote: "the presence of Mg (forced B-site acceptor) pushes the rare-earth toward A-site for charge balance"}}
+  - {from: param.dielectric.re_b_site_fraction, rel: affects, to: mech.vo_trapping_rare_earth, sign: "+", extracted_by: manual,
+     evidence: {page: dopant-site-occupancy-batio3, quote: "The B-site rare-earth traps V_O at its first-neighbor oxygen → suppresses electromigration without becoming a leakage path itself."}}
+  - {from: param.dielectric.re_b_site_fraction, rel: affects, to: mech.oxygen_vacancy_migration, sign: "-", extracted_by: manual,
+     evidence: {page: dopant-site-occupancy-batio3, quote: "The B-site rare-earth traps V_O at its first-neighbor oxygen → suppresses electromigration"}}
+  - {from: param.dielectric.re_b_site_fraction, rel: affects, to: fail.ir_degradation, sign: "-", extracted_by: manual, confidence: 0.8,
+     note: "via suppressed V_O electromigration",
+     evidence: {page: dopant-site-occupancy-batio3, quote: "The B-site rare-earth traps V_O at its first-neighbor oxygen → suppresses electromigration"}}
+  - {from: mech.vo_trapping_rare_earth, rel: causes, to: prop.insulation_resistance, extracted_by: manual,
+     evidence: {page: defect-chemistry-batio3, quote: "Better IR (less electromigration) and slower grain growth."}}
+  - {from: param.powder.mg_re_ratio, rel: affects, to: mech.donor_acceptor_compensation, sign: "±", extracted_by: manual,
+     note: "optimum on the slightly acceptor-rich side",
+     evidence: {page: core-shell-batio3, quote: "The molar ratio of rare-earth to Mg sets the donor/acceptor balance"}}
+  - {from: mech.donor_acceptor_compensation, rel: causes, to: prop.insulation_resistance, extracted_by: manual,
+     evidence: {page: dopant-site-occupancy-batio3, quote: "The same chemistry produces both donor and acceptor populations in a tuned ratio → automatic compensation of free carriers → high IR."}}
+  - {from: param.dielectric.sm_content, rel: propagates_to, to: param.sintering.grain_size, sign: "+", extracted_by: manual,
+     note: "lanthanide donor used as a single (uncompensated) dopant",
+     evidence: {page: grain-growth-dopant-pinning, quote: "Lanthanides as single dopants (La, Ce, Nd, Sm) → rapid grain growth."}}
+  - {from: param.powder.mg_content, rel: affects, to: mech.solute_drag, sign: "+", extracted_by: manual,
+     evidence: {page: grain-growth-dopant-pinning, quote: "strong grain-growth inhibition via solute-drag + GB-charge compensation"}}
+  - {from: param.powder.mn_content, rel: affects, to: mech.solute_drag, sign: "+", extracted_by: manual,
+     evidence: {page: grain-growth-dopant-pinning, quote: "strong grain-growth inhibition via solute-drag + GB-charge compensation"}}
+  - {from: param.powder.re_content, rel: affects, to: mech.zener_pinning, sign: "+", extracted_by: manual, note: "slightly above RE solubility",
+     evidence: {page: grain-growth-dopant-pinning, quote: "Used in MLCCs by exceeding rare-earth solubility slightly so RE-rich oxide pockets form at GB triple junctions."}}
+  - {from: param.sintering.peak_po2, rel: propagates_to, to: param.dielectric.oxygen_vacancy_concentration, sign: "-", extracted_by: manual,
+     evidence: {page: defect-chemistry-batio3, quote: "At fixed temperature, lowering PO₂ drives the reaction right → more V_O and free electrons."}}
+  - {from: param.powder.mg_content, rel: propagates_to, to: param.dielectric.oxygen_vacancy_concentration, sign: "+", extracted_by: manual,
+     note: "deliberate ionic compensation that buffers against uncontrolled reduction",
+     evidence: {page: defect-chemistry-batio3, quote: "each acceptor creates half an oxygen vacancy"}}
+  - {from: param.dielectric.oxygen_vacancy_concentration, rel: affects, to: mech.oxygen_vacancy_migration, sign: "+", extracted_by: manual,
+     evidence: {page: re-oxidation-anneal, quote: "Slows the oxygen-vacancy-migration electromigration by reducing the carrier (vacancy) concentration."}}
+  - {from: param.dielectric.oxygen_vacancy_concentration, rel: affects, to: fail.ir_degradation, sign: "+", extracted_by: manual,
+     evidence: {page: epsilon-r-from-dopant-composition, quote: "2 RE_Ba• — V_O•• (uncompensated; bad — drives IR degradation)"}}
+  - {from: param.dielectric.oxygen_vacancy_concentration, rel: affects, to: prop.dc_bias_aging_drift, sign: "+", extracted_by: manual,
+     evidence: {page: re-oxidation-anneal, quote: "Under-oxidation: residual V_O too high → IR scatter, accelerated DC-bias aging."}}
+  - {from: param.powder.mn_content, rel: affects, to: fail.sintering.dielectric_reduction, sign: "-", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "suppresses Ti⁴⁺ → Ti³⁺ reduction under BME atmosphere"}}
+
+  # ================================================================== 2 / 3. core-shell → peak broadening → TCC; shell → V_O trapping → IR
+  - {from: param.sintering.shell_thickness, rel: propagates_to, to: param.dielectric.shell_volume_fraction, sign: "+", extracted_by: manual, confidence: 0.9,
+     formula: "f_shell = 1 − (1 − 2t/r̄)³", note: "geometric, from the definition of shell ratio",
+     evidence: {page: hwang-2024-coreshell-electrode-dc-bias, quote: "Shell ratio: the fractional volume of paraelectric shell around the ferroelectric core."}}
+  - {from: param.sintering.grain_size, rel: propagates_to, to: param.dielectric.shell_volume_fraction, sign: "-", extracted_by: manual, confidence: 0.9,
+     formula: "f_shell = 1 − (1 − 2t/r̄)³", note: "geometric, at fixed shell thickness",
+     evidence: {page: hwang-2024-coreshell-electrode-dc-bias, quote: "Shell ratio: the fractional volume of paraelectric shell around the ferroelectric core."}}
+  - {from: param.powder.particle_size_d50, rel: propagates_to, to: param.dielectric.core_size, sign: "+", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "Core size: 100–250 nm (matches the starting BaTiO₃ powder size minus shell thickness)."}}
+  - {from: param.sintering.shell_thickness, rel: propagates_to, to: param.dielectric.core_size, sign: "-", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "Core size: 100–250 nm (matches the starting BaTiO₃ powder size minus shell thickness)."}}
+  - {from: param.sintering.peak_temperature, rel: propagates_to, to: param.dielectric.core_shell_interdiffusion, sign: "+", extracted_by: manual,
+     evidence: {page: core-shell-formation-mechanism, quote: "| Peak sintering T | Higher → thicker shell and more interdiffusion | Higher → more |"}}
+  - {from: param.sintering.soak_time, rel: propagates_to, to: param.dielectric.core_shell_interdiffusion, sign: "+", extracted_by: manual,
+     evidence: {page: core-shell-formation-mechanism, quote: "| Hold time at peak | Longer → thicker shell then thinner via interdiffusion | Longer → more |"}}
+  - {from: param.dielectric.core_shell_interdiffusion, rel: propagates_to, to: param.dielectric.shell_volume_fraction, sign: "-", extracted_by: manual,
+     evidence: {page: core-shell-formation-mechanism, quote: "If sintering is too hot or too long, the dopant diffuses past the shell into the core, washing out the gradient."}}
+  - {from: param.dielectric.core_shell_interdiffusion, rel: affects, to: prop.tcc, sign: "+", extracted_by: manual, note: "sign on |TCC|",
+     evidence: {page: core-shell-formation-mechanism, quote: "The ceramic ends up homogeneous — and loses the X7R temperature-stability advantage."}}
+  - {from: param.dielectric.shell_volume_fraction, rel: propagates_to, to: param.design.permittivity_effective, sign: "-", extracted_by: manual,
+     formula: "εr_eff = f_core·εr_core + f_shell·εr_shell + f_GB·εr_GB",
+     evidence: {page: hwang-2024-coreshell-electrode-dc-bias, quote: "Larger shell → better DC-bias stability but lower ε_r."}}
+  - {from: param.dielectric.shell_volume_fraction, rel: affects, to: prop.dc_bias_loss, sign: "-", extracted_by: manual,
+     evidence: {page: hwang-2024-coreshell-electrode-dc-bias, quote: "Larger shell → better DC-bias stability but lower ε_r."}}
+  - {from: param.dielectric.shell_volume_fraction, rel: propagates_to, to: param.dielectric.curie_peak_width, sign: "+", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "Shell's paraelectric response broadens the Curie peak; core peak is buffered"}}
+  - {from: param.dielectric.shell_volume_fraction, rel: affects, to: mech.curie_peak_broadening_core_shell, sign: "+", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "Smooths the Curie peak (TCC stability → X7R)"}}
+  - {from: mech.curie_peak_broadening_core_shell, rel: causes, to: prop.tcc, extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "| Flat εr(T) for X7R | Shell's paraelectric response broadens the Curie peak"}}
+  - {from: param.dielectric.shell_volume_fraction, rel: propagates_to, to: param.reliability.aging_rate, sign: "-", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "Core domain re-orientation is constrained by paraelectric shell mechanically/electrically"}}
+  - {from: param.dielectric.shell_volume_fraction, rel: affects, to: prop.dissipation_factor, sign: "-", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "Less domain-wall hysteresis in the shell region"}}
+  - {from: param.dielectric.shell_volume_fraction, rel: affects, to: mech.vo_trapping_rare_earth, sign: "+", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "Shell + GB rare-earth segregation trap V_O before electromigration"}}
+  - {from: param.dielectric.shell_volume_fraction, rel: affects, to: mech.oxygen_vacancy_migration, sign: "-", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "Pins oxygen vacancies (IR / reliability)"}}
+  - {from: param.dielectric.shell_volume_fraction, rel: affects, to: fail.ir_degradation, sign: "-", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "High IR / long MTTF | Shell + GB rare-earth segregation trap V_O before electromigration"}}
+  - {from: param.dielectric.shell_volume_fraction, rel: affects, to: prop.mttf, sign: "+", extracted_by: manual,
+     evidence: {page: core-shell-batio3, quote: "High IR / long MTTF | Shell + GB rare-earth segregation trap V_O before electromigration"}}
+
+  # ================================================================== εr ↔ stability (permittivity–stability trade-off, tunability)
+  - {from: param.design.permittivity_effective, rel: affects, to: prop.dielectric_tunability, sign: "+", extracted_by: manual,
+     formula: "f_V = [1 + B·εr(0)³·E²]^(−1/3)",
+     evidence: {page: permittivity-stability-tradeoff, quote: "Johnson tunability scales as εᵣ(0)³"}}
+  - {from: prop.dielectric_tunability, rel: affects, to: prop.dc_bias_loss, sign: "+", extracted_by: manual,
+     formula: "η = (εr(0) − εr(E))/εr(0) = 1 − f_V",
+     evidence: {page: dielectric-tunability, quote: "Same as (1 − f_V) × 100 in the chip-sim's notation."}}
+  - {from: param.design.permittivity_effective, rel: affects, to: prop.tcc, sign: "+", extracted_by: manual,
+     formula: "TCC = −εr/C_cw (Curie–Weiss)", note: "sign on |TCC|",
+     evidence: {page: permittivity-stability-tradeoff, quote: "|TCC| scales with εᵣ"}}
+  - {from: param.design.permittivity_effective, rel: propagates_to, to: param.reliability.aging_rate, sign: "+", extracted_by: manual,
+     note: "across classes X7R → X7S → X7T → X7U → Y5V",
+     evidence: {page: dielectric-class-comparison, quote: "progressively more εr but progressively worse temperature stability and aging"}}
+  - {from: param.powder.re_content, rel: propagates_to, to: param.reliability.aging_rate, sign: "-", extracted_by: manual, note: "X5R vs X7R doping level",
+     evidence: {page: x5r-dielectric, quote: "higher than X7R because less doping → faster domain re-orientation"}}
+  - {from: param.powder.dy_content, rel: affects, to: prop.dc_bias_loss, sign: "-", extracted_by: manual,
+     evidence: {page: empirical-c-t-vdc-academic-measurements, quote: "Dy at the A-site is the workhorse dopant for DC-bias stability"}}
+
+  # ================================================================== 8. PNR / relaxor
+  - {from: param.dielectric.ca_b_site_content, rel: affects, to: mech.pnr_relaxor_response, sign: "+", extracted_by: manual,
+     evidence: {page: polar-nanoregions-pnr, quote: "demonstrated PNR formation via 4 mol% Ca at the B-site of BaTiO₃"}}
+  - {from: param.dielectric.zr_content, rel: affects, to: mech.pnr_relaxor_response, sign: "+", extracted_by: manual, note: "Zr-rich compositions",
+     evidence: {page: perovskite-structure, quote: "Zr⁴⁺, Sn⁴⁺ for Ti⁴⁺ → shifts T_C (Zr-rich → relaxor)"}}
+  - {from: mech.pnr_relaxor_response, rel: causes, to: prop.dc_bias_loss, extracted_by: manual,
+     evidence: {page: polar-nanoregions-pnr, quote: "There are no large coherent domains to align — the DC-bias saturation field is much higher."}}
+  - {from: mech.pnr_relaxor_response, rel: causes, to: prop.tcc, extracted_by: manual,
+     evidence: {page: relaxor-ferroelectric, quote: "A broadened, frequency-dependent dielectric peak (T_m rather than a sharp Curie temperature)"}}
+  - {from: param.dielectric.ca_b_site_content, rel: affects, to: prop.dc_bias_loss, sign: "-", extracted_by: manual,
+     evidence: {page: polar-nanoregions-pnr, quote: "reported the DC-bias attenuation dropping from 60 % (pure BT) to 15 % at 30 kV/cm for the PNR composition"}}
+  - {from: param.dielectric.ca_b_site_content, rel: propagates_to, to: param.design.permittivity_effective, sign: "-", extracted_by: manual,
+     evidence: {page: polar-nanoregions-pnr, quote: "at the cost of typically lower zero-bias ε_r"}}
+  - {from: param.dielectric.ca_b_site_content, rel: propagates_to, to: param.design.vcc_e0, sign: "+", extracted_by: manual,
+     evidence: {page: empirical-c-t-vdc-academic-measurements, quote: "| Relaxor-PNR (4 mol% Ca-at-B BT) | ~10 | 1.5 |"}}
+  - {from: param.dielectric.ca_b_site_content, rel: propagates_to, to: param.reliability.activation_energy, sign: "+", extracted_by: manual,
+     evidence: {page: he-2025-bsite-ca-batio3-pnr, quote: "Activation energy for IR degradation: 1.23 eV (BTC4) vs 1.0 eV (BT)."}}
+
+  # ================================================================== 9. electromechanical
+  - {from: param.design.operating_field, rel: propagates_to, to: param.design.piezo_d33, sign: "+", extracted_by: manual, note: "DC poling of the domain ensemble",
+     evidence: {page: piezoelectricity-batio3, quote: "After DC bias is applied (even briefly), a net polarization develops and d_33 jumps to its single-domain-aligned value."}}
+  - {from: param.design.operating_field, rel: affects, to: mech.electrostrictive_strain, sign: "+", extracted_by: manual, note: "strain at ω ∝ 2·M·E_DC·E_AC",
+     evidence: {page: electrostriction, quote: "Electrostriction produces strain at ω proportional to 2 · M · E_DC · E_AC (fundamental, only with non-zero DC bias)"}}
+  - {from: param.dielectric.electrostriction_m33, rel: affects, to: mech.electrostrictive_strain, sign: "+", extracted_by: manual, formula: "s = M · E²",
+     evidence: {page: electrostriction, quote: "the electrostriction coefficient M_33 is large enough that the AC-driven mechanical strain is audible"}}
+  - {from: param.dielectric.electrostriction_m33, rel: affects, to: fail.acoustic_noise, sign: "+", extracted_by: manual,
+     evidence: {page: electrostriction, quote: "the electrostriction coefficient M_33 is large enough that the AC-driven mechanical strain is audible"}}
+  - {from: mech.electrostrictive_strain, rel: causes, to: prop.ac_voltage_coefficient, extracted_by: manual,
+     evidence: {page: electrostriction, quote: "This is one of three contributing mechanisms to the MLCC AC voltage coefficient"}}
+  - {from: mech.piezoelectric_strain, rel: causes, to: prop.ac_voltage_coefficient, extracted_by: manual,
+     evidence: {page: piezoelectricity-batio3, quote: "both contribute to the strain coupling that feeds back into the AC voltage coefficient and the acoustic emission"}}
+  - {from: mech.piezoelectric_strain, rel: causes, to: prop.tcc, extracted_by: manual, note: "TCC × AC coupling near T_C",
+     evidence: {page: tcc-ac-coupling, quote: "Sharp TCC change near T_C, low- and zero-DC"}}
+
+  # ================================================================== TCC envelope violation in use
+  - {from: param.design.operating_field, rel: can_induce, to: fail.tcc_envelope_violation, extracted_by: manual,
+     evidence: {page: dc-bias-vs-tcc-relationship, quote: "an X7R part can violate its nominal ±15 % envelope under heavy bias"}}
+  - {from: param.test.ac_level, rel: can_induce, to: fail.tcc_envelope_violation, extracted_by: manual,
+     note: "operating AC above the 0.5 Vrms datasheet level",
+     evidence: {page: tcc-ac-coupling, quote: "may violate the published envelope at low T where dα'/dT is large"}}
+  - {from: mech.field_induced_curie_shift, rel: causes, to: fail.tcc_envelope_violation, extracted_by: manual,
+     evidence: {page: dc-bias-vs-tcc-relationship, quote: "Strong DC bias (E > 5 V/µm for X7R) — shifts the dielectric peak"}}
+  - {from: fail.tcc_envelope_violation, rel: detected_by, to: meas.test.tcc, extracted_by: manual}
+
+  # ================================================================== mitigations
+  - {from: fail.capacitance_drift, rel: mitigated_by, to: mitig.dielectric.core_shell_engineering, extracted_by: manual,
+     evidence: {page: permittivity-stability-tradeoff, quote: "The shell simultaneously broadens the Curie peak (TCC), cushions DC-bias, constrains domain re-orientation (aging), and traps oxygen vacancies (reliability)."}}
+  - {from: fail.ir_degradation, rel: mitigated_by, to: mitig.dielectric.core_shell_engineering, extracted_by: manual,
+     evidence: {page: permittivity-stability-tradeoff, quote: "The shell simultaneously broadens the Curie peak (TCC), cushions DC-bias, constrains domain re-orientation (aging), and traps oxygen vacancies (reliability)."}}
+  - {from: mitig.dielectric.core_shell_engineering, rel: affects, to: prop.tcc, sign: "-", extracted_by: manual,
+     evidence: {page: permittivity-stability-tradeoff, quote: "The shell simultaneously broadens the Curie peak (TCC), cushions DC-bias"}}
+  - {from: mitig.dielectric.core_shell_engineering, rel: affects, to: prop.dc_bias_loss, sign: "-", extracted_by: manual,
+     evidence: {page: permittivity-stability-tradeoff, quote: "The shell simultaneously broadens the Curie peak (TCC), cushions DC-bias"}}
+  - {from: fail.ir_degradation, rel: mitigated_by, to: mitig.dielectric.re_mg_codoping, extracted_by: manual,
+     evidence: {page: defect-chemistry-batio3, quote: "Trapping of V_O by the rare-earth-Mg complex at the grain boundary"}}
+  - {from: mitig.dielectric.re_mg_codoping, rel: affects, to: mech.oxygen_vacancy_migration, sign: "-", extracted_by: manual,
+     evidence: {page: defect-chemistry-batio3, quote: "Better IR (less electromigration) and slower grain growth."}}
+  - {from: mitig.dielectric.pnr_relaxor_formulation, rel: affects, to: prop.dc_bias_loss, sign: "-", extracted_by: manual,
+     evidence: {page: polar-nanoregions-pnr, quote: "Net result: a smaller f_V slope, i.e., better DC-bias stability — at the cost of typically lower zero-bias ε_r."}}
+  - {from: mitig.dielectric.pnr_relaxor_formulation, rel: affects, to: prop.capacitance_aging, sign: "-", extracted_by: manual,
+     evidence: {page: relaxor-ferroelectric, quote: "Reduced aging — no long-range order to age."}}
+  - {from: mitig.dielectric.pnr_relaxor_formulation, rel: affects, to: prop.tcc, sign: "-", extracted_by: manual,
+     evidence: {page: relaxor-ferroelectric, quote: "High ε_r over a broader temperature range — flattened peak helps meet wide TCC envelopes like X8R / X8L / X9R."}}
+  - {from: mitig.dielectric.ba_excess_formulation, rel: affects, to: prop.dc_bias_loss, sign: "-", extracted_by: manual,
+     evidence: {page: yoon-kim-2020-batio3-tetragonality-dc-bias, quote: "it tilts the lattice toward lower c/a, improving bias robustness with no other change in chemistry"}}
+
+  # ================================================================== models
+  - {from: model.curie_weiss, rel: broader, to: model.landau_devonshire, extracted_by: manual, note: "the E = 0 slice of the LD surface"}
+  - {from: model.johnson_tunability, rel: broader, to: model.landau_devonshire, extracted_by: manual, note: "the E-section of the LD surface"}
+  - {from: model.multiplicative_derating, rel: broader, to: model.landau_devonshire, extracted_by: manual,
+     note: "first-order, zero-cross-derivative approximation of the σ = ln εr surface"}
+
+  # ================================================================== contradictions
+  - {from: claim.dielectric.rcrit_transition_page, rel: contradicts, to: claim.dielectric.rcrit_nano_page, extracted_by: manual,
+     note: "εr(r̄) sigmoid fit: r_crit ≈ 150 nm, p ≈ 4 (cubic-tetragonal-transition) vs 80–120 nm, p ≈ 3–5 (nano-grain page); no wiki callout, unresolved"}
+  - {from: claim.dielectric.eps_100nm_2551, rel: contradicts, to: claim.powder.eps_100nm, extracted_by: manual,
+     note: "100 nm BaTiO₃: εr ≈ 2551 anchor vs ~1000 in the grain-size table; possibly doped/core-shell vs undoped; unresolved"}
+  - {from: claim.dielectric.x7r_tc_70_80, rel: contradicts, to: claim.dielectric.x7r_tc_125, extracted_by: manual,
+     note: "X7R T_C placement: shifted down to 70–80 °C (curie-temperature) vs ~125 °C on the shoulder (class-specific-tc-engineering); unresolved"}
+  - {from: claim.dielectric.x7r_tc_75_100, rel: contradicts, to: claim.dielectric.x7r_tc_125, extracted_by: manual,
+     note: "x7r-dielectric simulator note ~75–100 °C vs ~125 °C; unresolved"}
+  - {from: claim.dielectric.x7r_tc_near_25, rel: contradicts, to: claim.dielectric.x7r_tc_125, extracted_by: manual,
+     note: "tcc-dc-bias-interaction places the high-CV X5R/X7R Curie peak near 25 °C; contradicts every other T_C statement for X7R"}
+  - {from: claim.dielectric.x8r_strategy_sr_zr, rel: contradicts, to: claim.dielectric.x8r_strategy_upshift, extracted_by: manual,
+     note: "X8R: Sr/Zr lower the Curie point (x8r page) vs up-shifter Bi / CaZrO₃ stress (class-specific page); Sr/Zr are down-shifters, so the x8r-page wording is suspect"}
+  - {from: claim.dielectric.tc_ca_a_raises, rel: contradicts, to: claim.dielectric.tc_ca_a_neutral, extracted_by: manual,
+     note: "A-site Ca: raises T_C (batio3 entity) vs ≈ neutral, −0.5 °C/mol% (class-specific); unresolved"}
+  - {from: claim.dielectric.ba_ti_site_control, rel: contradicts, to: claim.powder.ba_ti_window, extracted_by: manual,
+     note: "Ba/Ti 1.001–1.005 common (dopant-site-occupancy) vs 1.000 ± 0.001 window (batio3-powder-synthesis); unresolved"}
+  - {from: claim.dielectric.vcc_y5v_class_page, rel: contradicts, to: claim.design.vcc_e0_y5v, extracted_by: manual,
+     note: "Y5V sigmoid: E0 1.5, p 1.0 (Y5V class page) vs E0 2.0, p 1.3 (dc-bias-derating fit)"}
+  - {from: claim.dielectric.vcc_x7r_class_page, rel: contradicts, to: claim.design.vcc_e0_x7r, extracted_by: manual,
+     note: "x7r-dielectric still quotes E0 ≈ 5, p ≈ 1.3, which dc-bias-derating retired as over-predicting loss"}
+  - {from: claim.dielectric.curie_shift_mk_per_vum, rel: contradicts, to: claim.dielectric.curie_shift_rule_kvcm, extracted_by: manual,
+     note: "unit conversion: 1.3 °C/(kV/cm) = 13 °C per V/µm, not 130 mK per V/µm; wiki corrected 2026-12-08"}
+
+gaps:
+  - "No Mechanism → ParameterDef relation: solute drag and Zener pinning lower param.sintering.grain_size; lone-pair distortion raises param.dielectric.curie_temperature; domain-wall motion sets param.dielectric.domain_wall_contribution. The mechanisms keep only inbound affects edges and outbound causes to product properties."
+  - "No DielectricClass → ParameterDef / Property relation: each class's composition strategy (T_C target, peak shifter, broadener) is recorded as Claims on class.* only (class-specific-tc-engineering table)."
+  - "Curie temperature → room-temperature εr is non-monotone (εr is highest when T_C sits near 25 °C, Y5V strategy); no signed edge from curie_temperature or curie_peak_permittivity to param.design.permittivity_effective was drawn."
+  - "Shell RE concentration → shell Curie-peak position and width (hwang-2024: 'sets where the shell's Curie peak sits and how broad it is'): direction not stated."
+  - "Sintering-aid presence → faster shell formation and less interdiffusion (core-shell-formation-mechanism lever table): no glass-content ParameterDef exists (sintering-aids area)."
+  - "Heating rate → shell and interdiffusion ('Faster → less time for both'): no single sintering heating-rate parameter covers the whole ramp."
+  - "Re-oxidation conditions → residual [V_O] (re-oxidation-anneal: refills O vacancies near grain boundaries): no monotone statement on PO2 or time; param.reoxidation.* not linked to param.dielectric.oxygen_vacancy_concentration."
+  - "Shell engineering → activation energy E_k and structure exponent α (core-shell-batio3: 'shell engineering directly determines E_k and α'): direction not stated."
+  - "Space-charge (Maxwell-Wagner) polarization and the injected-charge hysteresis of Lim & Cho 2010 are named (polarization-mechanisms, field-induced-curie-shift) but have no quantity to attach; no node created."
+  - "Measurement of T_C, peak εr and peak width (εr(T) sweep) is implied everywhere but no method or condition is given; those ParameterDefs stay unmeasured."
+  - "Units missing from schema/node_types.yaml (unit '1' used, real unit in the definition): K (Curie–Weiss constant), cm/kV (α'), °C per kV/cm (dT_C/dE), m²/V² (M33), pm (ionic radius stored in nm)."
+  - "Sr, Zr, Bi, Ca-on-B, Sm and Yb contents are param.dielectric.* here because proc_front.yaml owns the powder area; consider migrating them to param.powder.* and adding broader → param.powder.re_content for Sm and Yb."
+  - "class.y5v is declared here (not in the parts data); X6S, X7T, X7U, X8L, X0U, X9R, X9V and Z5U have class-comparison claims on the wiki but no DielectricClass nodes."

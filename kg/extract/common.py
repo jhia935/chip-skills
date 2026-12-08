@@ -12,7 +12,7 @@ WIKI = os.path.join(ROOT, "wiki")
 SCHEMA = os.path.join(KG, "schema")
 REGISTRY = os.path.join(KG, "registry")
 OVERRIDES = os.path.join(KG, "overrides")
-BUILD = os.path.join(KG, "build")
+BUILD = os.environ.get("KG_BUILD_DIR") or os.path.join(KG, "build")
 
 LINK_RE = re.compile(r"\[\[([^\]|#\\]+)(?:\\?\|([^\]]*))?\]\]")
 
@@ -94,16 +94,29 @@ def normalize(text):
 
 
 def read_registry():
-    """All registry records from kg/registry/*.yaml as a flat list, each tagged with its file."""
-    records = []
+    """All registry records from kg/registry/*.yaml as a flat list, each tagged with its file.
+
+    `shared_nodes:` holds cross-cutting nodes (properties, field failure modes, tests...) that
+    several files may need. A shared node is dropped if the same id is already declared (as a
+    node or another shared node) with the same type, so parallel authors can each declare it;
+    a type mismatch is kept so lint reports it as dup-id.
+    """
+    records, shared = [], []
     for path in sorted(glob.glob(os.path.join(REGISTRY, "*.yaml"))):
         data = load_yaml(path, {}) or {}
-        for key in ("nodes", "edges"):
+        for key in ("nodes", "shared_nodes", "edges"):
             for rec in data.get(key) or []:
                 rec = dict(rec)
                 rec["_file"] = os.path.relpath(path, KG)
-                rec["_kind"] = key[:-1]
-                records.append(rec)
+                rec["_kind"] = "edge" if key == "edges" else "node"
+                (shared if key == "shared_nodes" else records).append(rec)
+    types = {r["id"]: r.get("type") for r in records if r["_kind"] == "node"}
+    for rec in shared:
+        if types.get(rec["id"]) == rec.get("type"):
+            continue
+        types.setdefault(rec["id"], rec.get("type"))
+        rec["_shared"] = True
+        records.append(rec)
     return records
 
 

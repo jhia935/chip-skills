@@ -63,11 +63,11 @@ edges:
      evidence: {page: oxygen-vacancy-migration, quote: "capacitor leakage rises until breakdown"}}
 
   # --- process defects ---
-  - {from: param.slurry.psd_d90, rel: can_induce, to: fail.cast_pinhole, extracted_by: manual,
+  - {from: param.slurry.psd_d90, rel: can_induce, to: fail.tape_casting.pinhole, extracted_by: manual,
      evidence: {page: slurry-preparation-mlcc, quote: "The particle-size tail (D90) and the filter rating set the largest particle that can reach the casting head."}}
-  - {from: param.slurry.filter_rating, rel: can_induce, to: fail.cast_pinhole, extracted_by: manual,
+  - {from: param.slurry.filter_rating, rel: can_induce, to: fail.tape_casting.pinhole, extracted_by: manual,
      evidence: {page: tape-casting-mlcc, quote: "Pinholes, thin spots → shorts | Slurry aggregates or bubbles"}}
-  - {from: substep.tape_casting.drying, rel: can_induce, to: fail.sheet_crack_curl, extracted_by: manual,
+  - {from: substep.tape_casting.drying, rel: can_induce, to: fail.tape_casting.crack_curl, extracted_by: manual,
      evidence: {page: tape-casting-mlcc, quote: "Cracks, curl | Uneven or too-fast drying"}}
 
   # --- design-rule area: board flex ---

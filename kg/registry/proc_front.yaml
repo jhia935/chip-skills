@@ -1,0 +1,889 @@
+# Process front end: powder -> slurry -> tape casting (areas: powder, slurry, tape_casting).
+# Mined from wiki/concepts/{batio3-powder-synthesis, dopant-powder-coating, core-shell-batio3,
+# core-shell-formation-mechanism, grain-growth-dopant-pinning, tetragonality-c-a-ratio,
+# nano-grain-batio3-epsilon-r, slurry-preparation-mlcc, tape-casting-mlcc, green-tape-shrinkage-anisotropy,
+# dielectric-layer-thickness-floor} and wiki/queries/mlcc-process-substeps-and-equipment.
+# Reuses: step.*, substep.powder|slurry|tape_casting.* (substeps.yaml), param.slurry.* / param.tape_casting.* /
+# param.sintering.* / param.design.* (params.yaml), meas.slurry.* / meas.tape_casting.* (measurements.yaml),
+# fail.tape_casting.pinhole|crack_curl, fail.ir_degradation, prop.dc_bias_loss (concepts.yaml).
+# Units: mol% is written as unit "%" with the mol basis in the definition (node_types.yaml has no mol%).
+nodes:
+  # ======================= powder: ParameterDefs =======================
+  - {id: param.powder.particle_size_d50, type: ParameterDef, role: output, unit: nm, described_by: batio3-powder-synthesis,
+     label: "BaTiO₃ powder median particle size (D50)",
+     definition: "Median (D50) primary-particle size of the synthesized BaTiO₃ powder before slurry make-up.",
+     aliases: [{term: 분말 입도 D50, lang: ko, scope: wiki}, {term: 원료 분말 입경, lang: ko, scope: wiki}, {term: starting powder size, lang: en, scope: wiki}]}
+  - {id: param.powder.psd_span, type: ParameterDef, role: output, unit: "1", described_by: batio3-powder-synthesis,
+     label: "Powder size-distribution width (D90/D50)",
+     definition: "Ratio D90/D50 of the BaTiO₃ powder particle-size distribution; a measure of distribution narrowness.",
+     aliases: [{term: 입도 분포 폭, lang: ko, scope: wiki}, {term: D90/D50, lang: en, scope: wiki}]}
+  - {id: param.powder.particle_aspect_ratio, type: ParameterDef, role: output, unit: "1", described_by: green-tape-shrinkage-anisotropy,
+     label: "Powder particle aspect ratio (morphology)",
+     definition: "Particle shape factor of the ceramic powder: about 1 for spherical / equiaxed, much greater than 1 for platelets.",
+     aliases: [{term: 분말 형상비, lang: ko, scope: wiki}, {term: powder morphology, lang: en, scope: wiki}]}
+  - {id: param.powder.ba_ti_ratio, type: ParameterDef, role: output, unit: "1", described_by: batio3-powder-synthesis,
+     label: "Ba/Ti molar ratio (A/B)",
+     definition: "Molar Ba/Ti stoichiometry of the BaTiO₃ powder; values above 1 are Ba-excess, below 1 Ti-rich.",
+     aliases: [{term: Ba/Ti 비, lang: ko, scope: wiki}, {term: A/B ratio, lang: en, scope: wiki}]}
+  - {id: param.powder.tetragonality, type: ParameterDef, role: output, unit: "1", described_by: tetragonality-c-a-ratio,
+     label: "Powder tetragonality c/a (XRD)",
+     definition: "Lattice-parameter ratio c/a of the as-synthesized BaTiO₃ powder, from XRD at powder QC (1.000 = cubic).",
+     aliases: [{term: 분말 정방정성, lang: ko, scope: wiki}, {term: powder c/a, lang: en, scope: wiki}]}
+  - {id: param.powder.tetragonal_fraction, type: ParameterDef, role: output, unit: "1", described_by: batio3-powder-synthesis,
+     label: "Tetragonal phase fraction of the powder",
+     definition: "Fraction of the BaTiO₃ powder in the tetragonal phase at room temperature (XRD).",
+     aliases: [{term: 정방정상 분율, lang: ko, scope: wiki}]}
+  - {id: param.powder.surface_oh_carbonate, type: ParameterDef, role: output, unit: wt%, described_by: batio3-powder-synthesis,
+     label: "Surface OH⁻ / carbonate content",
+     definition: "Residual surface hydroxyl and carbonate content of the BaTiO₃ powder.",
+     aliases: [{term: 표면 OH·탄산염 함량, lang: ko, scope: wiki}]}
+  - {id: param.powder.hydrothermal_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: batio3-powder-synthesis,
+     label: "Hydrothermal synthesis temperature",
+     definition: "Autoclave temperature of the hydrothermal Ba(OH)₂ + TiO₂ reaction.",
+     aliases: [{term: 수열 합성 온도, lang: ko, scope: wiki}]}
+  - {id: param.powder.calcination_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: batio3-powder-synthesis,
+     label: "Powder calcination temperature (synthesis)",
+     definition: "Calcination temperature that forms BaTiO₃ in the solid-state or oxalate route (not the dopant-coating calcine).",
+     aliases: [{term: 하소 온도, lang: ko, scope: wiki}]}
+  - {id: param.powder.re_content, type: ParameterDef, role: material, unit: "%", described_by: core-shell-batio3,
+     label: "Rare-earth dopant content (total)",
+     definition: "Total rare-earth (Y, Dy, Ho, Tb, Er, Yb) addition in mol% relative to BaTiO₃ (per 100 mol BaTiO₃), nominal bulk.",
+     aliases: [{term: 희토류 첨가량, lang: ko, scope: wiki}, {term: RE doping level, lang: en, scope: wiki}]}
+  - {id: param.powder.y_content, type: ParameterDef, role: material, unit: "%", described_by: dopant-powder-coating,
+     label: "Y dopant content",
+     definition: "Y addition in mol% relative to BaTiO₃.",
+     aliases: [{term: Y 첨가량, lang: ko, scope: wiki}]}
+  - {id: param.powder.dy_content, type: ParameterDef, role: material, unit: "%", described_by: core-shell-batio3,
+     label: "Dy dopant content",
+     definition: "Dy addition in mol% per 100 mol BaTiO₃.",
+     aliases: [{term: Dy 첨가량, lang: ko, scope: wiki}]}
+  - {id: param.powder.tb_content, type: ParameterDef, role: material, unit: "%", described_by: core-shell-batio3,
+     label: "Tb dopant content",
+     definition: "Tb addition in mol% per 100 mol BaTiO₃.",
+     aliases: [{term: Tb 첨가량, lang: ko, scope: wiki}]}
+  - {id: param.powder.mg_content, type: ParameterDef, role: material, unit: "%", described_by: grain-growth-dopant-pinning,
+     label: "Mg dopant content",
+     definition: "Mg (acceptor on the Ti site) addition in mol% relative to BaTiO₃.",
+     aliases: [{term: Mg 첨가량, lang: ko, scope: wiki}]}
+  - {id: param.powder.mn_content, type: ParameterDef, role: material, unit: "%", described_by: core-shell-batio3,
+     label: "Mn dopant content",
+     definition: "Mn (multivalent acceptor) addition in mol% relative to BaTiO₃.",
+     aliases: [{term: Mn 첨가량, lang: ko, scope: wiki}]}
+  - {id: param.powder.mg_re_ratio, type: ParameterDef, role: material, unit: "1", described_by: core-shell-batio3,
+     label: "Mg / rare-earth molar ratio",
+     definition: "Molar ratio of Mg to total rare earth; sets the donor/acceptor balance of the shell.",
+     aliases: [{term: Mg/RE 몰비, lang: ko, scope: wiki}]}
+  - {id: param.powder.dopant_particle_size, type: ParameterDef, role: material, unit: nm, described_by: core-shell-formation-mechanism,
+     label: "Dopant (or dopant-rich fines) particle size",
+     definition: "Size of the dopant oxide particles or small dopant-rich BaTiO₃ particles that dissolve and reprecipitate as the shell.",
+     aliases: [{term: 첨가제 입경, lang: ko, scope: wiki}]}
+  - {id: param.powder.dopant_mixing_time, type: ParameterDef, role: setpoint, unit: h, described_by: dopant-powder-coating,
+     label: "Dopant dry-mix milling time",
+     definition: "Ball-mill time of BaTiO₃ with dopant oxide powders in the dry mechanical mixing route.",
+     aliases: [{term: 첨가제 혼합 밀링 시간, lang: ko, scope: wiki}]}
+  - {id: param.powder.coating_ph, type: ParameterDef, role: setpoint, unit: "1", described_by: dopant-powder-coating,
+     label: "Dopant-coating suspension pH",
+     definition: "pH of the aqueous BaTiO₃ suspension during wet-chemical dopant adsorption / precipitation.",
+     aliases: [{term: 코팅 pH, lang: ko, scope: wiki}]}
+  - {id: param.powder.coating_dry_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: dopant-powder-coating,
+     label: "Coated-powder drying temperature",
+     definition: "Drying temperature of the washed dopant-coated powder before calcination.",
+     aliases: [{term: 코팅 분말 건조 온도, lang: ko, scope: wiki}]}
+  - {id: param.powder.coating_calcination_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: dopant-powder-coating,
+     label: "Dopant-coating calcination temperature",
+     definition: "Calcination temperature that converts the adsorbed dopant salt to oxide on the BaTiO₃ surface.",
+     aliases: [{term: 코팅 하소 온도, lang: ko, scope: wiki}]}
+  - {id: param.powder.coating_calcination_time, type: ParameterDef, role: setpoint, unit: h, described_by: dopant-powder-coating,
+     label: "Dopant-coating calcination time",
+     definition: "Hold time of the dopant-coating calcination.",
+     aliases: [{term: 코팅 하소 시간, lang: ko, scope: wiki}]}
+  - {id: param.powder.dopant_coating_thickness, type: ParameterDef, role: output, unit: nm, described_by: dopant-powder-coating,
+     label: "Dopant-oxide coating thickness",
+     definition: "Thickness of the conformal dopant-oxide layer on each BaTiO₃ particle after coating and calcination (before firing).",
+     aliases: [{term: 첨가제 코팅 두께, lang: ko, scope: wiki}]}
+
+  # ======================= powder: measurements, equipment =======================
+  - {id: meas.powder.psd_laser, type: MeasurementItem, unit: nm, method: laser-diffraction particle sizer, part_of: substep.powder.powder_qc,
+     described_by: mlcc-process-substeps-and-equipment,
+     label: "Powder particle-size distribution (laser diffraction)", definition: "D50 / D90 of the BaTiO₃ powder at powder QC.",
+     aliases: [{term: 분말 입도 분석, lang: ko, scope: wiki}]}
+  - {id: meas.powder.xrd_c_a, type: MeasurementItem, unit: "1", method: XRD lattice-parameter refinement, part_of: substep.powder.powder_qc,
+     described_by: mlcc-process-substeps-and-equipment,
+     label: "Powder XRD c/a and phase", definition: "Tetragonality c/a and tetragonal phase fraction of the powder from XRD.",
+     aliases: [{term: XRD c/a 측정, lang: ko, scope: wiki}]}
+  - {id: meas.powder.ba_ti_icp_xrf, type: MeasurementItem, unit: "1", method: ICP or XRF chemical analysis, part_of: substep.powder.powder_qc,
+     described_by: mlcc-process-substeps-and-equipment,
+     label: "Powder Ba/Ti by ICP / XRF", definition: "Ba/Ti molar ratio of the powder lot.",
+     aliases: [{term: Ba/Ti 분석, lang: ko, scope: wiki}]}
+  - {id: equip.powder.hydrothermal_autoclave, type: Equipment, label: Hydrothermal autoclave, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 수열 오토클레이브, lang: ko, scope: wiki}]}
+  - {id: equip.powder.calcining_furnace, type: Equipment, label: Calcining furnace (rotary kiln / batch), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 하소로, lang: ko, scope: wiki}]}
+  - {id: equip.powder.spray_dryer, type: Equipment, label: Flash / spray dryer, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 분무 건조기, lang: ko, scope: wiki}]}
+  - {id: equip.powder.jet_mill, type: Equipment, label: Jet mill or impact mill with classifier, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 제트밀, lang: ko, scope: wiki}]}
+
+  # ======================= powder: defects, mitigations =======================
+  - {id: fail.powder.dopant_inhomogeneity, type: FailureMode, label: "Uneven dopant distribution on powder", described_by: dopant-powder-coating,
+     aliases: [{term: 첨가제 불균일, lang: ko, scope: wiki}, {term: variable shell, lang: en, scope: wiki}]}
+  - {id: mitig.powder.wet_chemical_coating, type: Mitigation, label: "Wet-chemical (conformal) dopant coating", described_by: dopant-powder-coating,
+     aliases: [{term: 습식 첨가제 코팅, lang: ko, scope: wiki}]}
+  - {id: mitig.powder.narrow_psd, type: Mitigation, label: "Narrow-distribution starting powder (D90/D50 ≤ 2)", described_by: batio3-powder-synthesis,
+     aliases: [{term: 좁은 입도 분포 분말, lang: ko, scope: wiki}]}
+
+  # ======================= slurry: ParameterDefs =======================
+  - {id: param.slurry.solids_loading, type: ParameterDef, role: material, unit: vol%, described_by: dielectric-layer-thickness-floor,
+     label: "Slurry solids loading",
+     definition: "Ceramic powder volume fraction of the castable slurry (solvent included).",
+     aliases: [{term: 고형분 함량, lang: ko, scope: wiki}, {term: solid loading, lang: en, scope: wiki}]}
+  - {id: param.slurry.dispersant_content, type: ParameterDef, role: material, unit: wt%, described_by: slurry-preparation-mlcc,
+     label: "Dispersant content",
+     definition: "Dispersant mass relative to ceramic powder (sources also use parts per 100 powder).",
+     aliases: [{term: 분산제 함량, lang: ko, scope: wiki}]}
+  - {id: param.slurry.dispersant_hlb, type: ParameterDef, role: material, unit: "1", described_by: slurry-preparation-mlcc,
+     label: "Dispersant HLB",
+     definition: "Hydrophilic-lipophilic balance of the (PEG-type) dispersant.",
+     aliases: [{term: 분산제 HLB, lang: ko, scope: wiki}]}
+  - {id: param.slurry.aromatic_solvent_content, type: ParameterDef, role: material, unit: wt%, described_by: slurry-preparation-mlcc,
+     label: "Aromatic solvent (toluene) share",
+     definition: "Toluene (aromatic) share of the slurry solvent blend.",
+     aliases: [{term: 톨루엔 비율, lang: ko, scope: wiki}]}
+  - {id: param.slurry.milling_time, type: ParameterDef, role: setpoint, unit: h, described_by: slurry-preparation-mlcc,
+     label: "Primary milling time (ball / basket mill)",
+     definition: "Milling time of the slurry in the ball- or basket-mill dispersion stage.",
+     aliases: [{term: 볼밀 시간, lang: ko, scope: wiki}, {term: 밀링 시간, lang: ko, scope: wiki}]}
+  - {id: param.slurry.bead_size, type: ParameterDef, role: setpoint, unit: mm, described_by: slurry-preparation-mlcc,
+     label: "Bead-mill media diameter",
+     definition: "Diameter of the ZrO₂ beads in the deagglomeration bead mill.",
+     aliases: [{term: 비드 크기, lang: ko, scope: wiki}]}
+  - {id: param.slurry.mill_peripheral_speed, type: ParameterDef, role: setpoint, unit: m/s, described_by: slurry-preparation-mlcc,
+     label: "Bead-mill peripheral speed",
+     definition: "Rotor tip (peripheral) speed of the deagglomeration bead mill.",
+     aliases: [{term: 밀 주속, lang: ko, scope: wiki}]}
+  - {id: param.slurry.mill_solids, type: ParameterDef, role: setpoint, unit: wt%, described_by: slurry-preparation-mlcc,
+     label: "Mill solids during deagglomeration",
+     definition: "Powder mass fraction of the suspension while it passes the bead mill.",
+     aliases: [{term: 밀링 고형분, lang: ko, scope: wiki}]}
+  - {id: param.slurry.psd_d50, type: ParameterDef, role: output, unit: µm, described_by: slurry-preparation-mlcc,
+     label: "Particle-size D50 after milling",
+     definition: "Median (D50) or mean particle size of the milled slurry (laser diffraction or DLS).",
+     aliases: [{term: 입도 D50, lang: ko, scope: wiki}]}
+  - {id: param.slurry.hp_dispersion_pressure, type: ParameterDef, role: setpoint, unit: kpsi, described_by: slurry-preparation-mlcc,
+     label: "High-pressure dispersion pressure",
+     definition: "Operating pressure of the high-pressure disperser.",
+     aliases: [{term: 고압 분산 압력, lang: ko, scope: wiki}]}
+  - {id: param.slurry.hp_dispersion_passes, type: ParameterDef, role: setpoint, unit: "1", described_by: slurry-preparation-mlcc,
+     label: "High-pressure dispersion passes",
+     definition: "Number of passes through the high-pressure disperser.",
+     aliases: [{term: 고압 분산 패스 수, lang: ko, scope: wiki}]}
+  - {id: param.slurry.binder_high_mw_fraction, type: ParameterDef, role: material, unit: "%", described_by: slurry-preparation-mlcc,
+     label: "High-MW PVB fraction of binder blend",
+     definition: "Mass share of the high-molecular-weight grade in a two-grade PVB binder blend.",
+     aliases: [{term: 고분자량 PVB 비율, lang: ko, scope: wiki}]}
+  - {id: param.slurry.binder_dp, type: ParameterDef, role: material, unit: "1", described_by: slurry-preparation-mlcc,
+     label: "PVB degree of polymerization",
+     definition: "Degree of polymerization of the PVB binder grade.",
+     aliases: [{term: PVB 중합도, lang: ko, scope: wiki}]}
+  - {id: param.slurry.plasticizer_content, type: ParameterDef, role: material, unit: wt%, described_by: slurry-preparation-mlcc,
+     label: "Plasticizer content (per binder)",
+     definition: "Plasticizer (e.g. DOP) mass relative to binder mass (parts per 100 binder).",
+     aliases: [{term: 가소제 함량, lang: ko, scope: wiki}]}
+  - {id: param.slurry.binder_solution_reflux_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: slurry-preparation-mlcc,
+     label: "Binder-solution reflux temperature",
+     definition: "Temperature at which the binder solution is refluxed (dissolved) before it is added to the slurry.",
+     aliases: [{term: 바인더 용액 환류 온도, lang: ko, scope: wiki}]}
+  - {id: param.slurry.binder_solution_filter_rating, type: ParameterDef, role: setpoint, unit: µm, described_by: slurry-preparation-mlcc,
+     label: "Binder-solution filter rating",
+     definition: "Pore rating of the filter the binder solution passes before addition (separate from the final slurry filter).",
+     aliases: [{term: 바인더 용액 필터 정격, lang: ko, scope: wiki}]}
+  - {id: param.slurry.dried_ceramic_fraction, type: ParameterDef, role: material, unit: vol%, described_by: slurry-preparation-mlcc,
+     label: "Ceramic fraction of dried solids",
+     definition: "Ceramic / (ceramic + binder + plasticizer) volume fraction of the dried sheet formulation; not the slurry solids loading.",
+     aliases: [{term: 건조 고형분 중 세라믹 분율, lang: ko, scope: wiki}]}
+
+  # ======================= slurry: equipment =======================
+  - {id: equip.slurry.stirred_tank, type: Equipment, label: Premix stirred tank, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 교반 탱크, lang: ko, scope: wiki}]}
+  - {id: equip.slurry.ball_mill, type: Equipment, label: Ball mill (ZrO₂ media), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 볼밀, lang: ko, scope: wiki}]}
+  - {id: equip.slurry.basket_mill, type: Equipment, label: Basket mill, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 바스켓밀, lang: ko, scope: wiki}]}
+  - {id: equip.slurry.bead_mill, type: Equipment, label: Bead mill (0.2–0.3 mm ZrO₂ beads), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 비드밀, lang: ko, scope: wiki}]}
+  - {id: equip.slurry.high_pressure_disperser, type: Equipment, label: High-pressure disperser, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 고압 분산기, lang: ko, scope: wiki}]}
+  - {id: equip.slurry.cartridge_filter, type: Equipment, label: Cartridge filter (1–2 µm), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 카트리지 필터, lang: ko, scope: wiki}]}
+
+  # ======================= slurry: defects, mitigations =======================
+  - {id: fail.slurry.agglomerate, type: FailureMode, label: "Residual or re-formed agglomerates in slurry", described_by: slurry-preparation-mlcc,
+     aliases: [{term: 슬러리 응집체, lang: ko, scope: wiki}, {term: hard agglomerates, lang: en, scope: wiki}]}
+  - {id: fail.slurry.entrained_bubbles, type: FailureMode, label: "Bubbles left in slurry", described_by: slurry-preparation-mlcc,
+     aliases: [{term: 슬러리 기포, lang: ko, scope: wiki}]}
+  - {id: fail.slurry.media_contamination, type: FailureMode, label: "ZrO₂ media-wear contamination", described_by: slurry-preparation-mlcc,
+     aliases: [{term: 미디어 마모 오염, lang: ko, scope: wiki}]}
+  - {id: mitig.slurry.fine_bead_deagglomeration, type: Mitigation, label: "Fine-bead (0.2–0.3 mm) deagglomeration", described_by: slurry-preparation-mlcc,
+     aliases: [{term: 미세 비드 해쇄, lang: ko, scope: wiki}]}
+  - {id: mitig.slurry.high_pressure_dispersion, type: Mitigation, label: "High-pressure dispersion passes", described_by: slurry-preparation-mlcc,
+     aliases: [{term: 고압 분산, lang: ko, scope: wiki}]}
+  - {id: mitig.slurry.cartridge_filtration, type: Mitigation, label: "Fine cartridge filtration before casting", described_by: slurry-preparation-mlcc,
+     aliases: [{term: 슬러리 여과, lang: ko, scope: wiki}]}
+
+  # ======================= tape casting: ParameterDefs =======================
+  - {id: param.tape_casting.casting_speed, type: ParameterDef, role: setpoint, unit: m/s, described_by: tape-casting-mlcc,
+     label: "Casting (line) speed",
+     definition: "Carrier speed through the coating head.",
+     aliases: [{term: 캐스팅 속도, lang: ko, scope: wiki}, {term: 성형 속도, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.drying_time, type: ParameterDef, role: setpoint, unit: min, described_by: tape-casting-mlcc,
+     label: "Sheet drying time",
+     definition: "Residence time of the cast sheet in the drying tunnel.",
+     aliases: [{term: 건조 시간, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.zone1_solvent_removal, type: ParameterDef, role: output, unit: "%", described_by: tape-casting-mlcc,
+     label: "Solvent removed in first drying zone",
+     definition: "Share of the solvent evaporated in the first drying zone (at which point the slurry gels).",
+     aliases: [{term: 1존 용제 제거율, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.carrier_thickness, type: ParameterDef, role: material, unit: µm, described_by: tape-casting-mlcc,
+     label: "PET carrier base thickness",
+     definition: "Thickness of the PET carrier film without the release layer.",
+     aliases: [{term: 캐리어 필름 두께, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.release_layer_thickness, type: ParameterDef, role: material, unit: µm, described_by: tape-casting-mlcc,
+     label: "Release-layer thickness",
+     definition: "Thickness of the release coating on the carrier film.",
+     aliases: [{term: 이형층 두께, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.release_ra, type: ParameterDef, role: material, unit: nm, described_by: tape-casting-mlcc,
+     label: "Release-surface roughness Ra",
+     definition: "Arithmetic mean roughness Ra of the release surface the slurry is cast on.",
+     aliases: [{term: 이형면 Ra, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.release_rp, type: ParameterDef, role: material, unit: nm, described_by: tape-casting-mlcc,
+     label: "Release-surface peak height Rp",
+     definition: "Maximum peak height Rp of the release surface.",
+     aliases: [{term: 이형면 Rp, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.backcoat_ra, type: ParameterDef, role: material, unit: nm, described_by: tape-casting-mlcc,
+     label: "Carrier back-coat roughness Ra",
+     definition: "Ra of the carrier back side, which contacts the sheet surface when wound.",
+     aliases: [{term: 배면 조도, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.peel_static_charge, type: ParameterDef, role: output, unit: V, described_by: tape-casting-mlcc,
+     label: "Peel electrostatic charge",
+     definition: "Electrostatic potential generated when the green sheet is peeled from the carrier.",
+     aliases: [{term: 박리 대전압, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.elongation, type: ParameterDef, role: output, unit: "%", described_by: tape-casting-mlcc,
+     label: "Green-sheet elongation at break",
+     definition: "Tensile elongation at break of the dried green sheet.",
+     aliases: [{term: 시트 연신율, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.thickness_variation, type: ParameterDef, role: output, unit: "%", described_by: tape-casting-mlcc,
+     label: "Green-sheet thickness non-uniformity",
+     definition: "Thickness variation of the dried sheet across and along the web (± % of nominal).",
+     aliases: [{term: 시트 두께 편차, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.drying_shrinkage, type: ParameterDef, role: output, unit: "%", described_by: green-tape-shrinkage-anisotropy,
+     label: "Drying linear shrinkage of the tape",
+     definition: "Linear shrinkage of the cast layer during solvent evaporation (before burnout and firing).",
+     aliases: [{term: 건조 수축률, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.shrinkage_anisotropy, type: ParameterDef, role: output, unit: "1", described_by: green-tape-shrinkage-anisotropy,
+     label: "Shrinkage anisotropy factor K_xy",
+     definition: "Anisotropy factor of firing shrinkage locked in by particle alignment during casting (Heunisch K_xy); 1 = isotropic.",
+     aliases: [{term: 수축 이방성, lang: ko, scope: wiki}, {term: K_xy, lang: en, scope: wiki}]}
+
+  # ======================= tape casting: measurements, equipment =======================
+  - {id: meas.tape_casting.pinhole_count, type: MeasurementItem, unit: "1", method: pinhole / depression inspection of the dried sheet,
+     part_of: substep.tape_casting.sheet_inspection, described_by: tape-casting-mlcc,
+     label: "Green-sheet pinhole count", definition: "Number of depressions in the inspected sheet area deeper than the criterion.",
+     condition: {depth: "≥ 500 nm"},
+     aliases: [{term: 핀홀 검사, lang: ko, scope: wiki}]}
+  - {id: meas.tape_casting.tensile_test, type: MeasurementItem, unit: "%", method: tensile test of a green-sheet strip,
+     part_of: substep.tape_casting.sheet_inspection, described_by: tape-casting-mlcc,
+     label: "Green-sheet tensile test", definition: "Tensile strength and elongation at break of the dried sheet (elongation recorded here; strength in MPa).",
+     aliases: [{term: 시트 인장 시험, lang: ko, scope: wiki}]}
+  - {id: meas.tape_casting.peel_static, type: MeasurementItem, unit: V, method: static meter at the peel point,
+     part_of: substep.tape_casting.winding_static_control, described_by: tape-casting-mlcc,
+     label: "Peel static measurement", definition: "Electrostatic potential at sheet-carrier peel.",
+     aliases: [{term: 정전기 측정, lang: ko, scope: wiki}]}
+  - {id: equip.tape_casting.doctor_blade_caster, type: Equipment, label: Doctor-blade caster, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 닥터블레이드 캐스터, lang: ko, scope: wiki}]}
+  - {id: equip.tape_casting.slot_die_coater, type: Equipment, label: "Slot-die / lip / micro-gravure coater", described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 슬롯다이 코터, lang: ko, scope: wiki}]}
+  - {id: equip.tape_casting.wire_bar_coater, type: Equipment, label: Wire-bar coater, described_by: tape-casting-mlcc,
+     aliases: [{term: 와이어바 코터, lang: ko, scope: wiki}]}
+  - {id: equip.tape_casting.zoned_drying_tunnel, type: Equipment, label: Zoned hot-air drying tunnel, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 다존 건조로, lang: ko, scope: wiki}]}
+  - {id: equip.tape_casting.dry_thickness_gauge, type: Equipment, label: Inline dry thickness gauge (flow feedback), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 건조 두께 게이지 장비, lang: ko, scope: wiki}]}
+  - {id: equip.tape_casting.static_meter, type: Equipment, label: Static meter, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 정전기 측정기, lang: ko, scope: wiki}]}
+
+  # ======================= tape casting: defects, mitigations =======================
+  - {id: fail.tape_casting.low_green_strength, type: FailureMode, label: "Weak green sheet / microcracks", described_by: slurry-preparation-mlcc,
+     aliases: [{term: 시트 강도 부족, lang: ko, scope: wiki}]}
+  - {id: fail.tape_casting.surface_roughness, type: FailureMode, label: "Rough green-sheet surface", described_by: tape-casting-mlcc,
+     aliases: [{term: 시트 표면 거칠기 불량, lang: ko, scope: wiki}]}
+  - {id: fail.tape_casting.streak, type: FailureMode, label: "Casting streaks", described_by: tape-casting-mlcc,
+     aliases: [{term: 줄무늬, lang: ko, scope: wiki}]}
+  - {id: fail.tape_casting.blocking, type: FailureMode, label: "Blocking (wound layers stick)", described_by: tape-casting-mlcc,
+     aliases: [{term: 블로킹, lang: ko, scope: wiki}]}
+  - {id: fail.tape_casting.peel_tear_wrinkle, type: FailureMode, label: "Tearing or wrinkling on peel", described_by: tape-casting-mlcc,
+     aliases: [{term: 박리 찢김·주름, lang: ko, scope: wiki}]}
+  - {id: mitig.tape_casting.antistatic_agent, type: Mitigation, label: "Antistatic agent in slurry or release layer", described_by: tape-casting-mlcc,
+     aliases: [{term: 대전 방지제, lang: ko, scope: wiki}]}
+
+  # ======================= claims: powder =======================
+  - {id: claim.powder.d50_thin_layer, type: Claim, about: param.powder.particle_size_d50, grade: general_practice,
+     value_text: "50–200 nm, narrow distribution (for 100–300 nm fired grain)", value: {min: 50, max: 200, unit: nm},
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "which requires starting powder around 50–200 nm with narrow distribution"}}
+  - {id: claim.powder.d50_spec_window, type: Claim, about: param.powder.particle_size_d50, grade: general_practice,
+     value_text: "50–300 nm depending on target dielectric thickness", value: {min: 50, max: 300, unit: nm},
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "Median grain diameter: 50–300 nm depending on target dielectric layer thickness"}}
+  - {id: claim.powder.d50_solid_state, type: Claim, about: param.powder.particle_size_d50, grade: general_practice,
+     value_text: "300–500 nm (solid-state route, second-tier producers)", value: {min: 300, max: 500, unit: nm}, context: solid-state route,
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "(300–500 nm Ba(Ti)O₃)"}}
+  - {id: claim.powder.d50_hydrothermal_min, type: Claim, about: param.powder.particle_size_d50, grade: peer_reviewed,
+     value_text: "sub-100 nm, down to 10–15 nm (hydrothermal)", value: {min: 10, max: 15, unit: nm}, context: hydrothermal route lower limit,
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "sub-100 nm achievable (down to 10–15 nm)"}}
+  - {id: claim.powder.d50_inhouse_100nm, type: Claim, about: param.powder.particle_size_d50, grade: general_practice,
+     value_text: "~100 nm in-house hydrothermal powder (Tier-1 maker)", value: {nominal: 100, unit: nm},
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "produces own 100 nm powder"}}
+  - {id: claim.powder.d50_production_slurry, type: Claim, about: param.powder.particle_size_d50, grade: general_practice,
+     value_text: "180–300 nm powder in production tape-casting slurries", value: {min: 180, max: 300, unit: nm},
+     sources: [wiki], evidence: {page: dielectric-layer-thickness-floor, quote: "using 180–300 nm powder"}}
+  - {id: claim.powder.d50_ultrathin_demo, type: Claim, about: param.powder.particle_size_d50, grade: peer_reviewed,
+     value_text: "20–25 nm nanoparticles for the sub-1 µm tape demonstration (lab only)", value: {min: 20, max: 25, unit: nm},
+     sources: [aqueous-tape-casting-ultrathin-batio3-2025], evidence: {page: dielectric-layer-thickness-floor, quote: "used 20–25 nm nanoparticles + a special pre-cooling method"}}
+  - {id: claim.powder.d50_core_shell_min, type: Claim, about: param.powder.particle_size_d50, grade: peer_reviewed,
+     value_text: "> 100 nm particles, 0.5–2.0 h at peak T keeps core-shell", value: {min: 100, unit: nm}, context: Chen JACerS 2020 reference recipe,
+     sources: [wiki], evidence: {page: core-shell-formation-mechanism, quote: "BaTiO₃ particles > 100 nm, sintering 0.5–2.0 h at peak T → core-shell retained"}}
+  - {id: claim.powder.psd_span_max, type: Claim, about: param.powder.psd_span, grade: general_practice,
+     value_text: "D90/D50 ≤ 2", value: {max: 2, unit: "1"},
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "D₉₀ / D₅₀ ≤ 2"}}
+  - {id: claim.powder.ba_ti_window, type: Claim, about: param.powder.ba_ti_ratio, grade: general_practice,
+     value_text: "1.000 ± 0.001 (slight Ba excess preferred)", value: {min: 0.999, max: 1.001, unit: "1"},
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "Ba/Ti ratio: 1.000 ± 0.001"}}
+  - {id: claim.powder.tetragonal_fraction_min, type: Claim, about: param.powder.tetragonal_fraction, grade: general_practice,
+     value_text: "≥ 0.95 at room temperature (coarse powders); cubic below ~70 nm", value: {min: 0.95, unit: "1"},
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "tetragonal phase fraction ≥ 0.95 at room temperature in coarse powders"}}
+  - {id: claim.powder.surface_oh_max, type: Claim, about: param.powder.surface_oh_carbonate, grade: general_practice,
+     value_text: "< 0.5 wt%", value: {max: 0.5, unit: wt%},
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "Surface OH⁻ / carbonate content: < 0.5 wt %"}}
+  - {id: claim.powder.hydrothermal_temperature, type: Claim, about: param.powder.hydrothermal_temperature, grade: textbook,
+     value_text: "100–250 °C at elevated pressure", value: {min: 100, max: 250, unit: °C},
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "aqueous chemistry in autoclave at 100–250 °C"}}
+  - {id: claim.powder.calcination_solid_state, type: Claim, about: param.powder.calcination_temperature, grade: textbook,
+     value_text: "1100–1400 °C (solid-state BaCO₃ + TiO₂)", value: {min: 1100, max: 1400, unit: °C}, context: solid-state route,
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "calcine 1100–1400 °C → re-mill → screen"}}
+  - {id: claim.powder.calcination_oxalate, type: Claim, about: param.powder.calcination_temperature, grade: textbook,
+     value_text: "600–900 °C (oxalate co-precipitation)", value: {min: 600, max: 900, unit: °C}, context: oxalate route,
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "wash → calcine 600–900 °C"}}
+  - {id: claim.powder.dry_mix_time, type: Claim, about: param.powder.dopant_mixing_time, grade: general_practice,
+     value_text: "8–24 h ball milling with dopant oxides", value: {min: 8, max: 24, unit: h},
+     sources: [wiki], evidence: {page: dopant-powder-coating, quote: "(e.g., Y₂O₃, MgO, MnO₂) for 8–24 h"}}
+  - {id: claim.powder.coating_thickness, type: Claim, about: param.powder.dopant_coating_thickness, grade: peer_reviewed,
+     value_text: "3–10 nm conformal dopant-oxide coating", value: {min: 3, max: 10, unit: nm},
+     sources: [wiki], evidence: {page: dopant-powder-coating, quote: "a 3–10 nm conformal dopant-oxide coating"}}
+  - {id: claim.powder.coating_ph, type: Claim, about: param.powder.coating_ph, grade: peer_reviewed,
+     value_text: "pH 8.5–9.0 with NH₄OH (Y coating, academic recipe)", value: {min: 8.5, max: 9.0, unit: "1"},
+     sources: [wiki], evidence: {page: dopant-powder-coating, quote: "Adjust pH to 8.5–9.0 with NH₄OH"}}
+  - {id: claim.powder.y_content_recipe, type: Claim, about: param.powder.y_content, grade: peer_reviewed,
+     value_text: "0.5–2 mol% Y (as Y(NO₃)₃·6H₂O)", value: {min: 0.5, max: 2, unit: "%"},
+     sources: [wiki], evidence: {page: dopant-powder-coating, quote: "Add 0.5–2 mol% Y(NO₃)₃·6H₂O"}}
+  - {id: claim.powder.coating_dry_temperature, type: Claim, about: param.powder.coating_dry_temperature, grade: peer_reviewed,
+     value_text: "80 °C in vacuum", value: {nominal: 80, unit: °C},
+     sources: [wiki], evidence: {page: dopant-powder-coating, quote: "Dry at 80 °C in vacuum."}}
+  - {id: claim.powder.coating_calcination_temperature, type: Claim, about: param.powder.coating_calcination_temperature, grade: peer_reviewed,
+     value_text: "600 °C in air", value: {nominal: 600, unit: °C},
+     sources: [wiki], evidence: {page: dopant-powder-coating, quote: "Calcine 600 °C × 2 h in air"}}
+  - {id: claim.powder.coating_calcination_time, type: Claim, about: param.powder.coating_calcination_time, grade: peer_reviewed,
+     value_text: "2 h", value: {nominal: 2, unit: h},
+     sources: [wiki], evidence: {page: dopant-powder-coating, quote: "Calcine 600 °C × 2 h in air"}}
+  - {id: claim.powder.re_bulk_content, type: Claim, about: param.powder.re_content, grade: peer_reviewed,
+     value_text: "0.5–2 mol% nominal bulk (shell holds ~3–10 mol%)", value: {min: 0.5, max: 2, unit: "%"},
+     sources: [nasa-batio3-mlcc-failure-mechanisms], evidence: {page: core-shell-batio3, quote: "nominal bulk doping of 0.5–2 mol%"}}
+  - {id: claim.powder.tb_content_patent, type: Claim, about: param.powder.tb_content, grade: patent_example,
+     value_text: "Tb 1.2–3.0 mol% per 100 mol BaTiO₃ (Tb-Dy co-doping patents)", value: {min: 1.2, max: 3.0, unit: "%"},
+     sources: [wiki], context: "US 11,211,181 / 11,295,894 / 11,763,990 / 11,776,748 / 12,488,941",
+     evidence: {page: core-shell-batio3, quote: "Tb 1.2–3.0 mol%"}}
+  - {id: claim.powder.dy_content_patent, type: Claim, about: param.powder.dy_content, grade: patent_example,
+     value_text: "Dy 2.5–3.4 mol% per 100 mol BaTiO₃ (Tb-Dy co-doping patents)", value: {min: 2.5, max: 3.4, unit: "%"},
+     sources: [wiki], context: "US 11,211,181 / 11,295,894 / 11,763,990 / 11,776,748 / 12,488,941",
+     evidence: {page: core-shell-batio3, quote: "Dy 2.5–3.4 mol% per 100 mol BaTiO₃"}}
+  - {id: claim.powder.mg_re_ratio, type: Claim, about: param.powder.mg_re_ratio, grade: general_practice,
+     value_text: "0.5–2.0 (acceptor-rich side)", value: {min: 0.5, max: 2.0, unit: "1"},
+     sources: [wiki], evidence: {page: core-shell-batio3, quote: "Mg / RE molar ratio: typically 0.5–2.0"}}
+  - {id: claim.powder.dopant_fines_size, type: Claim, about: param.powder.dopant_particle_size, grade: peer_reviewed,
+     value_text: "< 50 nm dopant-rich BaTiO₃ fines (vs 100–300 nm undoped cores)", value: {max: 50, unit: nm}, context: Jeon JACerS 2012 picture,
+     sources: [wiki], evidence: {page: core-shell-formation-mechanism, quote: "particles (<50 nm)"}}
+
+  # --- claims about fired-microstructure nodes, from the powder-area pages ---
+  - {id: claim.powder.fired_grain_target, type: Claim, about: param.sintering.grain_size, grade: general_practice,
+     value_text: "100–300 nm grain after sintering for thin-layer parts", value: {min: 100, max: 300, unit: nm},
+     sources: [wiki], evidence: {page: batio3-powder-synthesis, quote: "Modern thin-layer parts demand 100–300 nm grain after sintering"}}
+  - {id: claim.powder.fired_grain_sweet_spot, type: Claim, about: param.sintering.grain_size, grade: peer_reviewed,
+     value_text: "200–260 nm sweet spot for X5R/X7R", value: {min: 200, max: 260, unit: nm},
+     sources: [an-2026-grain-boundary-segregation-dc-bias], evidence: {page: core-shell-batio3, quote: "r̄ ≈ 200–260 nm is the sweet spot for X5R/X7R"}}
+  - {id: claim.powder.fired_grain_production, type: Claim, about: param.sintering.grain_size, grade: general_practice,
+     value_text: "~100–200 nm production grain", value: {min: 100, max: 200, unit: nm},
+     sources: [wiki], evidence: {page: dielectric-layer-thickness-floor, quote: "With production BaTiO₃ grain at ~100–200 nm"}}
+  - {id: claim.powder.shell_thickness, type: Claim, about: param.sintering.shell_thickness, grade: peer_reviewed,
+     value_text: "10–50 nm in commercial parts", value: {min: 10, max: 50, unit: nm},
+     sources: [nasa-batio3-mlcc-failure-mechanisms], evidence: {page: core-shell-batio3, quote: "typically 10–50 nm in commercial parts"}}
+  - {id: claim.powder.ca_single_crystal, type: Claim, about: param.sintering.tetragonality, grade: textbook,
+     value_text: "~1.011 (single crystal, room T)", value: {nominal: 1.011, unit: "1"},
+     sources: [yoon-kim-2020-batio3-tetragonality-dc-bias], evidence: {page: tetragonality-c-a-ratio, quote: "Single-crystal BaTiO₃ at room T | ~1.011"}}
+  - {id: claim.powder.ca_fine_grain_200nm, type: Claim, about: param.sintering.tetragonality, grade: peer_reviewed,
+     value_text: "~1.005–1.007 at ~200 nm grain", value: {min: 1.005, max: 1.007, unit: "1"}, context: fine-grain ceramic ~200 nm,
+     sources: [yoon-kim-2020-batio3-tetragonality-dc-bias], evidence: {page: tetragonality-c-a-ratio, quote: "Fine-grain ceramic (~200 nm) at room T | ~1.005–1.007"}}
+  - {id: claim.powder.ca_nano_50nm, type: Claim, about: param.sintering.tetragonality, grade: peer_reviewed,
+     value_text: "~1.001 at ~50 nm (approaching cubic)", value: {nominal: 1.001, unit: "1"}, context: nano-grain limit ~50 nm,
+     sources: [yoon-kim-2020-batio3-tetragonality-dc-bias], evidence: {page: tetragonality-c-a-ratio, quote: "Near nano-grain limit (~50 nm) | ~1.001 (approaching cubic)"}}
+  - {id: claim.powder.ca_200nm_grain_table, type: Claim, about: param.sintering.tetragonality, grade: peer_reviewed,
+     value_text: "1.002 at 0.2 µm grain", value: {nominal: 1.002, unit: "1"}, context: εr-vs-grain-size table,
+     sources: [srep-batio3-grain-size-unfolding], evidence: {page: nano-grain-batio3-epsilon-r, quote: "0.2 µm | ~ 2000–3000 | 1.002"}}
+  - {id: claim.powder.eps_peak_1um, type: Claim, about: param.design.permittivity_effective, grade: peer_reviewed,
+     value_text: "~5000–6000 peak at 1 µm grain (25 °C, 1 kHz)", value: {min: 5000, max: 6000, unit: "1"}, context: grain 1 µm,
+     sources: [srep-batio3-grain-size-unfolding], evidence: {page: nano-grain-batio3-epsilon-r, quote: "1 µm | ~ 5000–6000 (peak) | 1.009"}}
+  - {id: claim.powder.eps_200nm, type: Claim, about: param.design.permittivity_effective, grade: peer_reviewed,
+     value_text: "~2000–3000 at 0.2 µm grain", value: {min: 2000, max: 3000, unit: "1"}, context: grain 0.2 µm,
+     sources: [srep-batio3-grain-size-unfolding], evidence: {page: nano-grain-batio3-epsilon-r, quote: "0.2 µm | ~ 2000–3000 | 1.002"}}
+  - {id: claim.powder.eps_100nm, type: Claim, about: param.design.permittivity_effective, grade: peer_reviewed,
+     value_text: "~1000 at 100 nm grain (essentially cubic)", value: {nominal: 1000, unit: "1"}, context: grain 0.1 µm,
+     sources: [srep-batio3-grain-size-unfolding], evidence: {page: nano-grain-batio3-epsilon-r, quote: "0.10 µm (100 nm) | ~ 1000 | 1.000 (essentially cubic)"}}
+
+  # ======================= claims: slurry =======================
+  - {id: claim.slurry.bead_size, type: Claim, about: param.slurry.bead_size, grade: patent_example,
+     value_text: "0.2–0.3 mm ZrO₂ (conventional ≥ 0.65 mm)", value: {min: 0.2, max: 0.3, unit: mm},
+     sources: [sem-us7229035], evidence: {page: slurry-preparation-mlcc, quote: "Fine-bead deagglomeration media | 0.2–0.3 mm ZrO₂ (conventional ≥0.65 mm)"}}
+  - {id: claim.slurry.mill_peripheral_speed, type: Claim, about: param.slurry.mill_peripheral_speed, grade: patent_example,
+     value_text: "6–10 m/s", value: {min: 6, max: 10, unit: m/s},
+     sources: [sem-us7229035], evidence: {page: slurry-preparation-mlcc, quote: "Mill peripheral speed | 6–10 m/s"}}
+  - {id: claim.slurry.mill_solids, type: Claim, about: param.slurry.mill_solids, grade: patent_example,
+     value_text: "10–50 wt%, 30 wt% optimum in test", value: {min: 10, max: 50, nominal: 30, unit: wt%},
+     sources: [sem-us7229035], evidence: {page: slurry-preparation-mlcc, quote: "Mill solids during deagglomeration | 10–50 wt%, 30 wt% optimum in test"}}
+  - {id: claim.slurry.d50_after_milling, type: Claim, about: param.slurry.psd_d50, grade: patent_example,
+     value_text: "D50 0.233 µm after deagglomeration", value: {nominal: 0.233, unit: µm},
+     sources: [sem-us7229035], evidence: {page: slurry-preparation-mlcc, quote: "D50 0.233 µm, D90 0.447 µm"}}
+  - {id: claim.slurry.mean_size_vs_mill_time, type: Claim, about: param.slurry.psd_d50, grade: peer_reviewed,
+     value_text: "mean 223 nm at 20 h; 411–473 nm at 22–24 h; 407 nm at 14 h (150 nm BaTiO₃)", value: {nominal: 0.223, unit: µm}, context: ball-mill 20 h optimum,
+     sources: [yang-2026-pvb], evidence: {page: slurry-preparation-mlcc, quote: "mean 223 nm at 20 h, 411–473 nm at 22–24 h"}}
+  - {id: claim.slurry.hp_pressure, type: Claim, about: param.slurry.hp_dispersion_pressure, grade: patent_example,
+     value_text: "10,000–25,000 psi", value: {min: 10, max: 25, unit: kpsi},
+     sources: [sem-us7229035], evidence: {page: slurry-preparation-mlcc, quote: "High-pressure dispersion | 10,000–25,000 psi, 3–7 passes"}}
+  - {id: claim.slurry.hp_passes, type: Claim, about: param.slurry.hp_dispersion_passes, grade: patent_example,
+     value_text: "3–7 passes", value: {min: 3, max: 7, unit: "1"},
+     sources: [sem-us7229035], evidence: {page: slurry-preparation-mlcc, quote: "High-pressure dispersion | 10,000–25,000 psi, 3–7 passes"}}
+  - {id: claim.slurry.mill_time_ball_20h, type: Claim, about: param.slurry.milling_time, grade: peer_reviewed,
+     value_text: "20 h optimum ball milling (150 nm BaTiO₃)", value: {nominal: 20, unit: h}, context: two-step ball-mill route,
+     sources: [yang-2026-pvb], evidence: {page: slurry-preparation-mlcc, quote: "Ball-mill time (150 nm BaTiO₃) | 20 h optimum"}}
+  - {id: claim.slurry.mill_time_basket, type: Claim, about: param.slurry.milling_time, grade: patent_example,
+     value_text: "basket mill 3–5 h after binder addition", value: {min: 3, max: 5, unit: h}, context: bead mill → binder → basket mill route,
+     sources: [sem-us7229035], evidence: {page: slurry-preparation-mlcc, quote: "basket mill 3–5 h"}}
+  - {id: claim.slurry.mill_time_pregrind, type: Claim, about: param.slurry.milling_time, grade: patent_example,
+     value_text: "20 h pre-grind", value: {nominal: 20, unit: h}, context: pre-grind before binder,
+     sources: [tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "TDK's patent route pre-grinds for 20 h"}}
+  - {id: claim.slurry.mill_time_post_hp, type: Claim, about: param.slurry.milling_time, grade: patent_example,
+     value_text: "16 h ball mill after high pressure + remaining binder", value: {nominal: 16, unit: h}, context: high pressure on <10 wt% binder preliminary slurry first,
+     sources: [tdk-us7744711], evidence: {page: slurry-preparation-mlcc, quote: "then ball-mills 16 h"}}
+  - {id: claim.slurry.dispersant_yang, type: Claim, about: param.slurry.dispersant_content, grade: peer_reviewed,
+     value_text: "2.0 wt% optimum", value: {nominal: 2.0, unit: wt%},
+     sources: [yang-2026-pvb], evidence: {page: slurry-preparation-mlcc, quote: "Dispersant | 2.0 wt% optimum"}}
+  - {id: claim.slurry.dispersant_tdk, type: Claim, about: param.slurry.dispersant_content, grade: patent_example,
+     value_text: "0.5–1.5 parts / 100 powder, PEG-type", value: {min: 0.5, max: 1.5, unit: wt%}, context: parts per 100 powder,
+     sources: [tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "0.5–1.5 parts/100 powder, PEG-type, HLB 5–6"}}
+  - {id: claim.slurry.dispersant_hlb, type: Claim, about: param.slurry.dispersant_hlb, grade: patent_example,
+     value_text: "HLB 5–6", value: {min: 5, max: 6, unit: "1"},
+     sources: [tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "0.5–1.5 parts/100 powder, PEG-type, HLB 5–6"}}
+  - {id: claim.slurry.binder_yang, type: Claim, about: param.slurry.binder_content, grade: peer_reviewed,
+     value_text: "12 wt% PVB of powder", value: {nominal: 12, unit: wt%},
+     sources: [yang-2026-pvb], evidence: {page: slurry-preparation-mlcc, quote: "PVB binder | 12 wt% of powder"}}
+  - {id: claim.slurry.binder_tdk, type: Claim, about: param.slurry.binder_content, grade: patent_example,
+     value_text: "6 parts / 100 powder (DP 1400)", value: {nominal: 6, unit: wt%}, context: parts per 100 powder,
+     sources: [tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "6 parts/100 powder, DP 1400"}}
+  - {id: claim.slurry.binder_semco, type: Claim, about: param.slurry.binder_content, grade: patent_example,
+     value_text: "11.5 wt%", value: {nominal: 11.5, unit: wt%},
+     sources: [sem-us7229035], evidence: {page: slurry-preparation-mlcc, quote: "11.5 wt% [sem-us7229035]"}}
+  - {id: claim.slurry.binder_production_vol, type: Claim, about: param.slurry.binder_content, grade: general_practice,
+     value_text: "~35–43 vol% binder in production slurries (volume basis, not wt% of powder)", context: with 50–55 vol% solids,
+     sources: [wiki], evidence: {page: dielectric-layer-thickness-floor, quote: "~35–43 vol % binder"}}
+  - {id: claim.slurry.binder_heunisch, type: Claim, about: param.slurry.binder_content, grade: peer_reviewed,
+     value_text: "4.73 wt% PVB of total slurry (Heunisch standard, alumina)", context: wt% of total slurry,
+     sources: [heunisch-2010-tape-cast-anisotropic-shrinkage], evidence: {page: green-tape-shrinkage-anisotropy, quote: "4.73 wt% PVB + 4.47 wt% plasticizer"}}
+  - {id: claim.slurry.binder_dp, type: Claim, about: param.slurry.binder_dp, grade: patent_example,
+     value_text: "DP 1400", value: {nominal: 1400, unit: "1"},
+     sources: [tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "6 parts/100 powder, DP 1400"}}
+  - {id: claim.slurry.binder_mw_blend, type: Claim, about: param.slurry.binder_high_mw_fraction, grade: peer_reviewed,
+     value_text: "110k : 53k = 7 : 3 (70 % high-MW) → tensile 17.06 MPa, elongation ~15.7 %", value: {nominal: 70, unit: "%"},
+     sources: [yang-2026-pvb], evidence: {page: slurry-preparation-mlcc, quote: "110k : 53k = 7 : 3"}}
+  - {id: claim.slurry.plasticizer_tdk, type: Claim, about: param.slurry.plasticizer_content, grade: patent_example,
+     value_text: "DOP 50 parts / 100 binder (40–70)", value: {min: 40, max: 70, nominal: 50, unit: wt%},
+     sources: [tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "DOP 50 parts / 100 binder (40–70)"}}
+  - {id: claim.slurry.plasticizer_heunisch, type: Claim, about: param.slurry.plasticizer_content, grade: peer_reviewed,
+     value_text: "4.47 wt% plasticizer of total slurry (Heunisch standard, alumina)", context: wt% of total slurry,
+     sources: [heunisch-2010-tape-cast-anisotropic-shrinkage], evidence: {page: green-tape-shrinkage-anisotropy, quote: "4.73 wt% PVB + 4.47 wt% plasticizer"}}
+  - {id: claim.slurry.dried_ceramic_fraction, type: Claim, about: param.slurry.dried_ceramic_fraction, grade: patent_example,
+     value_text: "67.31 vol% (62.42–72.69)", value: {min: 62.42, max: 72.69, nominal: 67.31, unit: vol%},
+     sources: [tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "Ceramic fraction of dried solids | 67.31 vol% (62.42–72.69)"}}
+  - {id: claim.slurry.solids_loading_production, type: Claim, about: param.slurry.solids_loading, grade: general_practice,
+     value_text: "~50–55 vol% solids", value: {min: 50, max: 55, unit: vol%},
+     sources: [wiki], evidence: {page: dielectric-layer-thickness-floor, quote: "50–55 vol % solids"}}
+  - {id: claim.slurry.binder_reflux, type: Claim, about: param.slurry.binder_solution_reflux_temperature, grade: patent_example,
+     value_text: "40–100 °C reflux", value: {min: 40, max: 100, unit: °C},
+     sources: [murata-us6511564], evidence: {page: slurry-preparation-mlcc, quote: "The binder solution is refluxed at 40–100 °C and filtered at ≤2 µm before it is added"}}
+  - {id: claim.slurry.binder_solution_filter, type: Claim, about: param.slurry.binder_solution_filter_rating, grade: patent_example,
+     value_text: "≤ 2 µm", value: {max: 2, unit: µm},
+     sources: [murata-us6511564], evidence: {page: slurry-preparation-mlcc, quote: "The binder solution is refluxed at 40–100 °C and filtered at ≤2 µm before it is added"}}
+  - {id: claim.slurry.toluene_share, type: Claim, about: param.slurry.aromatic_solvent_content, grade: patent_example,
+     value_text: "10–20 parts toluene with ethanol / n-propanol", context: parts basis not stated against what,
+     sources: [tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "ethanol / n-propanol with 10–20 parts toluene"}}
+
+  # ======================= claims: tape casting =======================
+  - {id: claim.tape_casting.elongation_target, type: Claim, about: param.tape_casting.elongation, grade: peer_reviewed,
+     value_text: "15–25 % (with tensile ≥ 15 MPa)", value: {min: 15, max: 25, unit: "%"},
+     sources: [yang-2026-pvb], evidence: {page: tape-casting-mlcc, quote: "Tensile strength ≥ 15 MPa, elongation 15–25%"}}
+  - {id: claim.tape_casting.elongation_blend, type: Claim, about: param.tape_casting.elongation, grade: peer_reviewed,
+     value_text: "~15.7 % (7 : 3 PVB blend, tensile 17.06 MPa)", value: {nominal: 15.7, unit: "%"},
+     sources: [yang-2026-pvb], evidence: {page: slurry-preparation-mlcc, quote: "tensile 17.06 MPa, elongation ~15.7%"}}
+  - {id: claim.tape_casting.carrier_thickness, type: Claim, about: param.tape_casting.carrier_thickness, grade: patent_example,
+     value_text: "10–300 µm (examples 30–38 µm)", value: {min: 10, max: 300, unit: µm},
+     sources: [lintec-us20150086749, nanya-us9932452], evidence: {page: tape-casting-mlcc, quote: "PET base thickness | 10–300 µm (examples 30–38 µm)"}}
+  - {id: claim.tape_casting.release_uv_acrylate, type: Claim, about: param.tape_casting.release_layer_thickness, grade: patent_example,
+     value_text: "0.3–2 µm UV-cured acrylate/siloxane", value: {min: 0.3, max: 2, unit: µm},
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "UV-cured acrylate/siloxane 0.3–2 µm"}}
+  - {id: claim.tape_casting.release_silicone, type: Claim, about: param.tape_casting.release_layer_thickness, grade: patent_example,
+     value_text: "0.04–0.8 µm silicone", value: {min: 0.04, max: 0.8, unit: µm},
+     sources: [nanya-us9932452], evidence: {page: tape-casting-mlcc, quote: "silicone 0.04–0.8 µm"}}
+  - {id: claim.tape_casting.release_aqueous, type: Claim, about: param.tape_casting.release_layer_thickness, grade: patent_example,
+     value_text: "0.05–1.0 µm", value: {min: 0.05, max: 1.0, unit: µm},
+     sources: [murata-us5520994], evidence: {page: tape-casting-mlcc, quote: "0.05–1.0 µm [murata-us5520994]"}}
+  - {id: claim.tape_casting.release_ra, type: Claim, about: param.tape_casting.release_ra, grade: patent_example,
+     value_text: "Ra ≤ 8 nm", value: {max: 8, unit: nm},
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "Ra ≤ 8 nm, Rp ≤ 50 nm"}}
+  - {id: claim.tape_casting.release_rp, type: Claim, about: param.tape_casting.release_rp, grade: patent_example,
+     value_text: "Rp ≤ 50 nm", value: {max: 50, unit: nm},
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "Ra ≤ 8 nm, Rp ≤ 50 nm"}}
+  - {id: claim.tape_casting.backcoat_ra, type: Claim, about: param.tape_casting.backcoat_ra, grade: patent_example,
+     value_text: "Ra 5–40 nm", value: {min: 5, max: 40, unit: nm},
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "Back-coat roughness | Ra 5–40 nm"}}
+  - {id: claim.tape_casting.peel_static_inventive, type: Claim, about: param.tape_casting.peel_static_charge, grade: patent_example,
+     value_text: "0.8–1.6 kV (inventive) vs 2–12 kV (comparative)", value: {min: 800, max: 1600, unit: V},
+     sources: [nanya-us9932452], evidence: {page: tape-casting-mlcc, quote: "0.8–1.6 kV (inventive) vs 2–12 kV (comparative)"}}
+  - {id: claim.tape_casting.casting_speed_wire_bar, type: Claim, about: param.tape_casting.casting_speed, grade: patent_example,
+     value_text: "50 m/min (≈ 0.83 m/s), wire-bar, 2 µm sheet", value: {nominal: 0.83, unit: m/s},
+     sources: [tdk-us7632369], evidence: {page: tape-casting-mlcc, quote: "wire-bar coater at 50 m/min"}}
+  - {id: claim.tape_casting.casting_speed_heunisch, type: Claim, about: param.tape_casting.casting_speed, grade: peer_reviewed,
+     value_text: "10–250 mm/s tested (minor effect on anisotropy; alumina)", value: {min: 0.01, max: 0.25, unit: m/s},
+     sources: [heunisch-2010-tape-cast-anisotropic-shrinkage], evidence: {page: green-tape-shrinkage-anisotropy, quote: "casting speeds from 10 to 250 mm/s"}}
+  - {id: claim.tape_casting.drying_time_tdk, type: Claim, about: param.tape_casting.drying_time, grade: patent_example,
+     value_text: "2 min (range 1–20 min) at 60–70 °C", value: {min: 1, max: 20, nominal: 2, unit: min},
+     sources: [tdk-us7632369], evidence: {page: tape-casting-mlcc, quote: "60–70 °C for 2 min (range 50–100 °C, 1–20 min)"}}
+  - {id: claim.tape_casting.drying_time_aqueous, type: Claim, about: param.tape_casting.drying_time, grade: patent_example,
+     value_text: "4 min at 100 °C", value: {nominal: 4, unit: min},
+     sources: [murata-us5520994], evidence: {page: tape-casting-mlcc, quote: "100 °C for 4 min"}}
+  - {id: claim.tape_casting.drying_temperature_aqueous, type: Claim, about: param.tape_casting.drying_temperature, grade: patent_example,
+     value_text: "100 °C for 4 min", value: {nominal: 100, unit: °C},
+     sources: [murata-us5520994], evidence: {page: tape-casting-mlcc, quote: "100 °C for 4 min"}}
+  - {id: claim.tape_casting.zone1_solvent_removal, type: Claim, about: param.tape_casting.zone1_solvent_removal, grade: patent_example,
+     value_text: "~80–90 % of solvent in zone 1 (slurry gels)", value: {min: 80, max: 90, unit: "%"},
+     sources: [steinmueller-us6682598], evidence: {page: tape-casting-mlcc, quote: "the first zone removes ~80–90% of the solvent"}}
+  - {id: claim.tape_casting.sheet_ultrathin, type: Claim, about: param.tape_casting.dry_thickness, grade: patent_example,
+     value_text: "0.5–2 µm (test target 1 µm)", value: {min: 0.5, max: 2, unit: µm},
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "Ultrathin focus | 0.5–2 µm (test target 1 µm)"}}
+  - {id: claim.tape_casting.sheet_textbook_floor, type: Claim, about: param.tape_casting.dry_thickness, grade: superseded,
+     value_text: "as thin as 5 µm (textbook, 2000-era)", value: {min: 5, unit: µm}, note: "stale per wiki note; MLCC patents describe 0.5–2 µm",
+     sources: [wiki-tc], evidence: {page: tape-casting-mlcc, quote: '"as thin as" | 5 µm; first sub-5 µm in 1996'}}
+  - {id: claim.tape_casting.drying_shrinkage, type: Claim, about: param.tape_casting.drying_shrinkage, grade: textbook,
+     value_text: "~2–4 % linear", value: {min: 2, max: 4, unit: "%"},
+     sources: [wiki], evidence: {page: green-tape-shrinkage-anisotropy, quote: "as the binder skin contracts | ~2–4% linear"}}
+  - {id: claim.tape_casting.kxy_platelet, type: Claim, about: param.tape_casting.shrinkage_anisotropy, grade: peer_reviewed,
+     value_text: "K_xy 12.7 (platelet powder, d50 ≈ 4 µm, alumina)", value: {nominal: 12.7, unit: "1"}, context: platelet powder,
+     sources: [heunisch-2010-tape-cast-anisotropic-shrinkage], evidence: {page: green-tape-shrinkage-anisotropy, quote: "Platelet | 12.7"}}
+  - {id: claim.tape_casting.kxy_irregular, type: Claim, about: param.tape_casting.shrinkage_anisotropy, grade: peer_reviewed,
+     value_text: "K_xy 8.4 (standard irregular powder, alumina)", value: {nominal: 8.4, unit: "1"}, context: irregular powder,
+     sources: [heunisch-2010-tape-cast-anisotropic-shrinkage], evidence: {page: green-tape-shrinkage-anisotropy, quote: "Standard (irregular) | 8.4"}}
+  - {id: claim.tape_casting.kxy_spherical, type: Claim, about: param.tape_casting.shrinkage_anisotropy, grade: peer_reviewed,
+     value_text: "K_xy 1.9 (spherical powder, alumina)", value: {nominal: 1.9, unit: "1"}, context: spherical powder,
+     sources: [heunisch-2010-tape-cast-anisotropic-shrinkage], evidence: {page: green-tape-shrinkage-anisotropy, quote: "Spherical | 1.9"}}
+  - {id: claim.tape_casting.z_shrinkage_gap150, type: Claim, about: param.sintering.linear_shrinkage, grade: peer_reviewed,
+     value_text: "~11 % thickness (z) shrinkage at 150 µm blade gap (alumina)", value: {nominal: 11, unit: "%"}, context: z direction, free tape,
+     sources: [heunisch-2010-tape-cast-anisotropic-shrinkage], evidence: {page: green-tape-shrinkage-anisotropy, quote: "150 µm blade gap → ~11% z-shrinkage"}}
+  - {id: claim.tape_casting.z_shrinkage_gap450, type: Claim, about: param.sintering.linear_shrinkage, grade: peer_reviewed,
+     value_text: "~6 % thickness (z) shrinkage at 450 µm blade gap (alumina)", value: {nominal: 6, unit: "%"}, context: z direction, free tape,
+     sources: [heunisch-2010-tape-cast-anisotropic-shrinkage], evidence: {page: green-tape-shrinkage-anisotropy, quote: "450 µm blade gap → ~6% z-shrinkage"}}
+  - {id: claim.tape_casting.chip_shrinkage_12pct, type: Claim, about: param.sintering.linear_shrinkage, grade: peer_reviewed,
+     value_text: "~12 % chip-level green-to-fired linear shrinkage (X5R BT chip dilatometry)", value: {nominal: 12, unit: "%"},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: green-tape-shrinkage-anisotropy, quote: "the chip-level fired-to-green linear shrinkage is ~12% end-to-end"}}
+  - {id: claim.tape_casting.pinhole_criterion, type: Claim, about: meas.tape_casting.pinhole_count, grade: patent_example,
+     value_text: "depressions ≥ 500 nm deep; ≥ 4 counted = poor", value: {min: 4, unit: "1"}, context: reject threshold,
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "Pinhole criterion: depressions ≥500 nm deep"}}
+  - {id: claim.tape_casting.d_floor_mainstream, type: Claim, about: param.design.dielectric_thickness, grade: general_practice,
+     value_text: "0.4–0.5 µm fired (mainstream production floor; 5 grains × 100 nm)", value: {min: 0.4, max: 0.5, unit: µm},
+     sources: [wiki], evidence: {page: dielectric-layer-thickness-floor, quote: "Mainstream production | 0.4–0.5 µm"}}
+  - {id: claim.tape_casting.d_floor_frontier, type: Claim, about: param.design.dielectric_thickness, grade: general_practice,
+     value_text: "~0.2–0.25 µm fired (absolute frontier, 2023+)", value: {min: 0.2, max: 0.25, unit: µm},
+     sources: [kyocera-thin-mlcc-roadmap], evidence: {page: dielectric-layer-thickness-floor, quote: "Absolute frontier (2023+) | ~0.2–0.25 µm"}}
+  - {id: claim.tape_casting.d_floor_unreachable, type: Claim, about: param.design.dielectric_thickness, grade: general_practice,
+     value_text: "< 0.2 µm unreachable in volume tape casting", value: {max: 0.2, unit: µm},
+     sources: [wiki], evidence: {page: dielectric-layer-thickness-floor, quote: "Unreachable in volume tape casting | < 0.2 µm"}}
+
+edges:
+  # ---------------- where parameters live ----------------
+  - {from: substep.powder.synthesis, rel: has_param, to: param.powder.particle_size_d50, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: has_param, to: param.powder.psd_span, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: has_param, to: param.powder.particle_aspect_ratio, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: has_param, to: param.powder.ba_ti_ratio, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: has_param, to: param.powder.tetragonality, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: has_param, to: param.powder.tetragonal_fraction, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: has_param, to: param.powder.hydrothermal_temperature, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: has_param, to: param.powder.calcination_temperature, extracted_by: manual}
+  - {from: substep.powder.drying_de_agglomeration, rel: has_param, to: param.powder.surface_oh_carbonate, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.re_content, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.y_content, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.dy_content, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.tb_content, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.mg_content, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.mn_content, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.mg_re_ratio, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.dopant_particle_size, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.dopant_mixing_time, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.coating_ph, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.coating_dry_temperature, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.coating_calcination_temperature, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.coating_calcination_time, extracted_by: manual}
+  - {from: substep.powder.dopant_addition_coating, rel: has_param, to: param.powder.dopant_coating_thickness, extracted_by: manual}
+  - {from: substep.slurry.premix, rel: has_param, to: param.slurry.solids_loading, extracted_by: manual}
+  - {from: substep.slurry.premix, rel: has_param, to: param.slurry.dispersant_content, extracted_by: manual}
+  - {from: substep.slurry.premix, rel: has_param, to: param.slurry.dispersant_hlb, extracted_by: manual}
+  - {from: substep.slurry.premix, rel: has_param, to: param.slurry.aromatic_solvent_content, extracted_by: manual}
+  - {from: substep.slurry.primary_dispersion, rel: has_param, to: param.slurry.milling_time, extracted_by: manual}
+  - {from: substep.slurry.deagglomeration, rel: has_param, to: param.slurry.bead_size, extracted_by: manual}
+  - {from: substep.slurry.deagglomeration, rel: has_param, to: param.slurry.mill_peripheral_speed, extracted_by: manual}
+  - {from: substep.slurry.deagglomeration, rel: has_param, to: param.slurry.mill_solids, extracted_by: manual}
+  - {from: substep.slurry.deagglomeration, rel: has_param, to: param.slurry.psd_d50, extracted_by: manual}
+  - {from: substep.slurry.binder_plasticizer_solution, rel: has_param, to: param.slurry.plasticizer_content, extracted_by: manual}
+  - {from: substep.slurry.binder_plasticizer_solution, rel: has_param, to: param.slurry.binder_high_mw_fraction, extracted_by: manual}
+  - {from: substep.slurry.binder_plasticizer_solution, rel: has_param, to: param.slurry.binder_dp, extracted_by: manual}
+  - {from: substep.slurry.binder_plasticizer_solution, rel: has_param, to: param.slurry.binder_solution_reflux_temperature, extracted_by: manual}
+  - {from: substep.slurry.binder_plasticizer_solution, rel: has_param, to: param.slurry.binder_solution_filter_rating, extracted_by: manual}
+  - {from: substep.slurry.binder_plasticizer_solution, rel: has_param, to: param.slurry.dried_ceramic_fraction, extracted_by: manual}
+  - {from: substep.slurry.high_pressure_dispersion, rel: has_param, to: param.slurry.hp_dispersion_pressure, extracted_by: manual}
+  - {from: substep.slurry.high_pressure_dispersion, rel: has_param, to: param.slurry.hp_dispersion_passes, extracted_by: manual}
+  - {from: substep.tape_casting.carrier_preparation, rel: has_param, to: param.tape_casting.carrier_thickness, extracted_by: manual}
+  - {from: substep.tape_casting.carrier_preparation, rel: has_param, to: param.tape_casting.release_layer_thickness, extracted_by: manual}
+  - {from: substep.tape_casting.carrier_preparation, rel: has_param, to: param.tape_casting.release_ra, extracted_by: manual}
+  - {from: substep.tape_casting.carrier_preparation, rel: has_param, to: param.tape_casting.release_rp, extracted_by: manual}
+  - {from: substep.tape_casting.carrier_preparation, rel: has_param, to: param.tape_casting.backcoat_ra, extracted_by: manual}
+  - {from: substep.tape_casting.coating, rel: has_param, to: param.tape_casting.casting_speed, extracted_by: manual}
+  - {from: substep.tape_casting.coating, rel: has_param, to: param.tape_casting.shrinkage_anisotropy, extracted_by: manual}
+  - {from: substep.tape_casting.drying, rel: has_param, to: param.tape_casting.drying_time, extracted_by: manual}
+  - {from: substep.tape_casting.drying, rel: has_param, to: param.tape_casting.zone1_solvent_removal, extracted_by: manual}
+  - {from: substep.tape_casting.drying, rel: has_param, to: param.tape_casting.drying_shrinkage, extracted_by: manual}
+  - {from: substep.tape_casting.winding_static_control, rel: has_param, to: param.tape_casting.peel_static_charge, extracted_by: manual}
+  - {from: substep.tape_casting.sheet_inspection, rel: has_param, to: param.tape_casting.elongation, extracted_by: manual}
+  - {from: substep.tape_casting.sheet_inspection, rel: has_param, to: param.tape_casting.thickness_variation, extracted_by: manual}
+
+  # ---------------- measurement and equipment ----------------
+  - {from: param.powder.particle_size_d50, rel: measured_by, to: meas.powder.psd_laser, extracted_by: manual}
+  - {from: param.powder.psd_span, rel: measured_by, to: meas.powder.psd_laser, extracted_by: manual}
+  - {from: param.powder.tetragonality, rel: measured_by, to: meas.powder.xrd_c_a, extracted_by: manual}
+  - {from: param.powder.tetragonal_fraction, rel: measured_by, to: meas.powder.xrd_c_a, extracted_by: manual}
+  - {from: param.powder.ba_ti_ratio, rel: measured_by, to: meas.powder.ba_ti_icp_xrf, extracted_by: manual}
+  - {from: param.slurry.psd_d50, rel: measured_by, to: meas.slurry.psd, extracted_by: manual}
+  - {from: param.tape_casting.elongation, rel: measured_by, to: meas.tape_casting.tensile_test, extracted_by: manual}
+  - {from: param.tape_casting.peel_static_charge, rel: measured_by, to: meas.tape_casting.peel_static, extracted_by: manual}
+  - {from: param.tape_casting.thickness_variation, rel: measured_by, to: meas.tape_casting.dry_thickness_gauge, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: uses_equipment, to: equip.powder.hydrothermal_autoclave, extracted_by: manual}
+  - {from: substep.powder.synthesis, rel: uses_equipment, to: equip.powder.calcining_furnace, extracted_by: manual}
+  - {from: substep.powder.drying_de_agglomeration, rel: uses_equipment, to: equip.powder.spray_dryer, extracted_by: manual}
+  - {from: substep.powder.drying_de_agglomeration, rel: uses_equipment, to: equip.powder.jet_mill, extracted_by: manual}
+  - {from: substep.slurry.premix, rel: uses_equipment, to: equip.slurry.stirred_tank, extracted_by: manual}
+  - {from: substep.slurry.primary_dispersion, rel: uses_equipment, to: equip.slurry.ball_mill, extracted_by: manual}
+  - {from: substep.slurry.primary_dispersion, rel: uses_equipment, to: equip.slurry.basket_mill, extracted_by: manual}
+  - {from: substep.slurry.deagglomeration, rel: uses_equipment, to: equip.slurry.bead_mill, extracted_by: manual}
+  - {from: substep.slurry.high_pressure_dispersion, rel: uses_equipment, to: equip.slurry.high_pressure_disperser, extracted_by: manual}
+  - {from: substep.slurry.filtration_de_airing, rel: uses_equipment, to: equip.slurry.cartridge_filter, extracted_by: manual}
+  - {from: substep.tape_casting.coating, rel: uses_equipment, to: equip.tape_casting.doctor_blade_caster, extracted_by: manual}
+  - {from: substep.tape_casting.coating, rel: uses_equipment, to: equip.tape_casting.slot_die_coater, extracted_by: manual}
+  - {from: substep.tape_casting.coating, rel: uses_equipment, to: equip.tape_casting.wire_bar_coater, extracted_by: manual}
+  - {from: substep.tape_casting.drying, rel: uses_equipment, to: equip.tape_casting.zoned_drying_tunnel, extracted_by: manual}
+  - {from: substep.tape_casting.winding_static_control, rel: uses_equipment, to: equip.tape_casting.static_meter, extracted_by: manual}
+  - {from: meas.tape_casting.peel_static, rel: uses_equipment, to: equip.tape_casting.static_meter, extracted_by: manual}
+  - {from: meas.tape_casting.dry_thickness_gauge, rel: uses_equipment, to: equip.tape_casting.dry_thickness_gauge, extracted_by: manual}
+  - {from: meas.tape_casting.wet_area_weight, rel: uses_equipment, to: equip.tape_casting.area_weight_gauge, extracted_by: manual}
+
+  # ---------------- powder -> fired microstructure ----------------
+  - {from: param.powder.particle_size_d50, rel: propagates_to, to: param.sintering.grain_size, sign: "+", extracted_by: manual,
+     evidence: {page: grain-growth-dopant-pinning, quote: "Starting particle size (hydrothermal 100 nm vs solid-state 500 nm)"}}
+  - {from: param.powder.particle_size_d50, rel: propagates_to, to: param.powder.tetragonal_fraction, sign: "+", extracted_by: manual,
+     note: "fine powders turn cubic below ~70 nm",
+     evidence: {page: batio3-powder-synthesis, quote: "transitions to cubic in very fine powders below ~70 nm"}}
+  - {from: param.powder.particle_size_d50, rel: propagates_to, to: param.design.dielectric_thickness, sign: "+", extracted_by: manual,
+     note: "sets the lower bound (d ≥ 3–5 r̄), not the value itself",
+     evidence: {page: batio3-powder-synthesis, quote: "Powder grain size sets the lower bound on dielectric thickness"}}
+  - {from: param.powder.psd_span, rel: affects, to: fail.abnormal_grain_growth, sign: "+", extracted_by: manual,
+     evidence: {page: batio3-powder-synthesis, quote: "narrow distribution suppresses outlier grain growth during sintering"}}
+  - {from: param.powder.ba_ti_ratio, rel: can_induce, to: fail.abnormal_grain_growth, extracted_by: manual,
+     note: "both sides: Ti-rich forms a low-melting eutectic, Ba-excess unstable phases",
+     evidence: {page: grain-growth-dopant-pinning, quote: "Excess TiO₂ (Ti-rich green body) → Ba₆Ti₁₇O₄₀ low-melting eutectic"}}
+  - {from: param.powder.ba_ti_ratio, rel: propagates_to, to: param.sintering.tetragonality, sign: "-", extracted_by: manual,
+     note: "for A/B > 1",
+     evidence: {page: tetragonality-c-a-ratio, quote: "Excess Ba (A/B > 1): shifts c/a toward 1."}}
+  - {from: param.powder.re_content, rel: propagates_to, to: param.sintering.tetragonality, sign: "-", extracted_by: manual,
+     evidence: {page: tetragonality-c-a-ratio, quote: "Dopants (Sn, Zr, Ca on B-site; rare earths): mostly reduce c/a."}}
+  - {from: param.powder.re_content, rel: propagates_to, to: param.sintering.grain_size, sign: "-", extracted_by: manual,
+     note: "heavy rare earths co-doped with Mg; lanthanides as single dopants accelerate growth",
+     evidence: {page: grain-growth-dopant-pinning, quote: "co-doped with Mg → grain growth slowed enough for sub-300-nm grain BaTiO₃ to survive"}}
+  - {from: param.powder.mg_content, rel: propagates_to, to: param.sintering.grain_size, sign: "-", extracted_by: manual,
+     evidence: {page: grain-growth-dopant-pinning, quote: "strong grain-growth inhibition via solute-drag + GB-charge compensation"}}
+  - {from: param.powder.mn_content, rel: propagates_to, to: param.sintering.grain_size, sign: "-", extracted_by: manual,
+     evidence: {page: grain-growth-dopant-pinning, quote: "strong grain-growth inhibition via solute-drag + GB-charge compensation"}}
+  - {from: param.powder.re_content, rel: propagates_to, to: param.sintering.shell_thickness, sign: "+", extracted_by: manual,
+     evidence: {page: core-shell-formation-mechanism, quote: "Dopant loading | Higher → thicker shell"}}
+  - {from: param.powder.dopant_particle_size, rel: propagates_to, to: param.sintering.shell_thickness, sign: "-", extracted_by: manual,
+     evidence: {page: core-shell-formation-mechanism, quote: "Dopant particle size | Smaller → faster dissolution → thicker shell"}}
+  - {from: param.powder.dopant_mixing_time, rel: propagates_to, to: param.sintering.shell_thickness, sign: "+", extracted_by: manual,
+     confidence: 0.6, note: "'milling time' in the source is not tied to a specific mill; longer milling makes more dissolvable fines",
+     evidence: {page: core-shell-formation-mechanism, quote: "Shell thickness depends on milling time"}}
+  - {from: param.sintering.peak_temperature, rel: propagates_to, to: param.sintering.shell_thickness, sign: "+", extracted_by: manual,
+     note: "also raises core-shell interdiffusion",
+     evidence: {page: core-shell-formation-mechanism, quote: "Peak sintering T | Higher → thicker shell and more interdiffusion"}}
+  - {from: param.sintering.grain_size, rel: propagates_to, to: param.sintering.tetragonality, sign: "+", extracted_by: manual,
+     evidence: {page: tetragonality-c-a-ratio, quote: "Fine grain size: nano-grain ceramics show smaller c/a"}}
+  - {from: param.sintering.grain_size, rel: propagates_to, to: param.design.permittivity_effective, sign: "+", extracted_by: manual,
+     formula: "εr(r̄) ≈ εr,∞ / (1 + (r_crit/r̄)^p); εr,∞ ≈ 5000, r_crit ≈ 80–120 nm, p ≈ 3–5",
+     note: "valid below the ~1 µm εr peak; coarser grain lowers εr again",
+     evidence: {page: nano-grain-batio3-epsilon-r, quote: "at some point, smaller grains reduce εᵣ faster than thinner layers increase volumetric efficiency"}}
+  - {from: param.sintering.grain_size, rel: affects, to: fail.short_circuit, sign: "+", extracted_by: manual,
+     note: "at fixed layer thickness d (fewer grains per layer)",
+     evidence: {page: dielectric-layer-thickness-floor, quote: "fewer grains → a single weak boundary or coarse grain shorts the layer"}}
+  - {from: param.sintering.tetragonality, rel: affects, to: prop.dc_bias_loss, sign: "+", extracted_by: manual,
+     evidence: {page: tetragonality-c-a-ratio, quote: "lower c/a → better DC-bias dielectric performance"}}
+  - {from: param.sintering.tetragonality, rel: propagates_to, to: param.design.permittivity_effective, sign: "+", extracted_by: manual,
+     note: "zero-bias peak εr; under high bias the trend reverses",
+     evidence: {page: tetragonality-c-a-ratio, quote: "at zero bias, lower c/a typically means lower peak ε_r at T_C"}}
+  - {from: param.powder.particle_aspect_ratio, rel: propagates_to, to: param.tape_casting.shrinkage_anisotropy, sign: "+", extracted_by: manual,
+     note: "measured on alumina; hydrothermal pseudo-spherical BT shows little anisotropy",
+     evidence: {page: green-tape-shrinkage-anisotropy, quote: "Spherical or pseudo-spherical powder gives the least anisotropy."}}
+
+  # ---------------- powder -> slurry ----------------
+  - {from: param.powder.particle_size_d50, rel: propagates_to, to: param.slurry.solids_loading, sign: "+", extracted_by: manual,
+     note: "via specific surface area: finer powder forces lower castable solids",
+     evidence: {page: dielectric-layer-thickness-floor, quote: "forces you to drop the solid loading to keep the slurry castable"}}
+  - {from: param.powder.particle_size_d50, rel: propagates_to, to: param.slurry.binder_content, sign: "-", extracted_by: manual,
+     note: "via specific surface area",
+     evidence: {page: dielectric-layer-thickness-floor, quote: "requires proportionally more binder + dispersant to wet and stabilize each particle"}}
+  - {from: param.powder.particle_size_d50, rel: propagates_to, to: param.slurry.dispersant_content, sign: "-", extracted_by: manual,
+     note: "via specific surface area",
+     evidence: {page: dielectric-layer-thickness-floor, quote: "requires proportionally more binder + dispersant to wet and stabilize each particle"}}
+  - {from: param.powder.particle_size_d50, rel: propagates_to, to: param.slurry.casting_viscosity, sign: "-", extracted_by: manual,
+     evidence: {page: dielectric-layer-thickness-floor, quote: "viscosity rises steeply with both fineness and solids"}}
+
+  # ---------------- slurry ----------------
+  - {from: param.slurry.solids_loading, rel: propagates_to, to: param.slurry.casting_viscosity, sign: "+", extracted_by: manual,
+     evidence: {page: dielectric-layer-thickness-floor, quote: "viscosity rises steeply with both fineness and solids"}}
+  - {from: param.slurry.solids_loading, rel: propagates_to, to: param.tape_casting.green_density, sign: "+", extracted_by: manual,
+     evidence: {page: dielectric-layer-thickness-floor, quote: "lower solids → lower green density"}}
+  - {from: param.slurry.solids_loading, rel: propagates_to, to: param.tape_casting.thickness_variation, sign: "-", extracted_by: manual,
+     evidence: {page: dielectric-layer-thickness-floor, quote: "lower solids → lower green density, more pinholes/voids, worse thickness uniformity"}}
+  - {from: param.slurry.solids_loading, rel: can_induce, to: fail.tape_casting.pinhole, extracted_by: manual, note: "risk at low solids loading",
+     evidence: {page: dielectric-layer-thickness-floor, quote: "lower solids → lower green density, more pinholes/voids"}}
+  - {from: param.slurry.milling_time, rel: propagates_to, to: param.slurry.psd_d50, sign: "-", extracted_by: manual,
+     note: "up to the ~20 h optimum; longer milling re-agglomerates (411–473 nm at 22–24 h)",
+     evidence: {page: slurry-preparation-mlcc, quote: "mean 407 nm at 14 h vs 223 nm at 20 h"}}
+  - {from: param.slurry.milling_time, rel: can_induce, to: fail.slurry.agglomerate, extracted_by: manual, note: "under-milling (and re-agglomeration on over-milling)",
+     evidence: {page: slurry-preparation-mlcc, quote: "Under-milling | Hard agglomerates survive"}}
+  - {from: param.slurry.milling_time, rel: can_induce, to: fail.slurry.media_contamination, extracted_by: manual, note: "over-milling",
+     evidence: {page: slurry-preparation-mlcc, quote: "Over-milling | Re-agglomeration plus ZrO₂ wear contamination"}}
+  - {from: param.slurry.dispersant_content, rel: can_induce, to: fail.slurry.agglomerate, extracted_by: manual, note: "under-dose",
+     evidence: {page: slurry-preparation-mlcc, quote: "Dispersant under- or over-dose | Agglomeration"}}
+  - {from: param.slurry.dispersant_content, rel: propagates_to, to: param.slurry.casting_viscosity, sign: "-", extracted_by: manual,
+     confidence: 0.6, note: "stated for surface coverage (phosphate-ester simulation) up to saturation; over-dose raises viscosity via free micelles",
+     evidence: {page: slurry-preparation-mlcc, quote: "a phosphate-ester simulation shows viscosity falling as surface coverage rises"}}
+  - {from: param.slurry.bead_size, rel: propagates_to, to: param.slurry.psd_d90, sign: "+", extracted_by: manual,
+     confidence: 0.6, note: "fine beads were combined with high-pressure dispersion and filtration in the cited result",
+     evidence: {page: mlcc-slurry-tape-casting-research-notes, quote: "Fine-bead deagglomeration (0.2–0.3 mm ZrO₂, 6–10 m/s) followed by 10–25 kpsi high-pressure dispersion and 1–2 µm filtration takes the PSD from D90 1.01 µm to D90 0.447 µm"}}
+  - {from: param.slurry.binder_content, rel: propagates_to, to: param.tape_casting.drying_shrinkage, sign: "+", extracted_by: manual,
+     evidence: {page: green-tape-shrinkage-anisotropy, quote: "Drying shrinkage ↑ — more volume to lose as the binder skin contracts."}}
+  - {from: param.slurry.binder_content, rel: propagates_to, to: param.sintering.grain_size, sign: "-", extracted_by: manual, note: "at excess PVB (residual carbon)",
+     evidence: {page: slurry-preparation-mlcc, quote: "Too much PVB | Incomplete debinding, residual carbon, suppressed grain growth, lower εᵣ and higher tan δ"}}
+  - {from: param.slurry.binder_content, rel: propagates_to, to: param.design.permittivity_effective, sign: "-", extracted_by: manual, note: "at excess PVB",
+     evidence: {page: slurry-preparation-mlcc, quote: "Too much PVB | Incomplete debinding, residual carbon, suppressed grain growth, lower εᵣ and higher tan δ"}}
+  - {from: param.slurry.binder_content, rel: affects, to: prop.dissipation_factor, sign: "+", extracted_by: manual, note: "at excess PVB",
+     evidence: {page: slurry-preparation-mlcc, quote: "Too much PVB | Incomplete debinding, residual carbon, suppressed grain growth, lower εᵣ and higher tan δ"}}
+  - {from: param.slurry.binder_content, rel: can_induce, to: fail.tape_casting.low_green_strength, extracted_by: manual, note: "too little PVB",
+     evidence: {page: slurry-preparation-mlcc, quote: "Too little PVB | Weak green sheet, microcracks, closed pores"}}
+  - {from: param.slurry.binder_content, rel: can_induce, to: fail.tape_casting.surface_roughness, extracted_by: manual, note: "excess binder",
+     evidence: {page: tape-casting-mlcc, quote: "Roughness | Poor dispersion, excess binder, water, or aromatic solvent"}}
+  - {from: param.slurry.aromatic_solvent_content, rel: can_induce, to: fail.tape_casting.surface_roughness, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Roughness | Poor dispersion, excess binder, water, or aromatic solvent"}}
+  - {from: fail.slurry.agglomerate, rel: can_induce, to: fail.tape_casting.surface_roughness, extracted_by: manual, note: "poor dispersion",
+     evidence: {page: tape-casting-mlcc, quote: "Roughness | Poor dispersion, excess binder, water, or aromatic solvent"}}
+  - {from: fail.slurry.agglomerate, rel: can_induce, to: fail.tape_casting.pinhole, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Pinholes, thin spots → shorts | Slurry aggregates or bubbles"}}
+  - {from: fail.slurry.agglomerate, rel: can_induce, to: fail.short_circuit, extracted_by: manual,
+     evidence: {page: slurry-preparation-mlcc, quote: "and become shorts or thin spots in the fired layer"}}
+  - {from: fail.slurry.entrained_bubbles, rel: can_induce, to: fail.tape_casting.pinhole, extracted_by: manual,
+     evidence: {page: slurry-preparation-mlcc, quote: "Bubbles or aggregates left in | Cast-layer pinholes"}}
+  - {from: fail.slurry.agglomerate, rel: mitigated_by, to: mitig.slurry.fine_bead_deagglomeration, extracted_by: manual,
+     evidence: {page: mlcc-slurry-tape-casting-research-notes, quote: "Fine-bead deagglomeration (0.2–0.3 mm ZrO₂, 6–10 m/s) followed by 10–25 kpsi high-pressure dispersion"}}
+  - {from: fail.slurry.agglomerate, rel: mitigated_by, to: mitig.slurry.high_pressure_dispersion, extracted_by: manual,
+     evidence: {page: mlcc-slurry-tape-casting-research-notes, quote: "followed by 10–25 kpsi high-pressure dispersion and 1–2 µm filtration takes the PSD from D90 1.01 µm to D90 0.447 µm"}}
+  - {from: fail.tape_casting.pinhole, rel: mitigated_by, to: mitig.slurry.cartridge_filtration, extracted_by: manual,
+     evidence: {page: slurry-preparation-mlcc, quote: "The particle-size tail (D90) and the filter rating set the largest particle that can reach the casting head."}}
+  - {from: fail.slurry.agglomerate, rel: detected_by, to: meas.slurry.psd, extracted_by: manual}
+
+  # ---------------- powder defects ----------------
+  - {from: substep.powder.dopant_addition_coating, rel: can_induce, to: fail.powder.dopant_inhomogeneity, extracted_by: manual, note: "dry mechanical mixing route",
+     evidence: {page: dopant-powder-coating, quote: "Bulk-mixed (dry milling): dopant must dissolve from separate particles, then transport to BaTiO₃ surfaces. Variable shell"}}
+  - {from: fail.powder.dopant_inhomogeneity, rel: can_induce, to: fail.abnormal_grain_growth, extracted_by: manual,
+     evidence: {page: dopant-powder-coating, quote: "or is unevenly mixed (worst case → AGG, secondary phases, electrical scatter)"}}
+  - {from: fail.powder.dopant_inhomogeneity, rel: mitigated_by, to: mitig.powder.wet_chemical_coating, extracted_by: manual,
+     evidence: {page: dopant-powder-coating, quote: "Surface-coated: dopant immediately available for shell formation at the particle/liquid interface. Uniform shell."}}
+  - {from: fail.abnormal_grain_growth, rel: mitigated_by, to: mitig.powder.narrow_psd, extracted_by: manual,
+     evidence: {page: batio3-powder-synthesis, quote: "narrow distribution suppresses outlier grain growth during sintering"}}
+  - {from: fail.abnormal_grain_growth, rel: can_induce, to: fail.ir_degradation, extracted_by: manual,
+     note: "collapses the (r̄/d)^α reliability factor locally",
+     evidence: {page: grain-growth-dopant-pinning, quote: "Abnormal grains are death for MLCC reliability"}}
+  - {from: param.powder.y_content, rel: broader, to: param.powder.re_content, extracted_by: manual}
+  - {from: param.powder.dy_content, rel: broader, to: param.powder.re_content, extracted_by: manual}
+  - {from: param.powder.tb_content, rel: broader, to: param.powder.re_content, extracted_by: manual}
+
+  # ---------------- tape casting ----------------
+  - {from: param.tape_casting.blade_gap, rel: propagates_to, to: param.sintering.linear_shrinkage, sign: "-", extracted_by: manual,
+     note: "thickness (z) direction, free tape, alumina (Heunisch)",
+     evidence: {page: green-tape-shrinkage-anisotropy, quote: "Thinner tapes shrink more in thickness"}}
+  - {from: param.tape_casting.blade_gap, rel: propagates_to, to: param.tape_casting.shrinkage_anisotropy, sign: "-", extracted_by: manual,
+     evidence: {page: green-tape-shrinkage-anisotropy, quote: "For sub-µm MLCC dielectric layers, this means thinner = more anisotropic."}}
+  - {from: param.tape_casting.backcoat_ra, rel: can_induce, to: fail.tape_casting.pinhole, extracted_by: manual, note: "too rough back-coat imprints the wound sheet",
+     evidence: {page: tape-casting-mlcc, quote: "Too rough imprints the sheet when wound (thin spots, shorts)"}}
+  - {from: param.tape_casting.backcoat_ra, rel: can_induce, to: fail.tape_casting.blocking, extracted_by: manual, note: "too smooth back-coat",
+     evidence: {page: tape-casting-mlcc, quote: "too smooth causes blocking"}}
+  - {from: param.tape_casting.peel_static_charge, rel: can_induce, to: fail.tape_casting.peel_tear_wrinkle, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Peel static also wrinkles the sheet"}}
+  - {from: fail.tape_casting.peel_tear_wrinkle, rel: mitigated_by, to: mitig.tape_casting.antistatic_agent, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "so antistatic agents go into the slurry or the release layer"}}
+  - {from: substep.tape_casting.coating, rel: can_induce, to: fail.tape_casting.streak, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Streaks | Slip flow at the blade"}}
+  - {from: param.tape_casting.drying_temperature, rel: can_induce, to: fail.tape_casting.crack_curl, extracted_by: manual, note: "too-fast / uneven solvent loss",
+     evidence: {page: tape-casting-mlcc, quote: "Uncontrolled solvent loss causes cracking and curl"}}
+  - {from: fail.tape_casting.pinhole, rel: can_induce, to: fail.short_circuit, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Pinholes, thin spots → shorts"}}
+  - {from: fail.tape_casting.pinhole, rel: detected_by, to: meas.tape_casting.pinhole_count, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Pinhole criterion: depressions ≥500 nm deep"}}
+  - {from: fail.tape_casting.low_green_strength, rel: detected_by, to: meas.tape_casting.tensile_test, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Tensile strength ≥ 15 MPa, elongation 15–25%"}}
+
+  # ---------------- contradictions ----------------
+  - {from: claim.powder.ca_200nm_grain_table, rel: contradicts, to: claim.powder.ca_fine_grain_200nm, extracted_by: manual,
+     note: "c/a at ~200 nm grain: 1.002 (nano-grain εr table) vs 1.005–1.007 (tetragonality page); no wiki callout yet, unresolved"}
+
+gaps:
+  - "Specific surface area (BET) is named on batio3-powder-synthesis / powder QC and drives the binder, dispersant and solids-loading edges, but node_types.yaml has no m²/g unit; edges were drawn from particle_size_d50 with a 'via SSA' note."
+  - "Green-sheet tensile strength (≥15 MPa, 17.06 MPa), sheet-to-release peel strength (5–12 g/25 mm), binder molecular weight (19–150 kg/mol, 110k/53k), premix stirrer speed (300 rpm) and drying-tunnel length (35 m) need units MPa, g/25 mm, g/mol, rpm and m before they can become ParameterDefs."
+  - "Powder c/a (param.powder.tetragonality) -> fired c/a (param.sintering.tetragonality): implied by the powder QC c/a check, not stated."
+  - "Surface OH/carbonate content -> sintering shrinkage drift (batio3-powder-synthesis): drift is a variance, not a monotone change of linear_shrinkage; no edge."
+  - "Hydrothermal temperature -> particle size (10–15 nm at 100–150 °C): no monotone statement."
+  - "Binder content -> burnout shrinkage and burnout cracking (green-tape-shrinkage-anisotropy) belong to the binder_burnout area; residual carbon / incomplete debinding defect not linked here."
+  - "Binder/plasticizer balance and PVB blend -> elongation / tensile strength: values given, direction not stated."
+  - "Low green strength -> tearing on peel / stacking damage: implied by 'so that sub-µm sheets survive peel, printing, and stacking', not stated as a defect link."
+  - "Vacuum de-airing as mitigation of entrained bubbles and zoned drying as mitigation of crack/curl: implied by the process sequence, not stated as countermeasures."
+  - "Thickness non-uniformity -> voltage rating / breakdown margin: tape-casting-mlcc says rating must cover it; no quantified link."
+  - "Layer-to-layer shrinkage mismatch -> later delamination / warp (tape-casting-mlcc defect table): the cause is not a single tape parameter."
+  - "Mill peripheral speed, mill solids, HP pressure and passes -> D90: given only as a combined recipe result; only bead size was linked (confidence 0.6)."
+  - "Shell thickness -> TCC / DC-bias / IR (core-shell-batio3 linkage table) is stated for shell presence, not for thickness; core size (100–250 nm) and shell RE concentration (3–10 mol%) have no nodes yet (sintering area)."
+  - "Sintering hold time -> shell thickness and interdiffusion (core-shell-formation-mechanism lever table): hold-time ParameterDef belongs to the sintering file."
+  - "Casting speed and binder MW -> shrinkage anisotropy: source says minor influence; no edge."

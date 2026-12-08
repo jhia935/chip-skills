@@ -86,7 +86,7 @@ The bias-derating sigmoid parameters `(E_0, p)` are **mildly temperature-depende
 
 Where T-dependence enters non-trivially:
 
-1. **[[field-induced-curie-shift|Curie peak shift under bias]]**: T_C moves up by ~130 mK per V/µm of DC field. For T close to (T_C − bias-shift), the bias loss is amplified beyond what `f_V(V_DC)` alone predicts. Documented in [[lim-cho-2010-batio3-mlcc-field-induced|Lim & Cho 2010]] for X7R MLCCs.
+1. **[[field-induced-curie-shift|Curie peak shift under bias]]**: T_C moves up by ~13 °C per V/µm of DC field at low field (≤ ~1 V/µm, single crystals), saturating at higher field (an earlier revision said 130 mK per V/µm, a 100× unit error). For T close to (T_C − bias-shift), the bias loss is amplified beyond what `f_V(V_DC)` alone predicts. Documented in [[lim-cho-2010-batio3-mlcc-field-induced|Lim & Cho 2010]] for X7R MLCCs.
 2. **Above T_C**: in the paraelectric phase, `f_V ≈ 1` (no domains to align). `α' → 0` per [[fujii-trolier-mckinstry-2023-batio3-nonlinearity|Fujii 2023]].
 3. **Near T_C and below**: the [[tetragonality-c-a-ratio|c/a ratio]] approaches 1, which **enhances** bias-pulled dielectric response along the c-axis ([[yoon-kim-2020-batio3-tetragonality-dc-bias|Yoon 2020]]) — so `f_V` at fixed E actually **rises slightly** with T toward T_C. This is opposite the usual intuition that high T compounds bias loss.
 
@@ -96,7 +96,7 @@ So `f_V(V_DC, T)` is a mildly non-separable function with a complex T-dependence
 |---|---|---|
 | C0G (paraelectric) | N/A | `f_V ≈ 1` always |
 | X7R/X5R, T_C ≫ T_op | 110–130 °C | Approximately T-independent in operating range; multiplicative model OK |
-| X8R/X8L | 70–90 °C | T-dependent; multiplicative model OK with +1.3 K/(V/µm) T_C correction |
+| X8R/X8L | 70–90 °C | T-dependent; multiplicative model needs a bias-dependent T_C shift (+13 K/(V/µm) low-field slope; calibrate above ~1 V/µm) |
 | Y5V | T_C in operating range | Strongly coupled; multiplicative model unreliable |
 
 ## Cross-references

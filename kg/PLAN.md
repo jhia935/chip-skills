@@ -181,3 +181,4 @@ $MLCC_DATA_DIR/kg/ (private, never committed)
 - 2026-12-08: Plan created. Decisions D1–D8, schema v0, semantic migratable IDs, silo handling, phases 0–5.
 - 2026-12-08: Local pilot implemented (Phases 0–3, partial data): schema files, 44 seeded sub-steps, 18 ParameterDefs, 8 MeasurementItems, 13 Claims, 47 typed edges with evidence; build/lint/migrate/query scripts; see README.md.
 - 2026-12-08: Added AUTHORING.md (node/edge authoring procedure) and the single-file viewer (viewer/template.html, extract/viewer.py); §6 layout updated to the implemented files.
+- 2026-12-08: Detailed expansion: seven topic registries (process front/print-stack/thermal/termination-test, electrical and mechanical-environmental reliability, dielectric physics); 1,882 nodes, 1,130 typed edges, 786 claims. Units and relation domains extended; viewer map now focuses on the selected chain. See README.md Coverage.

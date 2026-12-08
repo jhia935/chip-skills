@@ -2,7 +2,7 @@
 title: TCC × DC-Bias Interaction — How Temperature and Voltage Couple in Effective Capacitance
 type: concept
 created: 2026-05-27
-updated: 2026-05-27
+updated: 2026-12-08
 sources:
   - epci-high-cv-mlcc-bias-aging.md
   - vishay-x7r-cap-drift-dc-bias.md
@@ -68,16 +68,16 @@ A large DC bias (`E > 5 V/µm` for X7R, `E > 1 V/µm` for Y5V) **shifts and broa
 
 This means an X7R part nominally rated ±15 % over −55…+125 °C **can violate that envelope under DC bias** — the temperature curve shape changes, not just its overall scale. A part at rated voltage may show a "U-shaped" TCC instead of the inverted-U Curie response.
 
-**Quantitative anchor**: [[dulkin-roth-2020-batio3-curie-shift|Dul'kin & Roth 2020]] consolidated four independent single-crystal measurements and established a practical rule of thumb:
+**Quantitative anchor**: [[dulkin-roth-2020-batio3-curie-shift|Dul'kin & Roth 2020]] consolidated four independent single-crystal measurements and established a low-field slope:
 
 $$
-\frac{\Delta T_C}{\Delta E} \;\approx\; +1.3 \;\frac{\text{°C}}{\text{kV/cm}} \;=\; +130 \;\frac{\text{mK}}{\text{V/µm}}
+\frac{\Delta T_C}{\Delta E} \;\approx\; +1.3 \;\frac{\text{°C}}{\text{kV/cm}} \;=\; +13 \;\frac{\text{°C}}{\text{V/µm}} \qquad (E \lesssim 1\ \text{V/µm})
 $$
 
-So at typical MLCC operating fields:
-- `E = 5 V/µm` (X7R at half rated V): ΔT_C ≈ +650 mK — small
-- `E = 10 V/µm` (high-CV thin-layer parts at rated V): ΔT_C ≈ +1.3 K — affects X8R/X8L envelope
-- `E = 20 V/µm` (rare deep bias): ΔT_C ≈ +2.6 K — significant near T_C
+> [!warning] Correction (2026-12-08)
+> Earlier revisions converted this as `+130 mK/(V/µm)` and called the shift negligible. Since 1 V/µm = 10 kV/cm, the slope is **+13 °C per V/µm**, 100× larger. The single-crystal data only reach 2–12 kV/cm (0.2–1.2 V/µm) and are already nonlinear at the top of that range, so the slope must not be extrapolated linearly to MLCC operating fields (5–20 V/µm). Found while building the knowledge graph (`kg/registry/dielectric.yaml`).
+
+At 1 V/µm the single-crystal shift is already about +9 to +13 °C. At typical MLCC operating fields (5–20 V/µm) the shift is outside the measured range and saturates; it is large enough to matter for X8R/X8L envelopes and must be calibrated from measured C(T) under bias rather than extrapolated.
 
 [[lim-cho-2010-batio3-mlcc-field-induced|Lim & Cho 2010]] validated this in a finished X7R MLCC (not just a single crystal) and found a **second hysteresis mechanism** from injected-charge effects alongside the classical ferroelectric switching. The Lim-Cho measurement supports treating the simulator's `f_V` model as combining (a) amplitude collapse and (b) peak shift; see [[field-induced-curie-shift]] for the full mechanism page.
 

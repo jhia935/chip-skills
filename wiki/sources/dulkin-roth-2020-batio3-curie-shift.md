@@ -2,7 +2,7 @@
 title: "Dul'kin & Roth 2020 — Pressure and Electric Field Shifting the Curie Temperature in BaTiO₃"
 type: source
 created: 2026-05-27
-updated: 2026-05-27
+updated: 2026-12-08
 sources:
   - dulkin-roth-2020-batio3-curie-shift.md
 tags:
@@ -38,17 +38,19 @@ Four independent measurement techniques on BaTiO₃ single crystals, with their 
 
 The hysteresis and acoustic-emission values **agree well** (linear, ~1.4–1.5 °C/(kV/cm)); the birefringence and electrocaloric values **agree well** (nonlinear at high E). The two pairs differ in absolute slope but both confirm that **DC bias shifts T_C upward** (enhances it).
 
-**Practical rule of thumb for MLCC engineering**:
+**Low-field slope**:
 
 $$
-\Delta T_C \;\approx\; +1.3 \;\frac{\text{°C}}{\text{kV/cm}} \cdot E \;=\; +130 \;\frac{\text{mK}}{\text{V/µm}} \cdot E_\text{V/µm}
+\Delta T_C \;\approx\; +1.3 \;\frac{\text{°C}}{\text{kV/cm}} \cdot E \;=\; +13 \;\frac{\text{°C}}{\text{V/µm}} \cdot E_\text{V/µm} \qquad (E \lesssim 1\ \text{V/µm})
 $$
 
-So at typical MLCC operating fields:
-- `E = 1 V/µm` (light operation): ΔT_C ≈ +130 mK — negligible
-- `E = 5 V/µm` (standard X7R operating field): ΔT_C ≈ +650 mK — small but measurable
-- `E = 10 V/µm` (high-CV/thin-layer parts at rated V): ΔT_C ≈ +1.3 K — affects X8R/X8L envelope compliance
-- `E = 20 V/µm` (rare; deep into bias derating): ΔT_C ≈ +2.6 K — significant near T_C
+> [!warning] Correction (2026-12-08)
+> Earlier revisions converted this as `+130 mK/(V/µm)` and called the shift negligible. Since 1 V/µm = 10 kV/cm, the slope is **+13 °C per V/µm**, 100× larger. The single-crystal data only reach 2–12 kV/cm (0.2–1.2 V/µm) and are already nonlinear at the top of that range, so the slope must not be extrapolated linearly to MLCC operating fields (5–20 V/µm). Found while building the knowledge graph (`kg/registry/dielectric.yaml`).
+
+Within the paper's range:
+- `E = 0.5 V/µm` (5 kV/cm): ΔT_C ≈ +7 °C
+- `E = 1 V/µm` (10 kV/cm): ΔT_C ≈ +9 to +13 °C (the paper's own data: +8.5 °C at 10 kV/cm electrocaloric, +15 °C at 12 kV/cm birefringence)
+- `E = 5–20 V/µm` (MLCC operating fields): outside the measured range; `T_C(E)` saturates, so no figure follows from this paper
 
 ## Key Points — pressure–field equivalence
 

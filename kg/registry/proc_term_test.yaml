@@ -1,0 +1,800 @@
+# Termination & plating, electrical test / screening, and measurement conditions.
+# Areas owned here: termination_plating (Cu paste, dip, firing, conductive resin), plating (Ni/Sn), test.
+# Wiki pages mined: termination-and-plating, soft-termination-mlcc, production-test-and-screening-mlcc,
+# mlcc-measurement-conditions, dissipation-factor, ac-voltage-coefficient-mlcc, three-capacitance-definitions,
+# ac-dc-capacitance-mapping, mlcc-process-substeps-and-equipment (§12-16), plus linked rows on
+# mlcc-manufacturing-process, humidity-reliability-mlcc, mlcc-failure-analysis-techniques, accelerated-life-testing-mlcc.
+# Reused ids (defined elsewhere): step.termination_plating, step.test_sort, substep.termination_plating.*,
+# substep.test_sort.*, meas.test.capacitance, meas.test.ir, meas.plating.thickness_xrf, mitig.soft_termination,
+# prop.capacitance, prop.insulation_resistance, prop.breakdown_voltage, fail.ir_degradation, fail.delamination,
+# fail.flex_crack, fail.thermal_shock_crack, std.iec_60384, claim.test.class2_c_condition.
+
+nodes:
+  # ------------------------------------------------------------------ termination (Cu paste, dip, firing)
+  - {id: param.termination_plating.cu_content, type: ParameterDef, role: material, unit: wt%, described_by: termination-and-plating,
+     label: Cu powder content of termination paste, definition: "Cu metal powder mass fraction of the thick-film termination paste.",
+     aliases: [{term: Cu 페이스트 Cu 함량, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.frit_content, type: ParameterDef, role: material, unit: wt%, described_by: termination-and-plating,
+     label: Glass frit content of termination paste, definition: "Glass frit mass fraction of the Cu termination paste (or of its solids, as stated by the claim).",
+     aliases: [{term: 유리 프릿 함량, lang: ko, scope: wiki}, {term: frit content, lang: en, scope: wiki}]}
+  - {id: param.termination_plating.frit_softening_point, type: ParameterDef, role: material, unit: °C, described_by: termination-and-plating,
+     label: Glass frit softening point, definition: "Softening temperature of the glass frit in the termination paste.",
+     aliases: [{term: 프릿 연화점, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.oxide_additive_content, type: ParameterDef, role: material, unit: wt%, described_by: termination-and-plating,
+     label: Oxide additive content of termination paste, definition: "Oxide additive in the Cu paste that keeps glass from rising to the fired surface.",
+     aliases: [{term: 산화물 첨가제 함량, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.band_width, type: ParameterDef, role: design, unit: µm, described_by: termination-and-plating,
+     label: Termination band width (BW), definition: "Lateral extent of the termination wrap-around onto the chip faces (datasheet BW dimension).",
+     aliases: [{term: 밴드 폭, lang: ko, scope: wiki}, {term: BW, lang: en, scope: wiki}]}
+  - {id: param.termination_plating.band_width_ratio, type: ParameterDef, role: output, unit: "1", described_by: termination-and-plating,
+     label: Band-width uniformity ratio, definition: "Ratio expressing band-width non-uniformity from half-moon paste creep (1.0 = uniform), as used in [us9336952].",
+     aliases: [{term: 밴드 폭 비, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.dry_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: mlcc-process-substeps-and-equipment,
+     label: Termination paste drying temperature, definition: "Dryer temperature after each end is dipped, before termination firing.",
+     aliases: [{term: 외부전극 건조 온도, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.burnout_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: termination-and-plating,
+     label: Termination paste burnout temperature, definition: "Vehicle burnout segment temperature of the termination firing profile.",
+     aliases: [{term: 외부전극 탈바인더 온도, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.firing_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: termination-and-plating,
+     label: Termination firing (sinter) temperature, definition: "Peak temperature at which the Cu paste sinters and the frit bonds Cu to the chip end.",
+     aliases: [{term: 외부전극 소성 온도, lang: ko, scope: wiki}, {term: 단자 소성 온도, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.firing_time, type: ParameterDef, role: setpoint, unit: min, described_by: termination-and-plating,
+     label: Termination firing time, definition: "Time at the termination sinter temperature.",
+     aliases: [{term: 외부전극 소성 시간, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.firing_o2, type: ParameterDef, role: setpoint, unit: atm, described_by: termination-and-plating,
+     label: O2 level in termination-firing N2, definition: "Oxygen partial pressure in the N2 firing atmosphere of the Cu termination (sources state it in ppm O2; 1 ppm at 1 atm = 1e-6 atm).",
+     aliases: [{term: 외부전극 소성 산소 농도, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.cu_thickness, type: ParameterDef, role: output, unit: µm, described_by: termination-and-plating,
+     label: Fired Cu termination thickness, definition: "Thickness of the sintered Cu (or Ag) termination layer; thinnest at the corners.",
+     aliases: [{term: Cu 외부전극 두께, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.glass_cu_ratio, type: ParameterDef, role: output, unit: "1", described_by: termination-and-plating,
+     label: Fired glass-to-Cu ratio, definition: "Glass/Cu ratio in the fired termination film.",
+     aliases: [{term: 유리/Cu 비, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.glass_area_fraction, type: ParameterDef, role: output, unit: "%", described_by: termination-and-plating,
+     label: Glass area fraction at mid-thickness, definition: "Area fraction of glass in a cross-section of the fired termination at mid-thickness.",
+     aliases: [{term: 유리 면적률, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.resin_thickness, type: ParameterDef, role: design, unit: µm, described_by: soft-termination-mlcc,
+     label: Conductive-resin (soft) layer thickness, definition: "Thickness of the metal-filled thermoset layer between the fired Cu and the Ni barrier.",
+     aliases: [{term: 도전성 수지층 두께, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.resin_cure_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: termination-and-plating,
+     label: Conductive-resin cure temperature, definition: "Oven temperature at which the conductive-resin (soft termination) layer is cured before plating.",
+     aliases: [{term: 수지 경화 온도, lang: ko, scope: wiki}]}
+
+  # ------------------------------------------------------------------ plating (Ni barrier, Sn finish)
+  - {id: param.plating.ni_thickness, type: ParameterDef, role: output, unit: µm, described_by: termination-and-plating,
+     label: Ni barrier plating thickness, definition: "Electrolytic (Watts-bath) Ni barrier thickness over the termination Cu.",
+     aliases: [{term: Ni 도금 두께, lang: ko, scope: wiki}, {term: Ni barrier, lang: en, scope: wiki}]}
+  - {id: param.plating.sn_thickness, type: ParameterDef, role: output, unit: µm, described_by: termination-and-plating,
+     label: Sn finish plating thickness, definition: "Electrolytic matte Sn (or legacy SnPb) finish thickness over the Ni barrier.",
+     aliases: [{term: Sn 도금 두께, lang: ko, scope: wiki}]}
+
+  # ------------------------------------------------------------------ test: de-aging and measurement conditions
+  - {id: param.test.deaging_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: mlcc-measurement-conditions,
+     label: De-aging bake temperature, definition: "Temperature of the Class 2 de-aging heat that resets the aging clock before a reference measurement.",
+     aliases: [{term: 디에이징 온도, lang: ko, scope: wiki}, {term: 탈에이징 온도, lang: ko, scope: wiki}]}
+  - {id: param.test.deaging_time, type: ParameterDef, role: setpoint, unit: h, described_by: mlcc-measurement-conditions,
+     label: De-aging bake time, definition: "Duration of the Class 2 de-aging heat.",
+     aliases: [{term: 디에이징 시간, lang: ko, scope: wiki}]}
+  - {id: param.test.deaging_rest_time, type: ParameterDef, role: setpoint, unit: h, described_by: mlcc-measurement-conditions,
+     label: Rest time after de-aging, definition: "Time between the end of the de-aging heat (or last heat above T_C) and the capacitance reading.",
+     aliases: [{term: 디에이징 후 대기 시간, lang: ko, scope: wiki}]}
+  - {id: param.test.aging_reference_time, type: ParameterDef, role: design, unit: h, described_by: mlcc-measurement-conditions,
+     label: Aging reference time of the C tolerance, definition: "Age (time after de-aging) to which the Class 2 capacitance tolerance is referred.",
+     aliases: [{term: 에이징 기준 시간, lang: ko, scope: wiki}]}
+  - {id: param.test.c_frequency, type: ParameterDef, role: setpoint, unit: kHz, described_by: mlcc-measurement-conditions,
+     label: Capacitance / DF test frequency, definition: "Frequency of the LCR-meter AC signal for the C and tan δ reading.",
+     aliases: [{term: 용량 측정 주파수, lang: ko, scope: wiki}]}
+  - {id: param.test.ac_level, type: ParameterDef, role: setpoint, unit: Vrms, described_by: mlcc-measurement-conditions,
+     label: AC measuring level across the part, definition: "RMS AC voltage actually across the part during the C/DF reading, no DC bias.",
+     aliases: [{term: 측정 전압 레벨, lang: ko, scope: wiki}, {term: V_AC, lang: en, scope: wiki}]}
+  - {id: param.test.meter_source_impedance, type: ParameterDef, role: setpoint, unit: Ω, described_by: mlcc-measurement-conditions,
+     label: LCR-meter source impedance, definition: "Output impedance of the meter source; with level control off it divides the set level against the part's impedance.",
+     aliases: [{term: 계측기 소스 임피던스, lang: ko, scope: wiki}]}
+  - {id: param.test.df_limit, type: ParameterDef, role: setpoint, unit: "1", described_by: dissipation-factor,
+     label: DF (tan δ) pass limit, definition: "Maximum tan δ accepted at the standard condition (sort / spec limit).",
+     aliases: [{term: DF 한계, lang: ko, scope: wiki}, {term: tan δ limit, lang: en, scope: wiki}]}
+  - {id: param.test.ir_voltage_ratio, type: ParameterDef, role: setpoint, unit: "1", described_by: mlcc-measurement-conditions,
+     label: IR test voltage (multiple of U_R), definition: "IR measuring voltage as a multiple of rated voltage U_R.",
+     aliases: [{term: IR 측정 전압, lang: ko, scope: wiki}]}
+  - {id: param.test.ir_charge_time, type: ParameterDef, role: setpoint, unit: min, described_by: mlcc-measurement-conditions,
+     label: IR charge (electrification) time, definition: "Time at the test voltage before the IR reading is taken.",
+     aliases: [{term: IR 충전 시간, lang: ko, scope: wiki}, {term: electrification time, lang: en, scope: wiki}]}
+  - {id: param.test.ir_limit, type: ParameterDef, role: setpoint, unit: MΩ, described_by: mlcc-measurement-conditions,
+     label: IR pass limit, definition: "Minimum IR accepted: a fixed resistance or an R·C product (MΩ·µF = s), whichever is smaller.",
+     aliases: [{term: IR 한계, lang: ko, scope: wiki}, {term: IR limit, lang: en, scope: wiki}]}
+  - {id: param.test.dwv_ratio, type: ParameterDef, role: setpoint, unit: "1", described_by: mlcc-measurement-conditions,
+     label: DWV / flash voltage (multiple of U_R), definition: "Voltage-proof (flash) test voltage as a multiple of rated voltage U_R.",
+     aliases: [{term: 내전압 배수, lang: ko, scope: wiki}, {term: flash voltage, lang: en, scope: wiki}]}
+  - {id: param.test.dwv_time, type: ParameterDef, role: setpoint, unit: min, described_by: mlcc-measurement-conditions,
+     label: DWV / flash dwell time, definition: "Time the voltage-proof voltage is applied (sources state seconds; 1 s = 1/60 min).",
+     aliases: [{term: 내전압 인가 시간, lang: ko, scope: wiki}]}
+
+  # ------------------------------------------------------------------ test: high-rel screens
+  - {id: param.test.bi_voltage_ratio, type: ParameterDef, role: setpoint, unit: "1", described_by: production-test-and-screening-mlcc,
+     label: Burn-in voltage (multiple of U_R), definition: "Voltage-conditioning / burn-in voltage as a multiple of rated voltage.",
+     aliases: [{term: 번인 전압, lang: ko, scope: wiki}]}
+  - {id: param.test.bi_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: production-test-and-screening-mlcc,
+     label: Burn-in temperature, definition: "Oven temperature during voltage conditioning / burn-in.",
+     aliases: [{term: 번인 온도, lang: ko, scope: wiki}]}
+  - {id: param.test.bi_time, type: ParameterDef, role: setpoint, unit: h, described_by: production-test-and-screening-mlcc,
+     label: Burn-in duration, definition: "Duration of voltage conditioning / burn-in.",
+     aliases: [{term: 번인 시간, lang: ko, scope: wiki}]}
+  - {id: param.test.bi_pda, type: ParameterDef, role: setpoint, unit: "%", described_by: production-test-and-screening-mlcc,
+     label: Burn-in lot PDA limit, definition: "Percent defective allowable: maximum fraction of a lot failing burn-in before the lot is rejected.",
+     aliases: [{term: 허용 불량률, lang: ko, scope: wiki}, {term: PDA, lang: en, scope: wiki}]}
+
+  # ------------------------------------------------------------------ measurement items (one per method + condition)
+  - {id: meas.test.capacitance_120hz, type: MeasurementItem, unit: µF, method: LCR meter, described_by: mlcc-measurement-conditions,
+     label: Capacitance and DF at 120 Hz (Class 2 > 10 µF), definition: "Small-signal (C_local) C and tan δ of large Class 2 parts at the low-frequency condition.",
+     condition: {class: "Class 2", range: "> 10 µF", frequency: "100 or 120 Hz", voltage: "0.5 ± 0.2 Vrms", dc_bias: "0 V", preconditioning: de-aging bake},
+     aliases: [{term: 120Hz 용량 측정, lang: ko, scope: wiki}]}
+  - {id: meas.test.capacitance_low_level, type: MeasurementItem, unit: µF, method: LCR meter, described_by: mlcc-measurement-conditions,
+     label: "Capacitance and DF at 1 kHz, 0.5 Vrms (Class 2, U_R ≤ 6.3 V)", definition: "C and tan δ of low-voltage Class 2 parts at the reduced AC level.",
+     condition: {class: "Class 2", range: "100 pF-10 µF, ≤ 6.3 V", frequency: 1 kHz, voltage: "0.5 ± 0.2 Vrms", dc_bias: "0 V", preconditioning: de-aging bake},
+     aliases: [{term: 저전압 용량 측정, lang: ko, scope: wiki}]}
+  - {id: meas.test.capacitance_1mhz, type: MeasurementItem, unit: pF, method: LCR meter, described_by: mlcc-measurement-conditions,
+     label: Capacitance and DF at 1 MHz (Class 2 ≤ 100 pF), definition: "C and tan δ of small Class 2 parts at the high-frequency condition.",
+     condition: {class: "Class 2", range: "≤ 100 pF", frequency: 1 MHz, voltage: "1.0 ± 0.2 Vrms", dc_bias: "0 V"},
+     aliases: [{term: 1MHz 용량 측정, lang: ko, scope: wiki}]}
+  - {id: meas.test.capacitance_class1_1mhz, type: MeasurementItem, unit: pF, method: LCR meter, described_by: mlcc-measurement-conditions,
+     label: Capacitance and Q at 1 MHz (Class 1 ≤ 1000 pF), definition: "C and Q (= 1/tan δ) of Class 1 parts up to 1000 pF; 1 MHz is the referee frequency.",
+     condition: {class: "Class 1", range: "≤ 1000 pF", frequency: "1 MHz (100 kHz allowed)", voltage: "≤ 5 Vrms", dc_bias: "0 V"},
+     aliases: [{term: Class 1 용량 측정 1MHz, lang: ko, scope: wiki}]}
+  - {id: meas.test.capacitance_class1_1khz, type: MeasurementItem, unit: pF, method: LCR meter, described_by: mlcc-measurement-conditions,
+     label: Capacitance and Q at 1 kHz (Class 1 > 1000 pF), definition: "C and Q of Class 1 parts above 1000 pF; 1 kHz is the referee frequency.",
+     condition: {class: "Class 1", range: "> 1000 pF", frequency: "1 kHz (100 kHz allowed)", voltage: "≤ 5 Vrms", dc_bias: "0 V"},
+     aliases: [{term: Class 1 용량 측정 1kHz, lang: ko, scope: wiki}]}
+  - {id: meas.test.ir_screen, type: MeasurementItem, unit: MΩ, method: "source-measure unit, out-of-family (3σ) limit", described_by: production-test-and-screening-mlcc,
+     label: IR screen at U_R after 2 min (out-of-family), definition: "High-rel IR screen at rated voltage with a 3σ out-of-family reject rule.",
+     condition: {voltage: "1 × U_R", charge_time: "2.0 ± 0.1 min", temperature: room},
+     aliases: [{term: IR 선별, lang: ko, scope: wiki}]}
+  - {id: meas.test.ir_long_electrification, type: MeasurementItem, unit: MΩ, method: "source-measure unit, long electrification with current monitoring", described_by: production-test-and-screening-mlcc,
+     label: IR with long electrification (≥ 1000 s), definition: "Leakage / IR read after ≥ 1000 s at voltage; the crack-sensitive variant of the IR test.",
+     condition: {charge_time: "≥ 1000 s"},
+     aliases: [{term: 장시간 IR 측정, lang: ko, scope: wiki}]}
+  - {id: meas.test.flash, type: MeasurementItem, unit: V, method: flash (DWV) station on rotary test handler, described_by: mlcc-measurement-conditions,
+     label: Flash / voltage-proof test (production), definition: "Lot-by-lot or 100 % short-dwell voltage-proof screen; pass = no breakdown and current below the limit.",
+     condition: {voltage: "2.5 × U_R (Class 2), 3 × U_R (Class 1)", dwell: "1-5 s", current_limit: "≤ 50 mA"},
+     aliases: [{term: 플래시 시험, lang: ko, scope: wiki}, {term: 내전압 선별, lang: ko, scope: wiki}]}
+  - {id: meas.test.dwv_qualification, type: MeasurementItem, unit: V, method: voltage-proof test, described_by: mlcc-measurement-conditions,
+     label: "Voltage proof (qualification, 1 min)", definition: "IEC qualification voltage-proof test with 1 min dwell.",
+     condition: {dwell: "1 min", current_limit: "≤ 50 mA"},
+     aliases: [{term: 내전압 시험, lang: ko, scope: wiki}, {term: DWV, lang: en, scope: wiki}]}
+  - {id: meas.test.visual_aoi, type: MeasurementItem, unit: mm, method: optical / AOI image inspection, described_by: production-test-and-screening-mlcc,
+     label: Visual / AOI inspection, definition: "Camera inspection of dimensions, shape and color unevenness; reject by defect class.",
+     aliases: [{term: 외관 검사, lang: ko, scope: wiki}, {term: AOI, lang: en, scope: wiki}]}
+
+  # ------------------------------------------------------------------ equipment
+  - {id: equip.termination_plating.dip_carrier, type: Equipment, label: Termination dip carrier and dip head, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 딥 캐리어, lang: ko, scope: wiki}]}
+  - {id: equip.termination_plating.dryer, type: Equipment, label: Termination paste dryer, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 외부전극 건조기, lang: ko, scope: wiki}]}
+  - {id: equip.termination_plating.firing_furnace, type: Equipment, label: "Termination firing furnace (belt/batch, N2 + ppm O2)", described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 외부전극 소성로, lang: ko, scope: wiki}]}
+  - {id: equip.termination_plating.resin_cure_oven, type: Equipment, label: Conductive-resin dip and cure oven, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 수지 경화 오븐, lang: ko, scope: wiki}]}
+  - {id: equip.plating.barrel_line, type: Equipment, label: "Barrel electroplating line (Ni, Sn baths)", described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 배럴 도금 라인, lang: ko, scope: wiki}]}
+  - {id: equip.plating.xrf_gauge, type: Equipment, label: XRF thickness gauge, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: XRF 두께 측정기, lang: ko, scope: wiki}]}
+  - {id: equip.plating.solder_pot, type: Equipment, label: Solder pot (solderability test), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 납조, lang: ko, scope: wiki}]}
+  - {id: equip.test.deaging_oven, type: Equipment, label: De-aging oven, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 디에이징 오븐, lang: ko, scope: wiki}]}
+  - {id: equip.test.rotary_handler, type: Equipment, label: "Rotary test handler (C/DF, IR, flash stations, bins)", described_by: production-test-and-screening-mlcc,
+     aliases: [{term: 선별기, lang: ko, scope: wiki}, {term: 테스트 핸들러, lang: ko, scope: wiki}]}
+  - {id: equip.test.lcr_meter, type: Equipment, label: LCR meter, described_by: mlcc-measurement-conditions,
+     aliases: [{term: LCR 미터, lang: ko, scope: wiki}]}
+  - {id: equip.test.smu, type: Equipment, label: Source-measure unit (IR / flash source), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 소스 측정 장치, lang: ko, scope: wiki}, {term: SMU, lang: en, scope: wiki}]}
+  - {id: equip.test.aoi_system, type: Equipment, label: Optical / AOI image-inspection system, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 외관 검사기, lang: ko, scope: wiki}]}
+  - {id: equip.test.burn_in_oven, type: Equipment, label: Burn-in oven with current-monitored racks, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 번인 오븐, lang: ko, scope: wiki}]}
+  - {id: equip.test.acoustic_microscope, type: Equipment, label: Scanning acoustic microscope (C-SAM), described_by: mlcc-failure-analysis-techniques,
+     aliases: [{term: 초음파 현미경, lang: ko, scope: wiki}]}
+
+  # ------------------------------------------------------------------ area-scoped process defects
+  - {id: fail.termination_plating.poor_coverage, type: FailureMode, label: Termination void / poor coverage, described_by: termination-and-plating,
+     aliases: [{term: 외부전극 미도포, lang: ko, scope: wiki}, {term: termination void, lang: en, scope: wiki}]}
+  - {id: fail.termination_plating.connection_defect, type: FailureMode, label: Termination-to-inner-electrode connection defect, described_by: termination-and-plating,
+     aliases: [{term: 내부전극 접속 불량, lang: ko, scope: wiki}]}
+  - {id: fail.termination_plating.porous_film, type: FailureMode, label: Porous fired Cu termination film, described_by: termination-and-plating,
+     aliases: [{term: 외부전극 다공성, lang: ko, scope: wiki}]}
+  - {id: fail.termination_plating.glass_rise, type: FailureMode, label: Glass risen to termination surface, described_by: termination-and-plating,
+     aliases: [{term: 유리 부상, lang: ko, scope: wiki}]}
+  - {id: fail.termination_plating.band_width_defect, type: FailureMode, label: Band-width defect (oversized / undersized band), described_by: termination-and-plating,
+     aliases: [{term: 밴드 폭 불량, lang: ko, scope: wiki}]}
+  - {id: fail.plating.solution_ingress, type: FailureMode, label: Plating-solution ingress, described_by: termination-and-plating,
+     aliases: [{term: 도금액 침투, lang: ko, scope: wiki}]}
+  - {id: fail.plating.plating_defect, type: FailureMode, label: "Plating defect (non-plating, glass-induced)", described_by: termination-and-plating,
+     aliases: [{term: 도금 불량, lang: ko, scope: wiki}]}
+  - {id: fail.plating.plating_crack, type: FailureMode, label: Cracked Ni/Sn plating, described_by: termination-and-plating,
+     aliases: [{term: 도금 크랙, lang: ko, scope: wiki}]}
+  - {id: fail.plating.hydrogen_uptake, type: FailureMode, label: Plating hydrogen uptake, described_by: termination-and-plating,
+     aliases: [{term: 도금 수소 흡장, lang: ko, scope: wiki}, {term: H uptake, lang: en, scope: wiki}]}
+  - {id: fail.plating.termination_delamination, type: FailureMode, label: "Termination cracking / delamination (thick Ni, plating H)", described_by: termination-and-plating,
+     aliases: [{term: 외부전극 박리, lang: ko, scope: wiki}]}
+
+  # ------------------------------------------------------------------ area-scoped process mitigations
+  - {id: mitig.plating.ni_barrier, type: Mitigation, label: Ni diffusion barrier between Cu and Sn, described_by: termination-and-plating,
+     aliases: [{term: Ni 배리어, lang: ko, scope: wiki}]}
+  - {id: mitig.plating.snpb_finish, type: Mitigation, label: SnPb finish (legacy), described_by: termination-and-plating,
+     aliases: [{term: SnPb 도금, lang: ko, scope: wiki}]}
+  - {id: mitig.plating.matte_sn_anneal, type: Mitigation, label: Matte Sn with post-plating anneal, described_by: termination-and-plating,
+     aliases: [{term: 무광 Sn 후열처리, lang: ko, scope: wiki}]}
+  - {id: mitig.termination_plating.si_f_coating, type: Mitigation, label: Si/F surface coating before dipping (band-width control), described_by: termination-and-plating,
+     aliases: [{term: Si/F 표면 코팅, lang: ko, scope: wiki}]}
+
+  # ------------------------------------------------------------------ claims: termination
+  - {id: claim.termination_plating.cu_thickness_stack, type: Claim, about: param.termination_plating.cu_thickness, grade: textbook,
+     value_text: "10–30 µm sintered Cu termination", value: {min: 10, max: 30, unit: µm},
+     sources: [psma-ceramic-capacitor-basics, kemet-mlcc-design-and-characteristics], evidence: {page: termination-and-plating, quote: "Cu paste sintered termination (10–30 µm)"}}
+  - {id: claim.termination_plating.cu_thickness_patent, type: Claim, about: param.termination_plating.cu_thickness, grade: patent_example,
+     value_text: "3–30 µm (pref. ≥ 5); dip-coating struggles below ~12 µm", value: {min: 3, max: 30, unit: µm},
+     sources: [us8941971, us8953300], evidence: {page: termination-and-plating, quote: "| Fired Cu thickness | 3–30 µm (pref. ≥5); dip-coating struggles below ~12 µm |"}}
+  - {id: claim.termination_plating.cu_content, type: Claim, about: param.termination_plating.cu_content, grade: patent_example,
+     value_text: "Cu 45–85 wt%", value: {min: 45, max: 85, unit: wt%},
+     sources: [us7083744], evidence: {page: termination-and-plating, quote: "Cu 45–85 wt%, glass frit 5–15 wt%"}}
+  - {id: claim.termination_plating.frit_content, type: Claim, about: param.termination_plating.frit_content, grade: patent_example,
+     value_text: "glass frit 5–15 wt% (pref. 8–12), borosilicate", value: {min: 5, max: 15, unit: wt%},
+     sources: [us7083744], evidence: {page: termination-and-plating, quote: "glass frit 5–15 wt% (pref. 8–12, borosilicate, softening 500–650 °C)"}}
+  - {id: claim.termination_plating.frit_content_older, type: Claim, about: param.termination_plating.frit_content, grade: patent_example,
+     value_text: "Cu/frit 75–97 / 3–25 wt% of solids (older paste)", value: {min: 3, max: 25, unit: wt%}, context: older Cu paste; fraction of solids,
+     sources: [us4517155], evidence: {page: termination-and-plating, quote: "Cu/frit 75–97 / 3–25 wt% of solids, frit softening 425–550 °C"}}
+  - {id: claim.termination_plating.frit_softening, type: Claim, about: param.termination_plating.frit_softening_point, grade: patent_example,
+     value_text: "500–650 °C", value: {min: 500, max: 650, unit: °C},
+     sources: [us7083744], evidence: {page: termination-and-plating, quote: "softening 500–650 °C"}}
+  - {id: claim.termination_plating.frit_softening_older, type: Claim, about: param.termination_plating.frit_softening_point, grade: patent_example,
+     value_text: "425–550 °C (older paste)", value: {min: 425, max: 550, unit: °C}, context: older Cu paste,
+     sources: [us4517155], evidence: {page: termination-and-plating, quote: "frit softening 425–550 °C"}}
+  - {id: claim.termination_plating.oxide_additive, type: Claim, about: param.termination_plating.oxide_additive_content, grade: patent_example,
+     value_text: "0.1–10 wt%", value: {min: 0.1, max: 10, unit: wt%},
+     sources: [us7083744], evidence: {page: termination-and-plating, quote: "oxide additive 0.1–10 wt% to stop glass rising to the surface"}}
+  - {id: claim.termination_plating.dry_temperature, type: Claim, about: param.termination_plating.dry_temperature, grade: patent_example,
+     value_text: "85–120 °C", value: {min: 85, max: 120, unit: °C},
+     sources: [us4517155], evidence: {page: termination-and-plating, quote: "dry 85–120 °C, burnout 300–500 °C"}}
+  - {id: claim.termination_plating.burnout_temperature, type: Claim, about: param.termination_plating.burnout_temperature, grade: patent_example,
+     value_text: "300–500 °C", value: {min: 300, max: 500, unit: °C},
+     sources: [us4517155], evidence: {page: termination-and-plating, quote: "burnout 300–500 °C"}}
+  - {id: claim.termination_plating.firing_o2, type: Claim, about: param.termination_plating.firing_o2, grade: patent_example,
+     value_text: "N2 with 30–180 ppm O2", value: {min: 3.0e-5, max: 1.8e-4, unit: atm}, context: "ppm converted at 1 atm total",
+     sources: [us4517155], evidence: {page: termination-and-plating, quote: "N₂ with 30–180 ppm O₂"}}
+  - {id: claim.termination_plating.firing_temperature_us4517155, type: Claim, about: param.termination_plating.firing_temperature, grade: patent_example,
+     value_text: "sinter 600–900 °C (pref. 650–750)", value: {min: 600, max: 900, unit: °C},
+     sources: [us4517155], evidence: {page: termination-and-plating, quote: "sinter 600–900 °C (pref. 650–750) for 15–70 min"}}
+  - {id: claim.termination_plating.firing_temperature_us7083744, type: Claim, about: param.termination_plating.firing_temperature, grade: patent_example,
+     value_text: "700–770 °C in N2 (newer paste)", value: {min: 700, max: 770, unit: °C},
+     sources: [us7083744], evidence: {page: termination-and-plating, quote: "700–770 °C N₂ [us7083744]"}}
+  - {id: claim.termination_plating.firing_temperature_max750, type: Claim, about: param.termination_plating.firing_temperature, grade: patent_example,
+     value_text: "≤ 750 °C to avoid connection defects with inner electrodes", value: {max: 750, unit: °C},
+     sources: [us8941971], evidence: {page: termination-and-plating, quote: "≤750 °C to avoid connection defects with inner electrodes [us8941971]"}}
+  - {id: claim.termination_plating.firing_temperature_vendor, type: Claim, about: param.termination_plating.firing_temperature, grade: vendor_spec,
+     value_text: "~800 °C", value: {nominal: 800, unit: °C},
+     sources: [murata-guide], evidence: {page: termination-and-plating, quote: "~800 °C [murata-guide]"}}
+  - {id: claim.termination_plating.firing_temperature_textbook, type: Claim, about: param.termination_plating.firing_temperature, grade: textbook,
+     value_text: "~700–900 °C, well below the BaTiO3 peak sintering temperature", value: {min: 700, max: 900, unit: °C},
+     sources: [psma-ceramic-capacitor-basics, kemet-mlcc-design-and-characteristics], evidence: {page: termination-and-plating, quote: "bake at ~700–900 °C, well below the BaTiO₃ peak sintering temperature"}}
+  - {id: claim.termination_plating.firing_time, type: Claim, about: param.termination_plating.firing_time, grade: patent_example,
+     value_text: "15–70 min", value: {min: 15, max: 70, unit: min},
+     sources: [us4517155], evidence: {page: termination-and-plating, quote: "sinter 600–900 °C (pref. 650–750) for 15–70 min"}}
+  - {id: claim.termination_plating.glass_cu_ratio, type: Claim, about: param.termination_plating.glass_cu_ratio, grade: patent_example,
+     value_text: "fired glass/Cu 0.4–2.0", value: {min: 0.4, max: 2.0, unit: "1"},
+     sources: [us8941971], evidence: {page: termination-and-plating, quote: "| Fired glass/Cu ratio | 0.4–2.0; glass area 35–80% at mid-thickness |"}}
+  - {id: claim.termination_plating.glass_cu_ir_failures, type: Claim, about: param.termination_plating.glass_cu_ratio, grade: patent_example,
+     value_text: "glass/Cu 2.1 → 726 IR failures per 10,000; 0.3 → 2 per 10,000",
+     sources: [us8941971], evidence: {page: termination-and-plating, quote: "In one test, glass/Cu = 2.1 produced 726 IR failures per 10,000, against 2 per 10,000 at 0.3"}}
+  - {id: claim.termination_plating.glass_area, type: Claim, about: param.termination_plating.glass_area_fraction, grade: patent_example,
+     value_text: "35–80 % at mid-thickness", value: {min: 35, max: 80, unit: "%"},
+     sources: [us8941971], evidence: {page: termination-and-plating, quote: "glass area 35–80% at mid-thickness"}}
+  - {id: claim.termination_plating.glass_area_plating_defects, type: Claim, about: param.termination_plating.glass_area_fraction, grade: patent_example,
+     value_text: "glass area 90 % → 184 plating defects per 2000 parts", value: {nominal: 90, unit: "%"},
+     sources: [us8941971], evidence: {page: termination-and-plating, quote: "Glass area of 90% gave 184 plating defects per 2000 parts"}}
+  - {id: claim.termination_plating.band_width_ratio, type: Claim, about: param.termination_plating.band_width_ratio, grade: patent_example,
+     value_text: "1.0–1.12 with Si/F surface coating (1608)", value: {min: 1.0, max: 1.12, unit: "1"}, context: 1608 case,
+     sources: [us9336952], evidence: {page: termination-and-plating, quote: "A Si/F surface coating held the band ratio at 1.0–1.12 (1608)"}}
+  - {id: claim.termination_plating.resin_cure, type: Claim, about: param.termination_plating.resin_cure_temperature, grade: patent_example,
+     value_text: "150–200 °C (< 300 °C), thermoset", value: {min: 150, max: 200, unit: °C},
+     sources: [us9336952], evidence: {page: termination-and-plating, quote: "thermoset, cured at 150–200 °C (<300 °C), then plated with Ni/Sn"}}
+  - {id: claim.termination_plating.soft_flex_rating, type: Claim, about: mitig.soft_termination, grade: general_practice,
+     value_text: "rated to 5 mm PCB flex vs 2 mm for standard termination",
+     sources: [wiki], evidence: {page: termination-and-plating, quote: "Bends rated to 5 mm PCB flex vs 2 mm for standard termination."}}
+  - {id: claim.termination_plating.soft_cost, type: Claim, about: mitig.soft_termination, grade: general_practice,
+     value_text: "cost ~ +20–50 % vs standard termination",
+     sources: [wiki], evidence: {page: soft-termination-mlcc, quote: "| Cost | Lower | Higher (~ +20–50 %) |"}}
+  - {id: claim.termination_plating.soft_spl, type: Claim, about: mitig.soft_termination, grade: peer_reviewed,
+     value_text: "acoustic (singing) SPL 10–20 dB lower",
+     sources: [covaci-gontean-2022-singing-mlcc], evidence: {page: soft-termination-mlcc, quote: "SPL by 10–20 dB"}}
+  - {id: claim.termination_plating.termination_esr, type: Claim, about: prop.esr, grade: general_practice,
+     value_text: "termination series resistance typically < 5 mΩ (modern parts)", value: {max: 0.005, unit: Ω}, context: termination contribution only,
+     sources: [wiki], evidence: {page: termination-and-plating, quote: "Termination contributes a fixed (small) series resistance to the part's ESR — typically < 5 mΩ for modern parts."}}
+
+  # ------------------------------------------------------------------ claims: plating
+  - {id: claim.plating.ni_thickness_training, type: Claim, about: param.plating.ni_thickness, grade: textbook,
+     value_text: "Ni barrier 2–3 µm", value: {min: 2, max: 3, unit: µm},
+     sources: [psma-ceramic-capacitor-basics, kemet-mlcc-design-and-characteristics], evidence: {page: termination-and-plating, quote: "Ni barrier plating: electrolytic Watts-bath nickel; typically 2–3 µm over the termination Cu"}}
+  - {id: claim.plating.ni_thickness_patent, type: Claim, about: param.plating.ni_thickness, grade: patent_example,
+     value_text: "Ni ~3 µm (range 3–5)", value: {min: 3, max: 5, unit: µm},
+     sources: [us5712758], evidence: {page: termination-and-plating, quote: "Rohm's patent example uses Ni ~3 µm (range 3–5) [us5712758]"}}
+  - {id: claim.plating.ni_thickness_whiskered, type: Claim, about: param.plating.ni_thickness, grade: peer_reviewed,
+     value_text: "6–6.5 µm Ni on whiskered parts", value: {min: 6, max: 6.5, unit: µm}, context: NASA whisker investigation,
+     sources: [brusse-whisker-2002], evidence: {page: termination-and-plating, quote: "Whiskered NASA parts carried 6–6.5 µm Ni"}}
+  - {id: claim.plating.ni_thickness_failed_lot, type: Claim, about: param.plating.ni_thickness, grade: peer_reviewed,
+     value_text: "field-failed lot 6–10 µm Ni vs 4–6 µm in a good lot", value: {min: 6, max: 10, unit: µm}, context: CDR35 field-failure lot,
+     sources: [teverovsky-cdr35-2017], evidence: {page: termination-and-plating, quote: "The field-failed CDR35 lot had 6–10 µm Ni, against 4–6 µm in a good lot."}}
+  - {id: claim.plating.ni_thickness_observed_range, type: Claim, about: param.plating.ni_thickness, grade: derived,
+     value_text: "observed range 2–10 µm; no production optimum; thick end implicated in cracking", value: {min: 2, max: 10, unit: µm},
+     sources: [wiki], evidence: {page: termination-and-plating, quote: "Treat 2–10 µm as the observed range, with the thick end implicated in cracking."}}
+  - {id: claim.plating.sn_thickness, type: Claim, about: param.plating.sn_thickness, grade: textbook,
+     value_text: "matte Sn 5–10 µm", value: {min: 5, max: 10, unit: µm},
+     sources: [psma-ceramic-capacitor-basics, kemet-mlcc-design-and-characteristics], evidence: {page: termination-and-plating, quote: "Sn finish (5–10 µm matte, electrolytic)"}}
+  - {id: claim.plating.ni_cte_mismatch, type: Claim, about: fail.plating.termination_delamination, grade: peer_reviewed,
+     value_text: "CTE Ni 13.4 vs ceramic ~9.6 ppm/K",
+     sources: [teverovsky-cdr35-2017], evidence: {page: termination-and-plating, quote: "CTE mismatch (Ni 13.4 vs ceramic ~9.6 ppm/K)"}}
+  - {id: claim.plating.hydrogen_lot_damage, type: Claim, about: fail.plating.hydrogen_uptake, grade: peer_reviewed,
+     value_text: "up to ~50 % termination-area cracks or delaminations in one PME lot",
+     sources: [teverovsky-cdr35-2017], evidence: {page: termination-and-plating, quote: "one CDR35 lot had up to ~50% termination-area cracks or delaminations"}}
+  - {id: claim.plating.whisker_immunity_vendor, type: Claim, about: fail.tin_whisker, grade: vendor_spec,
+     value_text: "Ni underlayer > 2 µm plus matte Sn prevents whiskers (manufacturer claim)",
+     sources: [brusse-whisker-2002], evidence: {page: termination-and-plating, quote: "Manufacturers claimed that a Ni underlayer of more than 2 µm plus matte Sn prevents whiskers."}}
+  - {id: claim.plating.whisker_observed, type: Claim, about: fail.tin_whisker, grade: peer_reviewed,
+     value_text: "whiskers up to 240 µm on Ni-barrier MLCCs",
+     sources: [brusse-whisker-2002], evidence: {page: termination-and-plating, quote: "NASA nevertheless observed whiskers up to 240 µm on Ni-barrier MLCCs"}}
+  - {id: claim.plating.whisker_immunity_recipe, type: Claim, about: fail.tin_whisker, grade: general_practice,
+     value_text: "immunity claims rest on Sn grains > 5 µm, 5–10 µm Sn, Ni ≥ 2 µm and annealing",
+     sources: [dr-03], evidence: {page: humidity-reliability-mlcc, quote: "Immunity claims rest on Sn grains > 5 µm, 5-10 µm Sn, Ni ≥ 2 µm and annealing."}}
+
+  # ------------------------------------------------------------------ claims: C / DF measurement conditions
+  - {id: claim.test.class2_c_condition_eia, type: Claim, about: meas.test.capacitance, grade: standard,
+     value_text: "Class 2 ≤ 10 µF: 1 kHz ± 10 %, 1.0 ± 0.2 Vrms (EIA-198-1F / JIS C 5101, search summary)",
+     sources: [tdk-faq-0008], evidence: {page: production-test-and-screening-mlcc, quote: "≤10 µF: 1 kHz ±10%, 1.0 ±0.2 Vrms."}}
+  - {id: claim.test.class2_c_condition_vendor, type: Claim, about: meas.test.capacitance, grade: vendor_spec,
+     value_text: "vendor (Samsung CL, KEMET X7R, TDK): ≤ 10 µF at 1 kHz, 1.0 ± 0.2 Vrms",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| Samsung CL | 1 kHz, 1.0 ± 0.2 Vrms | 120 Hz, 0.5 ± 0.1 Vrms |"}}
+  - {id: claim.test.ac_level_standard_0v5, type: Claim, about: param.test.ac_level, grade: standard,
+     value_text: "standard small-signal condition 0.5 Vrms at 1 kHz, zero DC bias, room T (EIA-198-1F / JIS C 5101)", value: {nominal: 0.5, unit: Vrms},
+     sources: [wiki], evidence: {page: ac-voltage-coefficient-mlcc, quote: "the canonical small-signal test condition is V_AC = 0.5 V_rms at f = 1 kHz, zero DC bias, room temperature"}}
+  - {id: claim.test.ac_level_lowv_iec, type: Claim, about: meas.test.capacitance_low_level, grade: standard,
+     value_text: "Class 2, 100 pF–10 µF, ≤ 6.3 V: 1 kHz, 0.5 ± 0.2 Vrms (IEC 60384-22 via Hioki; Murata agrees)",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| 100 pF-10 µF | ≤ 6.3 V | 1 kHz | 0.5 ± 0.2 Vrms |"}}
+  - {id: claim.test.ac_level_lowv_vendor, type: Claim, about: meas.test.capacitance_low_level, grade: vendor_spec,
+     value_text: "Samsung and TDK: 1.0 Vrms regardless of rated voltage",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Samsung and TDK specify 1.0 Vrms regardless of rated voltage"}}
+  - {id: claim.test.c_120hz_iec, type: Claim, about: meas.test.capacitance_120hz, grade: standard,
+     value_text: "Class 2 > 10 µF: 100 or 120 Hz, 0.5 ± 0.2 Vrms (IEC 60384-22 via Hioki)",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| > 10 µF | all | 100 or 120 Hz | 0.5 ± 0.2 Vrms |"}}
+  - {id: claim.test.c_120hz_eia, type: Claim, about: meas.test.capacitance_120hz, grade: standard,
+     value_text: "> 10 µF: 120 Hz ± 20 %, 0.5 ± 0.2 Vrms (EIA-198-1F / JIS C 5101, search summary)",
+     sources: [tdk-faq-0008], evidence: {page: production-test-and-screening-mlcc, quote: ">10 µF: 120 Hz ±20%, 0.5 ±0.2 Vrms"}}
+  - {id: claim.test.c_120hz_vendor, type: Claim, about: meas.test.capacitance_120hz, grade: vendor_spec,
+     value_text: "vendor (Samsung CL, KEMET X7R): 120 Hz, 0.5 ± 0.1 Vrms",
+     sources: [dr-01], evidence: {page: dissipation-factor, quote: "C > 10 µF: 120 Hz, 0.5 ± 0.1 V_rms"}}
+  - {id: claim.test.c_class2_small_1mhz, type: Claim, about: meas.test.capacitance_1mhz, grade: standard,
+     value_text: "Class 2 ≤ 100 pF: 1 MHz, 1.0 ± 0.2 Vrms (IEC 60384-22 via Hioki)",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| ≤ 100 pF | all | 1 MHz | 1.0 ± 0.2 Vrms |"}}
+  - {id: claim.test.c_class2_small_1khz_2011, type: Claim, about: meas.test.capacitance_1mhz, grade: standard,
+     value_text: "IEC 60384-22:2011 change note: 1 MHz reduced to 1 kHz for 100 pF (search snippet only)",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "an IEC 60384-22:2011 change note (search snippet only) says 1 MHz was reduced to 1 kHz for 100 pF"}}
+  - {id: claim.test.c_class1_1mhz, type: Claim, about: meas.test.capacitance_class1_1mhz, grade: standard,
+     value_text: "Class 1 ≤ 1000 pF: 1 MHz (100 kHz allowed; 1 MHz referee), ≤ 5 Vrms",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| ≤ 1 000 pF | 1 MHz (100 kHz allowed; 1 MHz referee) | ≤ 5 Vrms |"}}
+  - {id: claim.test.c_class1_1khz, type: Claim, about: meas.test.capacitance_class1_1khz, grade: standard,
+     value_text: "Class 1 > 1000 pF: 1 kHz (100 kHz allowed; 1 kHz referee), ≤ 5 Vrms",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| > 1 000 pF | 1 kHz (100 kHz allowed; 1 kHz referee) | ≤ 5 Vrms |"}}
+  - {id: claim.test.c_class1_level_vendor, type: Claim, about: meas.test.capacitance_class1_1mhz, grade: vendor_spec,
+     value_text: "vendor levels within the IEC limit: 0.5–5 Vrms (Samsung), 1.0 ± 0.2 Vrms (KEMET)",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Samsung 0.5-5 Vrms, KEMET 1.0 ± 0.2 Vrms"}}
+  - {id: claim.test.c_frequency_handler, type: Claim, about: equip.test.rotary_handler, grade: vendor_spec,
+     value_text: "C/DF at 120 Hz / 1 kHz / 1 MHz; up to 25 stations",
+     sources: [esi-allegro-xp-2020], evidence: {page: production-test-and-screening-mlcc, quote: "| C/DF frequencies | 120 Hz / 1 kHz / 1 MHz |"}}
+  - {id: claim.test.alc_sag_example, type: Claim, about: meas.test.capacitance, grade: vendor_spec,
+     value_text: "10.08 µF with automatic level control vs 7.24 µF without (unverified snippet)",
+     sources: [tdk-faq-0008], evidence: {page: production-test-and-screening-mlcc, quote: "one example: 10.08 µF with ALC vs 7.24 µF without"}}
+  - {id: claim.test.source_impedance_sag, type: Claim, about: param.test.meter_source_impedance, grade: derived,
+     value_text: "20 Ω source vs 10 µF (16 Ω at 1 kHz): ≈ 0.62 V instead of 1 V across the part", value: {nominal: 20, unit: Ω},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "A 10 µF part is 16 Ω at 1 kHz; behind a 20 Ω source it sees ≈ 0.62 V instead of 1 V"}}
+  - {id: claim.test.df_limit_iec_class2, type: Claim, about: param.test.df_limit, grade: standard,
+     value_text: "Class 2 tan δ ≤ 0.035 unless the detail spec says otherwise (IEC 2011 ed.)", value: {max: 0.035, unit: "1"},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Class 2 tan δ limit 0.035 unless the detail spec says otherwise (2011 edition)"}}
+  - {id: claim.test.df_limit_c0g, type: Claim, about: param.test.df_limit, grade: vendor_spec,
+     value_text: "C0G / NP0 ≤ 0.0015", value: {max: 0.0015, unit: "1"}, context: "25 °C, low field, 1 kHz",
+     sources: [samsung-cl-series-mlcc-ds, psma-ceramic-capacitor-basics], evidence: {page: dissipation-factor, quote: "| C0G / NP0 | ≤ 0.0015 (0.15 %) |"}}
+  - {id: claim.test.df_limit_x7r_25v, type: Claim, about: param.test.df_limit, grade: vendor_spec,
+     value_text: "X7R / X5R, V_r ≥ 25 V: ≤ 0.025", value: {max: 0.025, unit: "1"},
+     sources: [samsung-cl-series-mlcc-ds, psma-ceramic-capacitor-basics], evidence: {page: dissipation-factor, quote: "| X7R, X5R: V_r ≥ 25 V | ≤ 0.025 (2.5 %) |"}}
+  - {id: claim.test.df_limit_x7r_16v, type: Claim, about: param.test.df_limit, grade: vendor_spec,
+     value_text: "X7R / X5R, V_r = 16 V: ≤ 0.035", value: {max: 0.035, unit: "1"},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: dissipation-factor, quote: "| X7R, X5R: V_r = 16 V | ≤ 0.035 |"}}
+  - {id: claim.test.df_limit_x7r_10v, type: Claim, about: param.test.df_limit, grade: vendor_spec,
+     value_text: "X7R / X5R, V_r = 10 V: ≤ 0.05", value: {max: 0.05, unit: "1"},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: dissipation-factor, quote: "| X7R, X5R: V_r = 10 V | ≤ 0.05 |"}}
+  - {id: claim.test.df_limit_x7r_6v3, type: Claim, about: param.test.df_limit, grade: vendor_spec,
+     value_text: "X7R / X5R, V_r = 6.3 V: ≤ 0.05–0.10 depending on capacitance", value: {min: 0.05, max: 0.10, unit: "1"},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: dissipation-factor, quote: "| X7R, X5R: V_r = 6.3 V | ≤ 0.05–0.10"}}
+  - {id: claim.test.df_limit_y5v, type: Claim, about: param.test.df_limit, grade: vendor_spec,
+     value_text: "Y5V, V_r = 6.3 V: ≤ 0.16", value: {max: 0.16, unit: "1"},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: dissipation-factor, quote: "| Y5V: V_r = 6.3 V | ≤ 0.16 (16 %) |"}}
+  - {id: claim.test.q_limit_class1, type: Claim, about: prop.dissipation_factor, grade: vendor_spec,
+     value_text: "Class 1: Q ≥ 1000 for C ≥ 30 pF; Q ≥ 400 + 20C below 30 pF",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Q ≥ 1 000 for C ≥ 30 pF; Q ≥ 400 + 20C below 30 pF"}}
+  - {id: claim.test.fac_10mv, type: Claim, about: prop.ac_voltage_coefficient, grade: peer_reviewed,
+     value_text: "10 mVrms: ~4 % below standard-condition C (X5R/X7R, no DC bias)",
+     sources: [herb-ma-2020-2022-mlcc-ac-dc-aging], evidence: {page: ac-voltage-coefficient-mlcc, quote: "| 10 mV_rms | ~ 4 % below standard-condition C (Ma 2020) |"}}
+  - {id: claim.test.fac_zero_dc_swing, type: Claim, about: prop.ac_voltage_coefficient, grade: peer_reviewed,
+     value_text: "at 0 V DC, varying AC can swing C by ~30 %",
+     sources: [herb-ma-2020-2022-mlcc-ac-dc-aging, electrical-integrity-dce11-200], evidence: {page: ac-voltage-coefficient-mlcc, quote: "| 0 V | Maximum — varying AC can swing C by ~30 % |"}}
+  - {id: claim.test.fac_peak, type: Claim, about: prop.ac_voltage_coefficient, grade: general_practice,
+     value_text: "C peaks at 100–500 mVrms for X5R/X7R", value: {min: 0.1, max: 0.5, unit: Vrms},
+     sources: [wiki], evidence: {page: ac-voltage-coefficient-mlcc, quote: "typically 100–500 mV_rms for X5R/X7R"}}
+
+  # ------------------------------------------------------------------ claims: de-aging
+  - {id: claim.test.deaging_iec, type: Claim, about: param.test.deaging_temperature, grade: standard,
+     value_text: "1 h at upper category temperature, or higher per detail spec (IEC 60384-22)",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| IEC 60384-22 | 1 h at upper category temperature, or higher per detail spec | 24 ± 1 h | 1 000 h of ageing (Annex B) |"}}
+  - {id: claim.test.deaging_vendor, type: Claim, about: param.test.deaging_temperature, grade: vendor_spec,
+     value_text: "vendors use 125–150 °C (150 °C for 1 h typical)", value: {min: 125, max: 150, unit: °C},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Vendors use 125-150 °C."}}
+  - {id: claim.test.deaging_digikey, type: Claim, about: param.test.deaging_temperature, grade: vendor_spec,
+     value_text: "150 °C (+0/−10) for 1 h, then 24 ± 2 h rest", value: {nominal: 150, unit: °C},
+     sources: [digikey-mlcc-meas], evidence: {page: production-test-and-screening-mlcc, quote: "150 °C (+0/−10) for 1 h, then a 24 ±2 h rest"}}
+  - {id: claim.test.deaging_time, type: Claim, about: param.test.deaging_time, grade: standard,
+     value_text: "1 h (IEC 60384-22; vendors also use 1 h)", value: {nominal: 1, unit: h},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "1 h at upper category temperature, or higher per detail spec"}}
+  - {id: claim.test.rest_iec, type: Claim, about: param.test.deaging_rest_time, grade: standard,
+     value_text: "24 ± 1 h (IEC 60384-22)", value: {nominal: 24, unit: h},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "or higher per detail spec | 24 ± 1 h"}}
+  - {id: claim.test.rest_samsung, type: Claim, about: param.test.deaging_rest_time, grade: vendor_spec,
+     value_text: "48 ± 4 h (Samsung CL)", value: {nominal: 48, unit: h},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| Samsung CL | 150 °C, 1 h | 48 ± 4 h | — |"}}
+  - {id: claim.test.rest_wurth, type: Claim, about: param.test.deaging_rest_time, grade: vendor_spec,
+     value_text: "24 ± 2 h (Würth, DigiKey checklist)", value: {nominal: 24, unit: h},
+     sources: [dr-01, digikey-mlcc-meas], evidence: {page: mlcc-measurement-conditions, quote: "| Würth, DigiKey checklist | 150 °C, 1 h | 24 ± 2 h | — |"}}
+  - {id: claim.test.rest_murata, type: Claim, about: param.test.deaging_rest_time, grade: vendor_spec,
+     value_text: "≥ 125 °C heat, measure after 24 h (Murata)", value: {nominal: 24, unit: h},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| Murata | ≥ 125 °C | 24 h | — |"}}
+  - {id: claim.test.aging_ref_iec, type: Claim, about: param.test.aging_reference_time, grade: standard,
+     value_text: "tolerance referred to 1000 h of ageing (IEC 60384-22 Annex B)", value: {nominal: 1000, unit: h},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "1 000 h of ageing (Annex B)"}}
+  - {id: claim.test.aging_ref_kemet, type: Claim, about: param.test.aging_reference_time, grade: vendor_spec,
+     value_text: "48 h or 1000 h, by part (KEMET)", value: {min: 48, max: 1000, unit: h},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| KEMET | — | — | 48 h or 1 000 h, by part |"}}
+
+  # ------------------------------------------------------------------ claims: IR, DWV
+  - {id: claim.test.ir_condition_iec, type: Claim, about: meas.test.ir, grade: standard,
+     value_text: "at U_R (U_R ≤ 1 kV), 60 ± 5 s, charging current ≤ 50 mA",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Test at U_R (for U_R ≤ 1 kV), 60 ± 5 s, charging current ≤ 50 mA"}}
+  - {id: claim.test.ir_voltage_iec, type: Claim, about: param.test.ir_voltage_ratio, grade: standard,
+     value_text: "1 × U_R (for U_R ≤ 1 kV)", value: {nominal: 1, unit: "1"},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Test at U_R (for U_R ≤ 1 kV)"}}
+  - {id: claim.test.ir_charge_iec, type: Claim, about: param.test.ir_charge_time, grade: standard,
+     value_text: "60 ± 5 s", value: {nominal: 1, unit: min},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "60 ± 5 s, charging current ≤ 50 mA"}}
+  - {id: claim.test.ir_charge_vendor, type: Claim, about: param.test.ir_charge_time, grade: vendor_spec,
+     value_text: "60–120 s", value: {min: 1, max: 2, unit: min},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Vendors use 60-120 s."}}
+  - {id: claim.test.ir_charge_screen, type: Claim, about: param.test.ir_charge_time, grade: peer_reviewed,
+     value_text: "IR screen at V_R after 2.0 ± 0.1 min (high-rel COTS screening)", value: {nominal: 2.0, unit: min},
+     sources: [nepp-guidelines-2012], evidence: {page: production-test-and-screening-mlcc, quote: "| IR screen | at V_R after 2.0 ±0.1 min; a 3σ out-of-family rule works because lot leakage is tight |"}}
+  - {id: claim.test.ir_limit_form, type: Claim, about: param.test.ir_limit, grade: standard,
+     value_text: "fixed resistance or R·C (s = MΩ·µF), whichever is smaller",
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "fixed resistance or R·C (in seconds = MΩ·µF = ΩF), whichever is smaller"}}
+  - {id: claim.test.ir_limit_samsung, type: Claim, about: param.test.ir_limit, grade: vendor_spec,
+     value_text: "10 GΩ or 500 s (100 s for U_R < 16 V)", value: {nominal: 10000, unit: MΩ},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Samsung 10 GΩ or 500 s (100 s for U_R < 16 V)"}}
+  - {id: claim.test.ir_limit_wurth, type: Claim, about: param.test.ir_limit, grade: vendor_spec,
+     value_text: "100 nF 50 V X7R: ≥ 5 GΩ", value: {min: 5000, unit: MΩ},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Würth 100 nF 50 V X7R ≥ 5 GΩ"}}
+  - {id: claim.test.ir_limit_murata, type: Claim, about: param.test.ir_limit, grade: vendor_spec,
+     value_text: "10 µF 6.3 V X5R: ≥ 50 ΩF (≈ 5 MΩ)", value: {min: 5, unit: MΩ},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Murata 10 µF 6.3 V X5R ≥ 50 ΩF (≈ 5 MΩ)"}}
+  - {id: claim.test.ir_limit_kemet, type: Claim, about: param.test.ir_limit, grade: vendor_spec,
+     value_text: "10 GΩ or 500 MΩ·µF", value: {nominal: 10000, unit: MΩ},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "KEMET CAS 10 GΩ or 500 MΩ·µF"}}
+  - {id: claim.test.ir_limit_post_test, type: Claim, about: param.test.ir_limit, grade: standard,
+     value_text: "IEC post-test, Class 2: ≥ 1000 MΩ or 25 s after damp heat; ≥ 2000 MΩ or 50 s after endurance", value: {min: 1000, unit: MΩ},
+     context: post-reliability-test limit, sources: [dr-01],
+     evidence: {page: mlcc-measurement-conditions, quote: "Class 2: ≥ 1 000 MΩ or 25 s after damp heat, ≥ 2 000 MΩ or 50 s after endurance"}}
+  - {id: claim.test.dwv_iec_time, type: Claim, about: param.test.dwv_time, grade: standard,
+     value_text: "1 min for qualification, 1 s lot-by-lot, ≤ 50 mA (IEC)", value: {min: 0.0167, max: 1, unit: min},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "IEC: 1 min for qualification, 1 s lot-by-lot, ≤ 50 mA"}}
+  - {id: claim.test.dwv_vendor_time, type: Claim, about: param.test.dwv_time, grade: vendor_spec,
+     value_text: "1–5 s, < 50 mA", value: {min: 0.0167, max: 0.0833, unit: min},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "1-5 s, < 50 mA"}}
+  - {id: claim.test.dwv_vendor_ratio, type: Claim, about: param.test.dwv_ratio, grade: vendor_spec,
+     value_text: "250 % U_R (Class 2), 300 % U_R (Class 1)", value: {min: 2.5, max: 3.0, unit: "1"},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "Vendors: 250 % U_R for Class 2 and 300 % for Class 1 (Samsung)"}}
+  - {id: claim.test.dwv_nepp_ratio, type: Claim, about: param.test.dwv_ratio, grade: peer_reviewed,
+     value_text: "DWV (flash) 2.5 × V_R", value: {nominal: 2.5, unit: "1"},
+     sources: [nepp-guidelines-2012], evidence: {page: production-test-and-screening-mlcc, quote: "| DWV (flash) | 2.5×V_R |"}}
+  - {id: claim.test.breakdown_vs_dwv, type: Claim, about: prop.breakdown_voltage, grade: peer_reviewed,
+     value_text: "low-voltage MLCCs break down at 10–100 × V_R", value: {min: 10, max: 100, unit: "1"}, context: multiple of rated voltage,
+     sources: [nepp-guidelines-2012], evidence: {page: production-test-and-screening-mlcc, quote: "Low-voltage MLCCs break down at 10–100×V_R, so a 2.5×V_R flash does not stress defects"}}
+  - {id: claim.test.dwv_escape, type: Claim, about: meas.test.flash, grade: peer_reviewed,
+     value_text: "only ~20 % of grossly defective parts failed DWV; in 19 of 30 damaged lots DWV failure probability < 1 %",
+     sources: [nepp-crack-teverovsky], evidence: {page: production-test-and-screening-mlcc, quote: "Only ~20% of grossly defective parts failed DWV. In 19 of 30 damaged lots, the DWV failure probability was below 1%"}}
+  - {id: claim.test.crack_df_shift, type: Claim, about: fail.crack, grade: peer_reviewed,
+     value_text: "a crack raises DF by only ~15 %; capacitance is the least sensitive parameter to cracks",
+     sources: [nepp-crack-teverovsky], evidence: {page: production-test-and-screening-mlcc, quote: "Capacitance is the least sensitive parameter to cracks; a crack raises DF only by ~15%."}}
+  - {id: claim.test.long_electrification, type: Claim, about: meas.test.ir_long_electrification, grade: peer_reviewed,
+     value_text: "≥ 1000 s electrification detects cracks far better than short-time IR",
+     sources: [nepp-crack-teverovsky], evidence: {page: production-test-and-screening-mlcc, quote: "Long electrification (≥1000 s) and current monitoring during BI work far better"}}
+
+  # ------------------------------------------------------------------ claims: sort throughput, handler, AOI
+  - {id: claim.test.sort_rate_vendor, type: Claim, about: substep.test_sort.electrical_test_binning, grade: vendor_spec,
+     value_text: "C, impedance and ESR measured on 100 % of parts at > 10,000 units/min",
+     sources: [murata-meas-web], evidence: {page: production-test-and-screening-mlcc, quote: "measured on 100% of parts even in mass production, at >10,000 units/min"}}
+  - {id: claim.test.handler_throughput, type: Claim, about: equip.test.rotary_handler, grade: vendor_spec,
+     value_text: "up to 16,666 parts/min (1.0 M/h), 0603–1210",
+     sources: [esi-allegro-xp-2020], evidence: {page: production-test-and-screening-mlcc, quote: "| Throughput | up to 16,666 parts/min (1.0 M/h), 0603–1210 |"}}
+  - {id: claim.test.handler_source, type: Claim, about: equip.test.rotary_handler, grade: vendor_spec,
+     value_text: "flash / IR source 2–600 V (1000 V option); charge current 2–250 mA; measures 1 pA – 2 mA", value: {min: 2, max: 600, unit: V},
+     sources: [esi-allegro-xp-2020], evidence: {page: production-test-and-screening-mlcc, quote: "| Flash / IR source | 2–600 V (1000 V option); charge current 2–250 mA; measures 1 pA – 2 mA |"}}
+  - {id: claim.test.handler_bins, type: Claim, about: equip.test.rotary_handler, grade: vendor_spec,
+     value_text: "up to 7 tolerance + 7 reject + 1 retest bins",
+     sources: [esi-allegro-xp-2020], evidence: {page: production-test-and-screening-mlcc, quote: "| Bins | up to 7 tolerance + 7 reject + 1 retest |"}}
+  - {id: claim.test.handler_bins_older, type: Claim, about: equip.test.rotary_handler, grade: superseded,
+     value_text: "older 5+3+1 bin layout (search summary, unverified)",
+     sources: [wiki], evidence: {page: production-test-and-screening-mlcc, quote: "an older 5+3+1 bin layout"}}
+  - {id: claim.test.aoi_min_size, type: Claim, about: meas.test.visual_aoi, grade: vendor_spec,
+     value_text: "dimensions, shape, color unevenness; down to 0.4 × 0.2 mm parts", value: {min: 0.2, unit: mm},
+     sources: [murata-meas-web], evidence: {page: production-test-and-screening-mlcc, quote: "| Optical inspection | dimensions, shape, color unevenness; down to 0.4 × 0.2 mm parts |"}}
+
+  # ------------------------------------------------------------------ claims: burn-in, C-SAM
+  - {id: claim.test.bi_nepp, type: Claim, about: param.test.bi_time, grade: peer_reviewed,
+     value_text: "2 × V_R, 125 °C, 168 / 96 / 48 h (Level 1/2/3, NEPP COTS)", value: {min: 48, max: 168, unit: h},
+     sources: [nepp-guidelines-2012], evidence: {page: production-test-and-screening-mlcc, quote: "| Voltage conditioning / burn-in (NEPP COTS) | 2×V_R, 125 °C, 168 / 96 / 48 h (Level 1/2/3) |"}}
+  - {id: claim.test.bi_mil_time, type: Claim, about: param.test.bi_time, grade: standard,
+     value_text: "M123 and M32535: 168–264 h at 125 °C, 2 × V_R; M55681: 100 h at T_max, 2 × V_R", value: {min: 100, max: 264, unit: h},
+     sources: [nepp-crack-teverovsky], evidence: {page: production-test-and-screening-mlcc, quote: "| MIL burn-in | M123 and M32535: 168–264 h at 125 °C, 2×V_R; M55681: 100 h at T_max, 2×V_R |"}}
+  - {id: claim.test.bi_temperature, type: Claim, about: param.test.bi_temperature, grade: standard,
+     value_text: "125 °C (MIL-PRF-123 / -32535, NEPP)", value: {nominal: 125, unit: °C},
+     sources: [nepp-crack-teverovsky, nepp-guidelines-2012], evidence: {page: production-test-and-screening-mlcc, quote: "M123 and M32535: 168–264 h at 125 °C, 2×V_R"}}
+  - {id: claim.test.bi_voltage_mil, type: Claim, about: param.test.bi_voltage_ratio, grade: standard,
+     value_text: "2 × U_R (MIL-PRF-123/-32535, ESCC 3009)", value: {nominal: 2, unit: "1"},
+     sources: [dr-03], evidence: {page: accelerated-life-testing-mlcc, quote: "Voltage conditioning / burn-in (MIL-PRF-123/-32535, ESCC 3009: 2 × U_R, 125 °C, 168 h"}}
+  - {id: claim.test.bi_voltage_nasa_bme, type: Claim, about: param.test.bi_voltage_ratio, grade: peer_reviewed,
+     value_text: "4 × U_R, 48–160 h (NASA BME plan)", value: {nominal: 4, unit: "1"},
+     sources: [dr-03], evidence: {page: accelerated-life-testing-mlcc, quote: "NASA BME plan: 4 × U_R, 48-160 h"}}
+  - {id: claim.test.bi_pda_nepp, type: Claim, about: param.test.bi_pda, grade: peer_reviewed,
+     value_text: "lot PDA 10 / 15 / 20 % (Level 1/2/3)", value: {min: 10, max: 20, unit: "%"},
+     sources: [nepp-guidelines-2012], evidence: {page: production-test-and-screening-mlcc, quote: "lot PDA 10 / 15 / 20%"}}
+  - {id: claim.test.bi_pda_mil, type: Claim, about: param.test.bi_pda, grade: standard,
+     value_text: "PDA limits 3–8 % (MIL / ESCC screens)", value: {min: 3, max: 8, unit: "%"},
+     sources: [dr-03], evidence: {page: accelerated-life-testing-mlcc, quote: "and PDA limits (3-8 %)"}}
+  - {id: claim.test.bi_pass_current, type: Claim, about: test.burn_in, grade: peer_reviewed,
+     value_text: "pass if end current < 10 nA or < 150 % of the 1 h value",
+     sources: [nepp-guidelines-2012], evidence: {page: production-test-and-screening-mlcc, quote: "end current < 10 nA or < 150% of the 1 h value"}}
+  - {id: claim.test.bi_acceleration, type: Claim, about: test.burn_in, grade: derived,
+     value_text: "96 h at 125 °C, 2 × V_R ≈ > 1000 years at 50 °C, 0.5 × V_R (P-V, n = 4–9, Ea 1–1.8 eV)",
+     sources: [nepp-guidelines-2012], evidence: {page: production-test-and-screening-mlcc, quote: "equates 96 h at 125 °C and 2×V_R to more than 1000 years at 50 °C and 0.5×V_R"}}
+  - {id: claim.test.bi_lot_failures, type: Claim, about: test.burn_in, grade: peer_reviewed,
+     value_text: "3 of 8 COTS+ lots had BI failures (high-voltage BI)",
+     sources: [nepp-etw-2022], evidence: {page: production-test-and-screening-mlcc, quote: "High-voltage BI raises infant-mortality failures. 3 of 8 COTS+ lots had BI failures"}}
+  - {id: claim.test.csam_mil, type: Claim, about: test.csam, grade: standard,
+     value_text: "100 % for MIL-PRF-123; screen for M32535 T-case ≥ 0805",
+     sources: [nepp-crack-teverovsky], evidence: {page: production-test-and-screening-mlcc, quote: "| C-SAM | 100% for MIL-PRF-123; screen for M32535 T-case ≥0805 |"}}
+  - {id: claim.test.csam_resolution, type: Claim, about: test.csam, grade: peer_reviewed,
+     value_text: "resolves gaps down to ~0.1 µm", value: {nominal: 0.1, unit: µm},
+     sources: [acoustic-microscopy-tight-delaminations-mlcc], evidence: {page: mlcc-failure-analysis-techniques, quote: "Resolves gaps down to ~0.1 µm"}}
+
+# Cross-cutting nodes this file needs but does not own (first declaration of an id wins; consolidate into concepts.yaml).
+edges:
+  # ---------------------------------------------------------------- where parameters live
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.cu_content, extracted_by: manual}
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.frit_content, extracted_by: manual}
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.frit_softening_point, extracted_by: manual}
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.oxide_additive_content, extracted_by: manual}
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.band_width, extracted_by: manual}
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.band_width_ratio, extracted_by: manual}
+  - {from: substep.termination_plating.dry, rel: has_param, to: param.termination_plating.dry_temperature, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.burnout_temperature, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.firing_temperature, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.firing_time, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.firing_o2, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.cu_thickness, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.glass_cu_ratio, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.glass_area_fraction, extracted_by: manual}
+  - {from: substep.termination_plating.conductive_resin_layer, rel: has_param, to: param.termination_plating.resin_thickness, extracted_by: manual}
+  - {from: substep.termination_plating.conductive_resin_layer, rel: has_param, to: param.termination_plating.resin_cure_temperature, extracted_by: manual}
+  - {from: substep.termination_plating.ni_sn_plating, rel: has_param, to: param.plating.ni_thickness, extracted_by: manual}
+  - {from: substep.termination_plating.ni_sn_plating, rel: has_param, to: param.plating.sn_thickness, extracted_by: manual}
+  - {from: substep.test_sort.deaging_bake, rel: has_param, to: param.test.deaging_temperature, extracted_by: manual}
+  - {from: substep.test_sort.deaging_bake, rel: has_param, to: param.test.deaging_time, extracted_by: manual}
+  - {from: substep.test_sort.deaging_bake, rel: has_param, to: param.test.deaging_rest_time, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.aging_reference_time, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.c_frequency, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.ac_level, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.meter_source_impedance, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.df_limit, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.ir_voltage_ratio, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.ir_charge_time, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.ir_limit, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.dwv_ratio, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.dwv_time, extracted_by: manual}
+  - {from: substep.test_sort.high_rel_screens, rel: has_param, to: param.test.bi_voltage_ratio, extracted_by: manual}
+  - {from: substep.test_sort.high_rel_screens, rel: has_param, to: param.test.bi_temperature, extracted_by: manual}
+  - {from: substep.test_sort.high_rel_screens, rel: has_param, to: param.test.bi_time, extracted_by: manual}
+  - {from: substep.test_sort.high_rel_screens, rel: has_param, to: param.test.bi_pda, extracted_by: manual}
+
+  # ---------------------------------------------------------------- how quantities are measured
+  - {from: param.plating.ni_thickness, rel: measured_by, to: meas.plating.thickness_xrf, extracted_by: manual}
+  - {from: param.plating.sn_thickness, rel: measured_by, to: meas.plating.thickness_xrf, extracted_by: manual}
+  - {from: prop.capacitance, rel: measured_by, to: meas.test.capacitance_120hz, extracted_by: manual}
+  - {from: prop.capacitance, rel: measured_by, to: meas.test.capacitance_low_level, extracted_by: manual}
+  - {from: prop.capacitance, rel: measured_by, to: meas.test.capacitance_1mhz, extracted_by: manual}
+  - {from: prop.capacitance, rel: measured_by, to: meas.test.capacitance_class1_1mhz, extracted_by: manual}
+  - {from: prop.capacitance, rel: measured_by, to: meas.test.capacitance_class1_1khz, extracted_by: manual}
+  - {from: prop.dissipation_factor, rel: measured_by, to: meas.test.capacitance, extracted_by: manual}
+  - {from: prop.dissipation_factor, rel: measured_by, to: meas.test.capacitance_120hz, extracted_by: manual}
+  - {from: prop.dissipation_factor, rel: measured_by, to: meas.test.capacitance_low_level, extracted_by: manual}
+  - {from: prop.dissipation_factor, rel: measured_by, to: meas.test.capacitance_1mhz, extracted_by: manual}
+  - {from: prop.dissipation_factor, rel: measured_by, to: meas.test.capacitance_class1_1mhz, extracted_by: manual}
+  - {from: prop.dissipation_factor, rel: measured_by, to: meas.test.capacitance_class1_1khz, extracted_by: manual}
+  - {from: prop.insulation_resistance, rel: measured_by, to: meas.test.ir_screen, extracted_by: manual}
+  - {from: prop.insulation_resistance, rel: measured_by, to: meas.test.ir_long_electrification, extracted_by: manual}
+
+  # ---------------------------------------------------------------- equipment
+  - {from: substep.termination_plating.cu_paste_dip, rel: uses_equipment, to: equip.termination_plating.dip_carrier, extracted_by: manual}
+  - {from: substep.termination_plating.dry, rel: uses_equipment, to: equip.termination_plating.dryer, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: uses_equipment, to: equip.termination_plating.firing_furnace, extracted_by: manual}
+  - {from: substep.termination_plating.conductive_resin_layer, rel: uses_equipment, to: equip.termination_plating.resin_cure_oven, extracted_by: manual}
+  - {from: substep.termination_plating.ni_sn_plating, rel: uses_equipment, to: equip.plating.barrel_line, extracted_by: manual}
+  - {from: substep.termination_plating.plating_check, rel: uses_equipment, to: equip.plating.xrf_gauge, extracted_by: manual}
+  - {from: substep.termination_plating.plating_check, rel: uses_equipment, to: equip.plating.solder_pot, extracted_by: manual}
+  - {from: meas.plating.thickness_xrf, rel: uses_equipment, to: equip.plating.xrf_gauge, extracted_by: manual}
+  - {from: substep.test_sort.deaging_bake, rel: uses_equipment, to: equip.test.deaging_oven, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: uses_equipment, to: equip.test.rotary_handler, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: uses_equipment, to: equip.test.lcr_meter, extracted_by: manual}
+  - {from: substep.test_sort.electrical_test_binning, rel: uses_equipment, to: equip.test.smu, extracted_by: manual}
+  - {from: substep.test_sort.visual_inspection, rel: uses_equipment, to: equip.test.aoi_system, extracted_by: manual}
+  - {from: substep.test_sort.high_rel_screens, rel: uses_equipment, to: equip.test.burn_in_oven, extracted_by: manual}
+  - {from: substep.test_sort.high_rel_screens, rel: uses_equipment, to: equip.test.acoustic_microscope, extracted_by: manual}
+  - {from: meas.test.capacitance, rel: uses_equipment, to: equip.test.lcr_meter, extracted_by: manual}
+  - {from: meas.test.capacitance_120hz, rel: uses_equipment, to: equip.test.lcr_meter, extracted_by: manual}
+  - {from: meas.test.capacitance_low_level, rel: uses_equipment, to: equip.test.lcr_meter, extracted_by: manual}
+  - {from: meas.test.capacitance_1mhz, rel: uses_equipment, to: equip.test.lcr_meter, extracted_by: manual}
+  - {from: meas.test.capacitance_class1_1mhz, rel: uses_equipment, to: equip.test.lcr_meter, extracted_by: manual}
+  - {from: meas.test.capacitance_class1_1khz, rel: uses_equipment, to: equip.test.lcr_meter, extracted_by: manual}
+  - {from: meas.test.ir, rel: uses_equipment, to: equip.test.smu, extracted_by: manual}
+  - {from: meas.test.ir_screen, rel: uses_equipment, to: equip.test.smu, extracted_by: manual}
+  - {from: meas.test.flash, rel: uses_equipment, to: equip.test.rotary_handler, extracted_by: manual}
+  - {from: meas.test.visual_aoi, rel: uses_equipment, to: equip.test.aoi_system, extracted_by: manual}
+
+  # ---------------------------------------------------------------- measurement-condition influences
+  - {from: param.test.meter_source_impedance, rel: propagates_to, to: param.test.ac_level, sign: "-", extracted_by: manual,
+     formula: "V_part = V_set · |Z_C| / |Z_C + Z_source|", note: "only with automatic level control off",
+     evidence: {page: mlcc-measurement-conditions, quote: "A 10 µF part is 16 Ω at 1 kHz; behind a 20 Ω source it sees ≈ 0.62 V instead of 1 V"}}
+  - {from: param.test.ac_level, rel: affects, to: prop.capacitance, sign: "+", extracted_by: manual,
+     note: "Class 2 reading, up to ~0.5–1 Vrms; C falls again at higher AC (ac-voltage-coefficient-mlcc)",
+     evidence: {page: mlcc-measurement-conditions, quote: "Because Class 2 capacitance rises with AC level"}}
+  - {from: param.test.ac_level, rel: affects, to: prop.dissipation_factor, sign: "+", extracted_by: manual, note: Class 2,
+     evidence: {page: dissipation-factor, quote: "DF rises with AC drive amplitude in Class II"}}
+  - {from: param.test.deaging_rest_time, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     note: "Class 2; logarithmic decay from the last heat above T_C", formula: "C(t) ∝ 1 − k·log10(t)",
+     evidence: {page: mlcc-measurement-conditions, quote: "Class 2 capacitance decays logarithmically after the last heat above the Curie point"}}
+
+  # ---------------------------------------------------------------- termination process -> defects
+  - {from: substep.termination_plating.cu_paste_dip, rel: can_induce, to: fail.termination_plating.poor_coverage, extracted_by: manual,
+     evidence: {page: mlcc-manufacturing-process, quote: "| Termination | poor coverage | open termination, dropped chips |"}}
+  - {from: fail.termination_plating.poor_coverage, rel: can_induce, to: fail.open, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Cu paste not fully wetting the dielectric/electrode tab — open circuit"}}
+  - {from: param.termination_plating.firing_temperature, rel: affects, to: fail.termination_plating.connection_defect, sign: "+", extracted_by: manual,
+     note: "above ~750 °C for the [us8941971] paste",
+     evidence: {page: termination-and-plating, quote: "≤750 °C to avoid connection defects with inner electrodes"}}
+  - {from: param.termination_plating.frit_content, rel: affects, to: fail.termination_plating.porous_film, sign: "-", extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Too little frit gives a porous film that lets plating solution in and degrades IR."}}
+  - {from: param.termination_plating.frit_content, rel: affects, to: fail.termination_plating.glass_rise, sign: "+", extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Too much frit makes glass rise to the surface and causes plating defects."}}
+  - {from: param.termination_plating.oxide_additive_content, rel: affects, to: fail.termination_plating.glass_rise, sign: "-", extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "oxide additive 0.1–10 wt% to stop glass rising to the surface"}}
+  - {from: fail.termination_plating.porous_film, rel: can_induce, to: fail.plating.solution_ingress, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Too little frit gives a porous film that lets plating solution in and degrades IR."}}
+  - {from: fail.termination_plating.glass_rise, rel: can_induce, to: fail.plating.plating_defect, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Too much frit makes glass rise to the surface and causes plating defects."}}
+  - {from: param.termination_plating.glass_area_fraction, rel: can_induce, to: fail.plating.plating_defect, extracted_by: manual,
+     note: "90 % vs a 35–80 % window",
+     evidence: {page: termination-and-plating, quote: "Glass area of 90% gave 184 plating defects per 2000 parts"}}
+  - {from: param.termination_plating.glass_cu_ratio, rel: affects, to: fail.ir_degradation, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "two-point comparison (2.1 vs 0.3); window 0.4–2.0. Too little frit also degrades IR via porosity",
+     evidence: {page: termination-and-plating, quote: "In one test, glass/Cu = 2.1 produced 726 IR failures per 10,000, against 2 per 10,000 at 0.3"}}
+  - {from: param.termination_plating.cu_thickness, rel: affects, to: fail.plating.solution_ingress, sign: "-", extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Thin or porous termination, especially at corners where the dipped film is thinnest → IR degradation"}}
+  - {from: fail.plating.solution_ingress, rel: can_induce, to: fail.ir_degradation, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Thin or porous termination, especially at corners where the dipped film is thinnest → IR degradation"}}
+  - {from: param.termination_plating.band_width, rel: can_induce, to: fail.termination_plating.band_width_defect, extracted_by: manual,
+     note: "non-monotone: both oversized and undersized bands fail",
+     evidence: {page: termination-and-plating, quote: "Oversized bands → pick-up and tombstone defects; undersized bands → weak adhesion"}}
+  - {from: fail.termination_plating.band_width_defect, rel: mitigated_by, to: mitig.termination_plating.si_f_coating, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "A Si/F surface coating held the band ratio at 1.0–1.12 (1608)"}}
+
+  # ---------------------------------------------------------------- plating -> defects
+  - {from: substep.termination_plating.ni_sn_plating, rel: can_induce, to: fail.plating.hydrogen_uptake, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "H from Ni/Sn electroplating diffuses into the ceramic"}}
+  - {from: substep.termination_plating.ni_sn_plating, rel: can_induce, to: fail.plating.plating_crack, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Improper plating chemistry → cracked Ni/Sn layers admit moisture"}}
+  - {from: fail.plating.hydrogen_uptake, rel: can_induce, to: fail.plating.termination_delamination, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "NASA links thick Ni to termination delamination via the CTE mismatch (Ni 13.4 vs ceramic ~9.6 ppm/K) and plating hydrogen"}}
+  - {from: fail.plating.hydrogen_uptake, rel: can_induce, to: fail.delamination, extracted_by: manual, note: PME parts,
+     evidence: {page: termination-and-plating, quote: "In PME parts H reduces PdO → delamination"}}
+  - {from: param.plating.ni_thickness, rel: affects, to: fail.plating.termination_delamination, sign: "+", extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Treat 2–10 µm as the observed range, with the thick end implicated in cracking."}}
+  - {from: param.plating.ni_thickness, rel: affects, to: fail.solder_leaching, sign: "-", extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Excessive reflow heating → Cu termination dissolves into solder; Ni barrier insufficient or porous"}}
+  - {from: step.termination_plating, rel: can_induce, to: fail.poor_solderability, extracted_by: manual,
+     evidence: {page: mlcc-manufacturing-process, quote: "| Plating | porosity, H uptake, thick Ni | solderability fail, humidity ingress, termination delamination |"}}
+  - {from: fail.plating.termination_delamination, rel: broader, to: fail.delamination, extracted_by: manual}
+  - {from: fail.solder_leaching, rel: mitigated_by, to: mitig.plating.ni_barrier, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "prevents Sn-Cu intermetallic & solder-leaching"}}
+  - {from: fail.imc_embrittlement, rel: mitigated_by, to: mitig.plating.ni_barrier, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Ni is a slow-diffusion barrier that limits Cu-Sn IMC growth"}}
+  - {from: fail.tin_whisker, rel: mitigated_by, to: mitig.plating.snpb_finish, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "mitigated by SnPb (legacy) or Sn-matte + post-anneal"}}
+  - {from: fail.tin_whisker, rel: mitigated_by, to: mitig.plating.matte_sn_anneal, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "mitigated by SnPb (legacy) or Sn-matte + post-anneal"}}
+
+  # ---------------------------------------------------------------- screening as detection
+  - {from: fail.crack, rel: detected_by, to: meas.test.ir_long_electrification, extracted_by: manual,
+     evidence: {page: production-test-and-screening-mlcc, quote: "Long electrification (≥1000 s) and current monitoring during BI work far better"}}
+  - {from: fail.crack, rel: detected_by, to: test.burn_in, extracted_by: manual, note: "only with current monitoring during BI",
+     evidence: {page: production-test-and-screening-mlcc, quote: "Cracked parts can pass BI without shorting, unless current is monitored"}}
+  - {from: fail.crack, rel: detected_by, to: meas.test.flash, extracted_by: manual, note: "weak: ~20 % of gross defects fail DWV",
+     evidence: {page: production-test-and-screening-mlcc, quote: "Only ~20% of grossly defective parts failed DWV."}}
+  - {from: fail.ir_degradation, rel: detected_by, to: meas.test.ir_screen, extracted_by: manual,
+     evidence: {page: production-test-and-screening-mlcc, quote: "a 3σ out-of-family rule works because lot leakage is tight"}}
+  - {from: fail.ir_degradation, rel: detected_by, to: test.burn_in, extracted_by: manual,
+     evidence: {page: production-test-and-screening-mlcc, quote: "end current < 10 nA or < 150% of the 1 h value"}}
+  - {from: fail.delamination, rel: detected_by, to: test.csam, extracted_by: manual,
+     evidence: {page: mlcc-failure-analysis-techniques, quote: "The preferred method for delamination detection"}}
+  - {from: fail.poor_solderability, rel: detected_by, to: test.solderability, extracted_by: manual,
+     evidence: {page: mlcc-process-substeps-and-equipment, quote: "| Plating check | XRF thickness gauge, solder-pot test |"}}
+  - {from: fail.tin_whisker, rel: detected_by, to: test.tin_whisker, extracted_by: manual,
+     evidence: {page: humidity-reliability-mlcc, quote: "Tests: JESD201 / JESD22-A121"}}
+  - {from: std.mil_prf_123, rel: defines, to: test.burn_in, extracted_by: manual}
+  - {from: std.mil_prf_123, rel: defines, to: test.csam, extracted_by: manual}
+  - {from: std.mil_prf_32535, rel: defines, to: test.burn_in, extracted_by: manual}
+  - {from: std.mil_prf_32535, rel: defines, to: test.csam, extracted_by: manual}
+
+  # ---------------------------------------------------------------- generic hierarchy (crack types -> generic crack)
+  - {from: fail.flex_crack, rel: broader, to: fail.crack, extracted_by: manual}
+  - {from: fail.thermal_shock_crack, rel: broader, to: fail.crack, extracted_by: manual}
+
+  # ---------------------------------------------------------------- contradictions
+  - {from: claim.plating.ni_thickness_training, rel: contradicts, to: claim.plating.ni_thickness_patent, extracted_by: manual,
+     note: "unresolved; no source gives a production optimum (termination-and-plating callout)"}
+  - {from: claim.plating.ni_thickness_training, rel: contradicts, to: claim.plating.ni_thickness_failed_lot, extracted_by: manual,
+     note: "unresolved; 2–10 µm observed range"}
+  - {from: claim.plating.whisker_immunity_vendor, rel: contradicts, to: claim.plating.whisker_observed, extracted_by: manual,
+     note: "unresolved; no post-2004 data in the corpus"}
+  - {from: claim.test.ac_level_lowv_iec, rel: contradicts, to: claim.test.ac_level_lowv_vendor, extracted_by: manual,
+     note: "unresolved: IEC/Murata 0.5 Vrms vs Samsung/TDK 1.0 Vrms for ≤ 10 µF, ≤ 6.3 V; compare vendors only at the same level"}
+  - {from: claim.test.c_class2_small_1mhz, rel: contradicts, to: claim.test.c_class2_small_1khz_2011, extracted_by: manual,
+     note: "unresolved which IEC edition Hioki reproduces"}
+  - {from: claim.test.deaging_iec, rel: contradicts, to: claim.test.deaging_vendor, extracted_by: manual,
+     note: "IEC default (upper category T, 85 °C for X5R) is below the Curie point; vendors use 125–150 °C"}
+  - {from: claim.test.ac_level_standard_0v5, rel: contradicts, to: claim.test.class2_c_condition, extracted_by: manual,
+     note: "not flagged in the wiki: ac-voltage-coefficient-mlcc gives 0.5 Vrms as the EIA-198-1F condition; mlcc-measurement-conditions and production-test pages give 1.0 ± 0.2 Vrms for ≤ 10 µF"}
+  - {from: claim.test.handler_bins_older, rel: contradicts, to: claim.test.handler_bins, extracted_by: manual,
+     note: "bin counts differ between handler generations; older layout unverified"}
+  - {from: claim.test.bi_voltage_nasa_bme, rel: contradicts, to: claim.test.bi_voltage_mil, extracted_by: manual,
+     note: "2 × U_R (MIL, ESCC) vs 4 × U_R (NASA BME plan); high-voltage stress can create failure modes absent at use voltage"}
+
+gaps:
+  - "Plating current density and plating time (barrel Ni / Sn): no values in the corpus (research notes: 'no current barrel-plating parameters'); current density also needs a unit (A/dm²) that schema/node_types.yaml lacks. Not modelled."
+  - "Units missing from schema: s (DWV dwell, IR charge time are stored in min), mA / nA (charge-current limit, BI leakage criterion kept as claim text), ppm (O2 stored as atm), MΩ·µF (R·C IR limit kept as claim text), Hz / MHz (frequency stored as kHz), dB."
+  - "Conductive-resin (soft) layer thickness: no value in the corpus (research notes: 'no flex-termination thickness')."
+  - "Band width in µm: no values (research notes: 'No band-width values in µm')."
+  - "Soft termination flattens f_AC(V_AC) and lowers SPL: Mitigation -> Property has no relation in schema (affects needs ParameterDef/Material). Candidate: a ParameterDef 'termination type' (soft | standard) affecting prop.ac_voltage_coefficient."
+  - "tan δ = ω·R_s·C links prop.dissipation_factor and prop.esr; no Property -> Property relation in schema."
+  - "Measurement frequency changes the C and DF reading (dissipation-factor: 'very different DF at different test frequencies') but no sign is given; param.test.c_frequency has no influence edge."
+  - "De-aging temperature below the Curie point (e.g. 85 °C for X5R) may not fully de-age (inference in [dr-01]); implies param.test.deaging_temperature -> prop.capacitance, not stated as a relation."
+  - "Burn-in voltage: high-voltage BI raises infant-mortality failures and can create failure modes absent at use voltage; direction of param.test.bi_voltage_ratio -> failure rate not stated as a monotone relation."
+  - "Capacitance check / DF poorly detect cracks (only ~15 % DF shift); short-time IR detects cracks poorly; recorded as claims, not detected_by edges."
+  - "Visual / AOI inspection presumably catches band-width defects and termination voids (it checks dimensions and shape), not stated."
+  - "Termination void / poor coverage presumably detected by the capacitance (open) check at sort; not stated."
+  - "Glass/Cu ratio is set by frit content and firing (frit_content -> glass_cu_ratio) but the wiki states no relation."
+  - "Plating crack admits moisture -> humidity / IR failure path; the wiki gives no target failure ('admit moisture' only)."
+  - "Inline sort reads each chip at an unknown point on its aging curve (after termination firing / plating bake); how factories reconcile this with the de-aged spec value is an open question on production-test-and-screening-mlcc."
+  - "Three capacitance definitions: LCR meters report C_local (dQ/dV); C_total and C_large are not measured at sort. No separate measurement items were created; meas.test.capacitance* definitions note the small-signal reading."
+  - "Production IR soak and flash dwell per part, AOI defect classes and escape rates, PAT for automotive lines: no vendor source (open questions on production-test-and-screening-mlcc)."
+  - "Space-grade flow adds hot-solder dip, second sort, Group A and periodic QCI [murata-space-2019]; not modelled as separate tests."
+  - "Sn whiskers can short adjacent terminations; no generic short-circuit FailureMode exists yet, so no can_induce edge was added."

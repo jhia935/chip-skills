@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MLCC KG 뷰어</title>
-<meta name="claude:search" content="Interactive viewer for an MLCC (multilayer ceramic capacitor) knowledge graph. A column map traces how process parameters such as sheet thickness and shrinkage drive capacitance, DC-bias loss and failure modes, with signed arrows; a force-directed view shows every wiki page and part. Click a node to see its definition, aliases in English and Korean, literature claims with evidence quotes, and its upstream chain.">
+<meta name="claude:search" content="Interactive viewer for an MLCC (multilayer ceramic capacitor) knowledge graph. A column map focused on the selected node traces how process, composition and dielectric-physics parameters drive capacitance, TCC, DC-bias loss and failure modes, with signed arrows; a force-directed view shows every wiki page and part. Click a node to see its definition, aliases in English and Korean, literature claims with evidence quotes, and its upstream chain.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -116,11 +116,13 @@ q{display:block;color:var(--mute);font-size:13px;margin-top:3px;quotes:"“" "�
     <span><i style="border-color:var(--rule)"></i>소속 · 측정</span>
   </div>
   <div class="opts" id="optMap">
+    <label><input type="checkbox" id="allNodes"> 모든 노드</label>
     <label><input type="checkbox" id="allSub"> 세부 공정 전체</label>
   </div>
   <div class="opts" id="optFull" hidden>
     <label><input type="checkbox" id="showWiki" checked> 위키 페이지</label>
     <label><input type="checkbox" id="showParts" checked> 부품</label>
+    <label><input type="checkbox" id="showClaims"> 문헌 값</label>
   </div>
 </div>
 <main>
@@ -188,12 +190,14 @@ function edgeStyle(e) {
   return {c: 'var(--rule)', w: 1.2, d: ''};
 }
 function drawMap() {
-  const all = document.getElementById('allSub').checked;
+  const all = document.getElementById('allSub').checked, every = document.getElementById('allNodes').checked;
+  const focus = every ? null : litSet();
   const cols = COLS.map(() => []);
   N.forEach((n, i) => {
     const c = colOf(n);
     if (c < 0) return;
-    if (c === 1 && !all && !outE[i].some(e => e.r !== 'part_of' && e.r !== 'precedes')) return;
+    if (focus && c > 0 && !focus.has(i) && !(c === 1 && all)) return;
+    if (c === 1 && !all && !focus && !outE[i].some(e => e.r !== 'part_of' && e.r !== 'precedes')) return;
     cols[c].push(i);
   });
   // process steps in line order: follow precedes from the step nobody precedes; unlinked steps go last
@@ -248,12 +252,18 @@ function litSet() {
   const s = new Set([sel]);
   walk(sel, true).forEach(r => s.add(r.j));
   walk(sel, false).forEach(r => s.add(r.j));
-  [...s].forEach(i => { [...outE[i], ...inE[i]].forEach(e => { if (STR.has(e.r) || REM.has(e.r)) { if (e.a === sel || e.b === sel || (s.has(e.a) && STR.has(e.r))) { s.add(e.a); s.add(e.b); } } }); });
+  for (const i of [...s]) {
+    inE[i].forEach(e => { if (e.r === 'has_param') s.add(e.a); });
+    outE[i].forEach(e => { if (e.r === 'measured_by') s.add(e.b); });
+  }
+  for (const i of [...s]) outE[i].forEach(e => { if (e.r === 'part_of' && N[i].t === 'SubStep') s.add(e.b); });
+  [...outE[sel], ...inE[sel]].forEach(e => { if (STR.has(e.r) || REM.has(e.r) || e.r === 'broader' || e.r === 'causes') { s.add(e.a); s.add(e.b); } });
   return s;
 }
 svg.addEventListener('click', ev => { const g = ev.target.closest('.n'); if (g) select(+g.dataset.i); });
 svg.addEventListener('keydown', ev => { const g = ev.target.closest('.n'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); select(+g.dataset.i); } });
 document.getElementById('allSub').addEventListener('change', drawMap);
+document.getElementById('allNodes').addEventListener('change', drawMap);
 
 /* ---------- full graph (canvas force layout) ---------- */
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -263,7 +273,7 @@ N.forEach((n, i) => { const a = rnd() * 6.283, r = 60 + rnd() * 260; X[i] = Math
 const deg = N.map((_, i) => outE[i].length + inE[i].length + mOut[i].length + mIn[i].length);
 let alpha = 1, sc = 1, ox = 0, oy = 0, hov = -1, running = false, laid = false;
 const PRODUCT = new Set(['Part', 'Series', 'Company', 'DielectricClass']);
-const visible = i => (N[i].t !== 'WikiPage' || document.getElementById('showWiki').checked) && (!PRODUCT.has(N[i].t) || document.getElementById('showParts').checked);
+const visible = i => (N[i].t !== 'WikiPage' || document.getElementById('showWiki').checked) && (!PRODUCT.has(N[i].t) || document.getElementById('showParts').checked) && (N[i].t !== 'Claim' || document.getElementById('showClaims').checked);
 function links() {
   const L = [];
   if (document.getElementById('showWiki').checked) { D.mentions.forEach(([a, b]) => L.push([a, b, 0])); D.desc.forEach(([a, b]) => { if (visible(a)) L.push([a, b, 2]); }); }
@@ -354,7 +364,7 @@ function pick(e) { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left
 document.getElementById('zIn').onclick = () => zoomAt(1.3, cv.clientWidth / 2, cv.clientHeight / 2);
 document.getElementById('zOut').onclick = () => zoomAt(1 / 1.3, cv.clientWidth / 2, cv.clientHeight / 2);
 document.getElementById('zFit').onclick = () => { fit(); drawFull(); };
-['showWiki', 'showParts'].forEach(id => document.getElementById(id).addEventListener('change', startSim));
+['showWiki', 'showParts', 'showClaims'].forEach(id => document.getElementById(id).addEventListener('change', startSim));
 function centerOn(i) { if (!visible(i)) return; ox = -X[i] * sc; oy = -Y[i] * sc; }
 
 /* ---------- detail panel ---------- */
@@ -375,7 +385,7 @@ function renderDet() {
   const claims = inE[sel].filter(e => e.r === 'about').map(e => N[e.a]);
   if (claims.length) h += `<h3>문헌 값 (Claim)</h3>` + claims.map(c => `<div class="claim ${esc(c.d.grade)}"><b>${esc(c.d.value_text)}</b> <span class="chip ${c.d.grade === 'superseded' ? 'bad' : ''}">${esc(c.d.grade)}</span><span class="note">${esc((c.d.sources || []).join(', '))}</span>${c.d.evidence ? `<q>${esc(c.d.evidence.quote)}</q><span class="note">${esc(c.d.evidence.page || c.d.evidence.file)}</span>` : ''}</div>`).join('');
   const up = walk(sel, true), dn = walk(sel, false);
-  const tree = (rows, arrow) => `<div class="tree">${rows.map(r => `<div style="padding-left:${r.depth * 16}px">${arrow} ${r.net === '?' ? '' : sg(r.net)}<button data-i="${r.j}">${esc(N[r.j].l)}</button>${r.cyc ? ' (순환)' : ''}</div>`).join('')}</div>`;
+  const tree = (rows, arrow) => `<div class="tree">${rows.map(r => `<div style="padding-left:${r.depth * 16}px">${arrow} ${r.net === '?' ? '' : sg(r.net)}<button data-i="${r.j}">${esc(N[r.j].l)}</button>${r.cyc ? ' <span class="note">(위에 나옴)</span>' : ''}</div>`).join('')}</div>`;
   if (up.length) h += `<h3>상류: 무엇이 이것을 움직이나 (순 부호)</h3>` + tree(up, '←');
   if (dn.length) h += `<h3>하류: 이것이 움직이는 것</h3>` + tree(dn, '→');
   const grp = (list, names, end) => { const g = {}; list.filter(e => e.r !== 'about').forEach(e => (g[e.r] ||= []).push(e)); return Object.entries(g).map(([r, es]) => `<div class="rel">${esc(names[r] || r)}</div>` + es.map(e => lnk(end(e), [e.x.sign ? (e.x.sign === '+' ? '+' : '−') : '', e.x.formula || ''].filter(Boolean).map(esc).join(' · ')) + (e.x.evidence ? `<q>${esc(e.x.evidence.quote)}</q>` : '')).join('')).join(''); };

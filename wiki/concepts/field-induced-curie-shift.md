@@ -2,7 +2,7 @@
 title: Field-Induced Curie Temperature Shift
 type: concept
 created: 2026-05-27
-updated: 2026-11-10
+updated: 2026-12-08
 sources:
   - dulkin-roth-2020-batio3-curie-shift.md
   - lim-cho-2010-batio3-mlcc-field-induced.md
@@ -30,20 +30,24 @@ Both effects come from the same Landau-type free-energy expansion: a positive (o
 | Acoustic emission | +1.5 °C/(kV/cm) | E ≤ 2 kV/cm, linear |
 | Electrocaloric | +0.85 °C/(kV/cm) avg | E ≤ 10 kV/cm, nonlinear |
 
-**MLCC engineering rule of thumb**:
+**Low-field slope** (single crystals):
 
 $$
-\frac{\Delta T_C}{\Delta E} \;\approx\; +1.3 \;\frac{\text{°C}}{\text{kV/cm}} \;=\; +130 \;\frac{\text{mK}}{\text{V/µm}}
+\frac{\Delta T_C}{\Delta E} \;\approx\; +1.3 \;\frac{\text{°C}}{\text{kV/cm}} \;=\; +13 \;\frac{\text{°C}}{\text{V/µm}} \qquad (E \lesssim 1\ \text{V/µm})
 $$
 
-For typical MLCC operating fields:
+> [!warning] Correction (2026-12-08)
+> Earlier revisions converted this as `+130 mK/(V/µm)` and called the shift negligible. Since 1 V/µm = 10 kV/cm, the slope is **+13 °C per V/µm**, 100× larger. The single-crystal data only reach 2–12 kV/cm (0.2–1.2 V/µm) and are already nonlinear at the top of that range, so the slope must not be extrapolated linearly to MLCC operating fields (5–20 V/µm). Found while building the knowledge graph (`kg/registry/dielectric.yaml`).
+
+What the data support at MLCC fields:
 
 | Operating field | ΔT_C |
 |---|---|
-| 1 V/µm | +130 mK (negligible) |
-| 5 V/µm | +650 mK (X7R operating field at half rated V) |
-| 10 V/µm | +1.3 K (high-CV thin-layer parts at rated V) |
-| 20 V/µm | +2.6 K (rare; deep bias derating) |
+| 0.5 V/µm (5 kV/cm) | ≈ +7 °C (inside the linear, measured range) |
+| 1 V/µm (10 kV/cm) | ≈ +9 to +13 °C (top of measured range; electrocaloric average gives the low end) |
+| 5–20 V/µm (X7R at half to full rated V, high-CV thin layers) | not given by this source; a linear extrapolation (+65 to +260 °C) is outside the measured range and not physical, since `T_C(E)` saturates |
+
+So even light bias moves a single-crystal T_C by about ten degrees. How far the broadened peak of a fine-grained core–shell X7R/X8R ceramic moves at rated field is not quantified here and has to come from measured C(T) under bias.
 
 ## Pressure–field equivalence
 
@@ -82,13 +86,13 @@ This is the structural-parameter knob that ties the academic single-crystal phys
 Combining the amplitude collapse (the `f_V` factor) and the peak shift (this concept), the [[temperature-coefficient-of-capacitance|TCC curve]] under DC bias has **two simultaneous deformations**:
 
 1. The whole `ε_r(T)` curve scales down by the factor `f_V(V_DC)` (amplitude collapse).
-2. The peak position moves to higher T by `ΔT_C ≈ +1.3 (°C/kV·cm) · E` (peak shift).
+2. The peak position moves to higher T (peak shift): about `+1.3 °C per kV/cm` (+13 °C per V/µm) at low field, saturating at higher field.
 
 The [[tcc-dc-bias-interaction|chip-sim's separable multiplicative model]] handles deformation 1 but **does not shift the peak position**. For high-CV / sub-µm-dielectric parts at high bias, this is a known source of 5–10 % underestimation of TCC excursion near T_C.
 
 Mitigations:
-- For [[x7r-dielectric|X7R]] (T_C around 120 °C, well above operating range): the shift is small relative to the distance from T_C; negligible practical impact.
-- For [[x8r-x8l-x9r-high-temperature-dielectrics|X8R / X8L]] (T_C engineered into the upper operating range): the shift is significant; the simulator should apply a +1.3 K/(V/µm) correction to the T_C parameter in its TCC model when `V_DC > 30 %` of rated.
+- For [[x7r-dielectric|X7R]] (T_C around 120 °C): the shift moves the peak further above the operating range, which changes the TCC shape near +85…+125 °C under bias. It is not negligible; size it from measured C(T) under bias.
+- For [[x8r-x8l-x9r-high-temperature-dielectrics|X8R / X8L]] (T_C engineered into the upper operating range): the shift is significant; the simulator should shift the T_C parameter in its TCC model under bias (`+13 K/(V/µm)` is the low-field slope only; above ~1 V/µm calibrate the saturating shift from measured C(T) under bias).
 - For [[y5v-z5u-class-iii-dielectric|Y5V]] (T_C in the middle of operating range): both deformations are large; the multiplicative model is unreliable; flag higher uncertainty band.
 
 ## Cross-references

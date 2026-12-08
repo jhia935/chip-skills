@@ -33,10 +33,32 @@ Python 3.9 + PyYAML only. `kg/build/` is regenerated every run and is not commit
 The real crosswalk and any measured values live in `$MLCC_DATA_DIR/kg/` and never enter this repo.
 `build.py` picks up `$MLCC_DATA_DIR/kg/crosswalk.csv` automatically, or takes `--crosswalk PATH`.
 
-## Pilot coverage (2026-12-08)
+## Coverage (2026-12-08)
 
-- Chain: binder content / blade gap -> wet -> dry sheet thickness, green density -> shrinkage -> fired
-  dielectric thickness -> capacitance, field at rated voltage -> DC-bias loss, IR degradation.
-- Board-flex design-rule area: flex crack, soft termination (and its Ag-migration side effect), layout,
-  detection tests; AEC-Q200 life-voltage contradiction (2x superseded by 1x).
+Build: 1,882 nodes, 6,628 edges (1,130 hand-authored typed edges with evidence); lint 0 errors, 0 warnings.
+Typed nodes: 786 Claims, 295 ParameterDefs, 90 FailureModes, 76 Mitigations, 41 MeasurementItems,
+37 Tests, 37 Mechanisms, 21 Models, 44 SubSteps.
+
+| Registry file | Area | Nodes / Claims / Edges |
+|---|---|---|
+| `concepts.yaml`, `substeps.yaml`, `params.yaml`, `measurements.yaml`, `claims.yaml`, `edges.yaml` | pilot chain (sheet thickness -> shrinkage -> capacitance, DC-bias, IR) and board flex; shared nodes consolidated from the topic files | — |
+| `proc_front.yaml` | powder, slurry, tape casting | 90 / 95 / 149 |
+| `proc_print_stack.yaml` | electrode printing, stacking and lamination, cutting; design-geometry parameters | 91 / 106 / 154 |
+| `proc_thermal.yaml` | binder burnout, sintering (incl. two-step), reoxidation, chamfering | 84 / 85 / 173 |
+| `proc_term_test.yaml` | termination and plating, electrical test, burn-in | 73 / 112 / 128 |
+| `rel_electrical.yaml` | breakdown, ESD, surge, self-heating, capacitance drift; life, Weibull and aging models; life and ESD tests | 94 / 141 / 128 |
+| `rel_mech_env.yaml` | board flex and placement cracks, thermal shock and cycling, soldering, humidity and migration, acoustic noise; environmental and inspection tests | 113 / 148 / 187 |
+| `dielectric.yaml` | dielectric physics: core-shell, Curie point, domain walls, size effect, DC-bias, TCC, aging | 55 / 85 / 168 |
+
+- Upstream chains (query.py `upstream`): capacitance 106 nodes, TCC 107, DC-bias loss 96,
+  IR degradation 113, short circuit 64, flex crack 12. The dielectric layer links powder and sintering
+  parameters (core size, shell thickness, dopants, grain size) through permittivity and domain-wall
+  terms to TCC, DC-bias loss and aging.
+- 49 `contradicts` edges record disagreements between wiki pages, e.g. c/a at 200 nm grains, EIA 0.5 vs
+  1.0 Vrms, Ni barrier thickness. One was a wiki arithmetic error (field-induced Curie shift given as
+  +130 mK per V/um instead of +13 degC per V/um); the wiki was corrected and the old figure is kept as
+  a superseded claim.
+- 206 non-design parameters still have no measurement item (lint INFO `unmeasured-param`).
+- Viewer: the causal map shows only the selected node's upstream/downstream chain; tick "모든 노드" for
+  the whole map. Claims are hidden in the full graph unless "문헌 값" is ticked.
 - Names are provisional; rename with `migrate.py` once real fab terms are known.

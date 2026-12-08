@@ -11,6 +11,12 @@ Chronological record of wiki operations. Newest entries first.
 
 ---
 
+## [2026-12-08] lint | Field-induced Curie shift unit correction
+
+Fixed a 100× unit error: `+1.3 °C/(kV/cm)` had been converted to `+130 mK/(V/µm)`; the correct value is `+13 °C per V/µm` (1 V/µm = 10 kV/cm), valid only at low field (≤ ~1 V/µm) because the single-crystal data stop at 2–12 kV/cm and saturate. Removed the "negligible" conclusions and the linear MLCC-field tables; added `Correction` callouts. Found while building the knowledge graph. Pages updated: [[field-induced-curie-shift]], [[tcc-dc-bias-interaction]], [[dc-bias-derating]], [[landau-devonshire-permittivity-model]], [[dulkin-roth-2020-batio3-curie-shift]], [[index]]. Older log entries keep the wrong figure as history.
+
+---
+
 ## [2026-12-08] lint | Wiki health check
 
 Found: 0 errors, 6 warnings, 4 suggestion groups (264 pages). **Auto-fixed (option 2: warnings + cross-references):** filled `importance`/`status` on 6 pages; added 57 inline links from older pages to the new design-rule pages (first unlinked mention only; capacitance-"derating factor" mentions and sintering "thermal shock" deliberately not linked to [[voltage-derating-mlcc]] / [[soldering-thermal-shock-mlcc]]). Re-run: 0 errors, 0 warnings.

@@ -110,6 +110,23 @@ A `Claim` records what a source says about a node. It is never this project's sp
 - `sources` uses the wiki's citation keys; `wiki` when the value is the wiki's own synthesis.
 - Two claims that disagree get a `contradicts` edge. The weaker or outdated one is graded `superseded`, never deleted. Every `> [!warning] Contradiction` callout in the wiki is a candidate pair.
 
+### 3.5 Granularity (detailed)
+
+The graph is built at fine granularity, because in-house data is recorded per step, per zone and per condition. Coarse concepts stay as the generic parents.
+
+- **Process defects are area-scoped**: `fail.<area>.<defect>` (`fail.tape_casting.pinhole`, `fail.lamination.delamination`, `fail.sintering.delamination`). Each links `broader` to the generic failure mode when one exists (`fail.sintering.delamination -broader-> fail.delamination`; A broader B means B is the more general concept). A process defect that can become a field failure gets `can_induce` to it (`fail.sintering.internal_void -can_induce-> fail.ir_degradation`).
+- **One parameter per controllable or measurable quantity**, not per topic: binder burnout heating rate, hold temperature, hold time and atmosphere are four `ParameterDef`s, not one "burnout profile". Split by profile segment or zone when the wiki gives separate values.
+- **One measurement item per method and condition** (`meas.test.ir_25c` vs `meas.test.ir_125c` if the wiki gives both).
+- **Mitigations are area-scoped when they are process actions** (`mitig.sintering.slow_cooling`) and global when they are part or board design choices (`mitig.soft_termination`, `mitig.flex_layout`).
+- **Every number on a page becomes a `Claim`** on the node it describes, with grade and quote.
+- Field-level properties, mechanisms, tests, models and standards are global (`prop.*`, `mech.*`, `test.*`, `model.*`, `std.*`, `fail.<name>`); check `query.py find` before creating one.
+
+### 3.6 Files and shared nodes
+
+Topic files live side by side in `registry/` (`proc_thermal.yaml`, `rel_electrical.yaml`, …); `build.py` reads them all. A file defines its own area's nodes under `nodes:`. Cross-cutting nodes it needs but does not own (a property, a generic failure mode, a test) go under `shared_nodes:`: several files may declare the same shared id, and the loader keeps the first declaration of that id and type. Consolidate shared nodes into `concepts.yaml` during review. `gaps:` (free text, not loaded) records relations the wiki implies but does not state.
+
+Set `KG_BUILD_DIR` to build into another directory (for example when several people build at once).
+
 ## 4. Adding an edge
 
 ```yaml
@@ -124,7 +141,7 @@ A `Claim` records what a source says about a node. It is never this project's sp
 |---|---|---|---|
 | `propagates_to` | ParameterDef → ParameterDef | an upstream quantity sets a downstream one (often with a formula) | yes |
 | `affects` | ParameterDef, Material → Property, FailureMode | a quantity changes a product property or failure rate | yes |
-| `can_induce` | ProcessStep, SubStep, ParameterDef, Mitigation → FailureMode | a step, setting or countermeasure can create a defect (a risk, not a slope) | no |
+| `can_induce` | ProcessStep, SubStep, ParameterDef, Mitigation, FailureMode → FailureMode | a step, setting or countermeasure can create a defect; a process defect can turn into a field failure (a risk, not a slope) | no |
 | `causes` | Mechanism → FailureMode, Property | physical mechanism behind a failure | no |
 | `mitigated_by` | FailureMode → Mitigation | countermeasure | no |
 | `detected_by` | FailureMode → Test, MeasurementItem | how the failure is found | no |
@@ -256,4 +273,6 @@ The viewer (`viewer/template.html`, baked by `viewer.py`) has a column map from 
 
 ## Change history
 
+- 2026-12-08: Topic files no longer keep `shared_nodes:` after integration; un-owned shared nodes move to `concepts.yaml`/`params.yaml` or the owning topic file. Unit list and relation domains extended (affects, causes, has_param, measured_by).
+- 2026-12-08: Added §3.5 granularity rules, §3.6 topic files and shared_nodes; can_induce may start at a FailureMode.
 - 2026-12-08: Created. Pipeline, node and edge authoring rules, evidence normalization, candidate sources, per-topic procedure, migration, private data, lint reference.

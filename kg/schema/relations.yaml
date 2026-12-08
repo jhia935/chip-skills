@@ -7,12 +7,12 @@ relations:
   part_of:        {domain: [SubStep, MeasurementItem, ParameterDef], range: [ProcessStep, SubStep]}
   precedes:       {domain: [ProcessStep, SubStep], range: [ProcessStep, SubStep]}
   uses_equipment: {domain: [SubStep, MeasurementItem], range: [Equipment]}
-  has_param:      {domain: [ProcessStep, SubStep], range: [ParameterDef]}
-  measured_by:    {domain: [ParameterDef, Property], range: [MeasurementItem]}
+  has_param:      {domain: [ProcessStep, SubStep, Model], range: [ParameterDef], note: "Model -> ParameterDef = the model's fitted coefficients (n, Ea, beta...)"}
+  measured_by:    {domain: [ParameterDef, Property, Test], range: [MeasurementItem], note: "Test -> MeasurementItem = the measurement a test reads"}
   propagates_to:  {domain: [ParameterDef], range: [ParameterDef], signed: true, note: "upstream quantity sets a downstream quantity; optional formula"}
-  affects:        {domain: [ParameterDef, Material], range: [Property, FailureMode], signed: true}
-  can_induce:     {domain: [ProcessStep, SubStep, ParameterDef, Mitigation], range: [FailureMode]}
-  causes:         {domain: [Mechanism], range: [FailureMode, Property]}
+  affects:        {domain: [ParameterDef, Material, Property, Mitigation, FailureMode], range: [Property, FailureMode, Mechanism], signed: true, note: "Property -> Property (εr -> C, ESR -> self-heating); Mitigation/FailureMode -> Property or Mechanism"}
+  can_induce:     {domain: [ProcessStep, SubStep, ParameterDef, Mitigation, FailureMode], range: [FailureMode], note: "risk link; FailureMode -> FailureMode = a process defect that can turn into a field failure"}
+  causes:         {domain: [Mechanism], range: [FailureMode, Property, Mechanism], note: "Mechanism -> Mechanism for chained physics (V_O migration -> barrier lowering)"}
   mitigated_by:   {domain: [FailureMode], range: [Mitigation]}
   detected_by:    {domain: [FailureMode], range: [Test, MeasurementItem]}
   defines:        {domain: [Standard], range: [Test]}
@@ -22,6 +22,6 @@ relations:
   about:          {domain: [Claim], range: ["*"]}
   supported_by:   {domain: [Claim], range: [Source, WikiPage]}
   contradicts:    {domain: [Claim], range: [Claim]}
-  broader:        {domain: ["*"], range: ["*"], note: "SKOS-style, for splits"}
+  broader:        {domain: ["*"], range: ["*"], note: "SKOS-style: A broader B = B is the more general concept (area-scoped defect -> generic failure mode)"}
   narrower:       {domain: ["*"], range: ["*"]}
   same_as:        {domain: ["*"], range: ["*"]}

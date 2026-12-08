@@ -2,7 +2,7 @@
 title: Landau–Devonshire Permittivity Model — the Single εᵣ(T,E,t) Surface
 type: concept
 created: 2026-06-11
-updated: 2026-06-13
+updated: 2026-12-08
 sources:
   - dulkin-roth-2020-batio3-curie-shift.md
   - fujii-trolier-mckinstry-2023-batio3-nonlinearity.md
@@ -69,7 +69,7 @@ Every coefficient drops out of this one expression:
 - **εᵣ** `= e^σ`.
 - **Curie–Weiss** (the `E=0` slice): `εᵣ(T,0)=C_cw/(T−T₀)` ⟹ `TCC = ∂σ₀/∂T = −1/(T−T₀) = −εᵣ/C_cw`. **|TCC| ∝ εᵣ** — the temperature-stability tax, quantified.
 - **Johnson tunability** (the `E`-section): `f_V = e^{σ−σ₀} = [1 + B·εᵣ(0)³·E²]^{−1/3}`. **Tunability ∝ εᵣ(0)³** — the DC-bias tax, quantified. (The simulator uses the empirical sigmoid `f_V=1/(1+(E/E₀)^p)` from [[dc-bias-derating]] instead, a calibrated fit to the same `ε(E)` decline.)
-- **The coupling is built in**: the field term carries `e^{3σ₀}=εᵣ(0,T)³ ∝ (T−T₀)⁻³`, so DC-bias loss **diverges as `T→T_C`**, and `∂/∂T` of that term is the field-induced reshaping of the TCC curve — the [[field-induced-curie-shift|+130 mK/(V/µm) Curie shift]]. The two sections rotate into each other near `T_C`, automatically.
+- **The coupling is built in**: the field term carries `e^{3σ₀}=εᵣ(0,T)³ ∝ (T−T₀)⁻³`, so DC-bias loss **diverges as `T→T_C`**, and `∂/∂T` of that term is the field-induced reshaping of the TCC curve — the [[field-induced-curie-shift|field-induced Curie shift]] (+13 °C per V/µm at low field). The two sections rotate into each other near `T_C`, automatically.
 
 ## The multiplicative model is this surface, linearised
 
@@ -105,7 +105,7 @@ Pure analytic LD is **homogeneous, single-order-parameter, mean-field** — it d
 **Punchline:** no model — LD, phase-field, or otherwise — predicts a finished multi-additive, distributed-grain MLCC's derating *from recipe alone*. The faithful representation is **measure-then-calibrate**. This is the explicit reason the [[capacitance-simulation-from-recipe-and-geometry|chip-sim]] does not compute εᵣ from LD but uses an empirical grain-size εᵣ curve + DC-bias sigmoid + a real-data calibration layer: LD fixes the *shape of the law* (one surface, three gradients); the *numbers* for a 2025 high-CV core-shell part come from fitting to real parts.
 
 ## Implications for the simulator
-- The Tier-2 model already lives on this surface in its separable form (`f_T·f_V·f_age`); the upgrade path is to carry the **cross-term** near `T_C` (the field-induced Curie shift, +130 mK/(V/µm)) rather than treat T and V_DC as orthogonal.
+- The Tier-2 model already lives on this surface in its separable form (`f_T·f_V·f_age`); the upgrade path is to carry the **cross-term** near `T_C` (the field-induced Curie shift, +13 °C per V/µm at low field, saturating above ~1 V/µm) rather than treat T and V_DC as orthogonal.
 - `(C_cw or E₀, p)`-style coefficients are per-recipe and should be **calibrated against real parts** (the same calibration philosophy the design suggester uses).
 - Above `T_C` the field collapses to `f_V≈1` (`α'→0`, [[fujii-trolier-mckinstry-2023-batio3-nonlinearity|Fujii 2023]]) — the surface flattens into the paraelectric [[c0g-npo-dielectric|C0G]] regime.
 

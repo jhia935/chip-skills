@@ -61,3 +61,16 @@ nodes:
   - {id: param.design.field_at_rated, type: ParameterDef, role: design, unit: V/µm, described_by: dc-bias-derating,
      label: Field at rated voltage, definition: "E = V_rated / d across one active layer.",
      aliases: [{term: 정격 전계, lang: ko, scope: wiki}, {term: design field, lang: en, scope: mlcc-design}]}
+  # --- consolidated from shared_nodes of the topic files (2026-12-08) ---
+  - {id: param.design.rated_voltage, type: ParameterDef, role: design, unit: V, described_by: mlcc-margin-cover-design-rules,
+     label: Rated voltage, definition: "Rated DC voltage of the part.",
+     aliases: [{term: 정격 전압, lang: ko, scope: wiki}, {term: V_rated, lang: en, scope: wiki}], status: provisional}
+  - {id: param.design.applied_voltage, type: ParameterDef, role: design, unit: V, described_by: voltage-derating-mlcc,
+     label: Applied voltage (DC + peak AC + transients), definition: "Worst-case voltage at the capacitor in the circuit: DC plus peak ripple plus transients.",
+     aliases: [{term: 인가 전압, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.design.operating_temperature, type: ParameterDef, role: design, unit: °C, described_by: voltage-derating-mlcc,
+     label: Operating (ambient) temperature, definition: "Ambient or case temperature of the part in use, before self-heating.",
+     aliases: [{term: 사용 온도, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.design.piezo_d33, type: ParameterDef, role: material, unit: "pm/V", described_by: piezoelectricity-batio3,
+     label: Piezoelectric coefficient d33, definition: "Longitudinal piezoelectric coefficient d_33 (pm/V) of the poled dielectric.",
+     aliases: [{term: 압전 계수, lang: ko, scope: wiki}, {term: d_33, lang: en, scope: wiki}], status: provisional}

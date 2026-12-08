@@ -43,9 +43,9 @@ nodes:
      aliases: [{term: 산소 공공 이동, lang: ko, scope: wiki}]}
   - {id: fail.ir_degradation, type: FailureMode, label: IR degradation, described_by: insulation-resistance, status: provisional,
      aliases: [{term: 절연저항 열화, lang: ko, scope: wiki}]}
-  - {id: fail.cast_pinhole, type: FailureMode, label: Cast-layer pinholes and thin spots, described_by: tape-casting-mlcc, status: provisional,
+  - {id: fail.tape_casting.pinhole, type: FailureMode, label: Cast-layer pinholes and thin spots, described_by: tape-casting-mlcc, status: provisional,
      aliases: [{term: 핀홀, lang: ko, scope: wiki}]}
-  - {id: fail.sheet_crack_curl, type: FailureMode, label: Green-sheet cracks and curl, described_by: tape-casting-mlcc, status: provisional,
+  - {id: fail.tape_casting.crack_curl, type: FailureMode, label: Green-sheet cracks and curl, described_by: tape-casting-mlcc, status: provisional,
      aliases: [{term: 시트 크랙·컬, lang: ko, scope: wiki}]}
   - {id: fail.delamination, type: FailureMode, label: Delamination, described_by: mlcc-delamination, status: provisional,
      aliases: [{term: 디라미네이션, lang: ko, scope: wiki}, {term: 층간 박리, lang: ko, scope: wiki}]}
@@ -71,6 +71,62 @@ nodes:
      aliases: [{term: 내습 부하 시험, lang: ko, scope: wiki}]}
   - {id: std.aec_q200, type: Standard, label: AEC-Q200, described_by: aec-q200-rev-e-2023, status: provisional}
   - {id: model.capacitance_equation, type: Model, label: "Parallel-plate capacitance C = εr·ε0·A·N/d", described_by: mlcc-capacitance-equation, status: provisional}
+  # --- consolidated from shared_nodes of the topic files (2026-12-08) ---
+  - {id: std.eia_198, type: Standard, label: EIA RS-198 / EIA-198 dielectric classification, described_by: eia-rs-198-dielectric-classes, status: provisional,
+     aliases: [{term: EIA 유전체 분류, lang: ko, scope: wiki}, {term: EIA RS-198, lang: en, scope: wiki}]}
+  - {id: prop.dissipation_factor, type: Property, label: Dissipation factor (tan δ), described_by: dissipation-factor,
+     aliases: [{term: 유전손실, lang: ko, scope: wiki}, {term: tan δ, lang: en, scope: wiki}]}
+  - {id: fail.abnormal_grain_growth, type: FailureMode, label: Abnormal (discontinuous) grain growth, described_by: grain-growth-dopant-pinning,
+     aliases: [{term: 이상 입성장, lang: ko, scope: wiki}, {term: AGG, lang: en, scope: wiki}]}
+  - {id: fail.electrode_discontinuity, type: FailureMode, label: Inner-electrode discontinuity, described_by: ni-batio3-cosintering-interface, status: provisional,
+     aliases: [{term: 전극 끊김, lang: ko, scope: wiki}, {term: 전극 연결성 저하, lang: ko, scope: wiki}, {term: electrode break-up, lang: en, scope: wiki}]}
+  - {id: prop.ac_voltage_coefficient, type: Property, label: AC voltage coefficient of capacitance, described_by: ac-voltage-coefficient-mlcc, status: provisional,
+     aliases: [{term: AC 전압 계수, lang: ko, scope: wiki}, {term: f_AC, lang: en, scope: wiki}, {term: ACC, lang: en, scope: wiki}]}
+  - {id: fail.solder_leaching, type: FailureMode, label: Solder leaching of the termination, described_by: termination-and-plating, status: provisional,
+     aliases: [{term: 솔더 침식, lang: ko, scope: wiki}, {term: leaching, lang: en, scope: wiki}]}
+  - {id: fail.imc_embrittlement, type: FailureMode, label: Sn-Cu intermetallic embrittlement of the joint, described_by: termination-and-plating, status: provisional,
+     aliases: [{term: 금속간화합물 취화, lang: ko, scope: wiki}]}
+  - {id: fail.poor_solderability, type: FailureMode, label: Poor solderability / dewetting, described_by: termination-and-plating, status: provisional,
+     aliases: [{term: 납땜성 불량, lang: ko, scope: wiki}, {term: dewetting, lang: en, scope: wiki}]}
+  - {id: test.burn_in, type: Test, label: Voltage conditioning / burn-in, described_by: production-test-and-screening-mlcc, status: provisional,
+     aliases: [{term: 번인, lang: ko, scope: wiki}, {term: voltage conditioning, lang: en, scope: wiki}]}
+  - {id: test.solderability, type: Test, label: Solderability (solder-pot) test, described_by: termination-and-plating, status: provisional,
+     aliases: [{term: 납땜성 시험, lang: ko, scope: wiki}]}
+  - {id: std.mil_prf_123, type: Standard, label: MIL-PRF-123, described_by: mil-prf-123-spec, status: provisional}
+  - {id: std.mil_prf_32535, type: Standard, label: MIL-PRF-32535, described_by: mil-prf-32535-spec, status: provisional}
+  - {id: mech.interfacial_liquid_alloy, type: Mechanism, label: "(Ni,Ba,Ti) interfacial liquid alloy film", described_by: ni-batio3-cosintering-interface, status: provisional,
+     aliases: [{term: 계면 액상 합금, lang: ko, scope: wiki}]}
+  - {id: mech.rayleigh_plateau_instability, type: Mechanism, label: Rayleigh-Plateau electrode break-up, described_by: ni-batio3-cosintering-interface, status: provisional,
+     aliases: [{term: 레일리-플라토 불안정, lang: ko, scope: wiki}]}
+  - {id: mech.constrained_sintering_stress, type: Mechanism, label: Constrained-sintering mismatch stress, described_by: constrained-sintering-mlcc, status: provisional,
+     aliases: [{term: 구속 소결 응력, lang: ko, scope: wiki}]}
+  - {id: model.binder_pyrolysis_kinetics, type: Model, label: "Arrhenius binder pyrolysis kinetics dα/dt = A(1−α)^n exp(−Ea/RT)", described_by: binder-burnout-debinding, status: provisional,
+     aliases: [{term: 바인더 열분해 속도식, lang: ko, scope: wiki}]}
+  - {id: model.master_sintering_curve, type: Model, label: Master sintering curve (Su-Johnson), described_by: master-sintering-curve, status: provisional,
+     aliases: [{term: 마스터 소결 곡선, lang: ko, scope: wiki}, {term: MSC, lang: en, scope: wiki}]}
+  - {id: fail.ni_electrode_oxidation, type: FailureMode, label: Ni inner-electrode oxidation, described_by: bme-sintering-atmosphere, status: provisional,
+     aliases: [{term: 니켈 전극 산화, lang: ko, scope: wiki}]}
+  - {id: mitig.shrinkage_matched_ni_paste, type: Mitigation, label: Shrinkage-matched Ni paste (nano-BaTiO3 additive), described_by: metal-electrode-shrinkage-effect, status: provisional,
+     aliases: [{term: 공재 첨가 니켈 페이스트, lang: ko, scope: wiki}, {term: nano-BT-doped Ni paste, lang: en, scope: wiki}]}
+  - {id: mitig.cr_doped_ni_electrode, type: Mitigation, label: Refractory-metal (Cr) doped Ni electrode, described_by: metal-electrode-shrinkage-effect, status: provisional,
+     aliases: [{term: 크롬 도핑 니켈 전극, lang: ko, scope: wiki}]}
+  - {id: mitig.glass_sintering_aid, type: Mitigation, label: Glass sintering aid in the dielectric, described_by: sintering-aids-glass, status: provisional,
+     aliases: [{term: 유리 소결 조제, lang: ko, scope: wiki}, {term: 소결 조제, lang: ko, scope: wiki}]}
+  - {id: mitig.symmetric_stack, type: Mitigation, label: Symmetric stack lay-up, described_by: constrained-sintering-mlcc, status: provisional,
+     aliases: [{term: 대칭 적층, lang: ko, scope: wiki}]}
+  - {id: test.dwv, type: Test, label: Dielectric withstanding voltage test (qualification / flash), described_by: dielectric-breakdown, status: provisional,
+     note: "test procedure; the measured quantities are meas.test.dwv_qualification / meas.test.flash and param.test.dwv_ratio (proc_term_test.yaml)",
+     aliases: [{term: 절연내력 시험, lang: ko, scope: wiki}, {term: withstanding voltage test, lang: en, scope: wiki}]}
+  - {id: std.mil_std_202, type: Standard, label: "MIL-STD-202 (test methods 103, 204, 210, 213)", described_by: aec-q200-rev-e-2023, status: provisional}
+  - {id: std.jesd22_a104, type: Standard, label: JESD22-A104 Temperature cycling, described_by: solder-joint-thermal-cycling-mlcc, status: provisional}
+  - {id: std.jesd22_a110, type: Standard, label: JESD22-A110 HAST, described_by: humidity-reliability-mlcc, status: provisional}
+  - {id: std.ipc_jedec_9704, type: Standard, label: IPC/JEDEC-9704A Strain-gauge test guideline, described_by: board-flex-cracking-mlcc, status: provisional}
+  - {id: std.jesd201, type: Standard, label: JESD201 / JESD22-A121 Tin-whisker tests, described_by: humidity-reliability-mlcc, status: provisional}
+  - {id: std.iec_60068_2_82, type: Standard, label: IEC 60068-2-82 Whisker test methods, described_by: humidity-reliability-mlcc, status: provisional}
+  - {id: mech.piezoelectric_strain, type: Mechanism, label: Piezoelectric strain (linear in field), described_by: piezoelectricity-batio3, status: provisional,
+     aliases: [{term: 압전 변형, lang: ko, scope: wiki}]}
+  - {id: mech.electrostrictive_strain, type: Mechanism, label: Electrostrictive strain (quadratic in field), described_by: electrostriction, status: provisional,
+     aliases: [{term: 전왜 변형, lang: ko, scope: wiki}]}
 
 edges:
   - {from: step.powder, rel: precedes, to: step.slurry, extracted_by: rule}

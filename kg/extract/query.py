@@ -117,7 +117,7 @@ def walk(start, nodes, out, inc, reverse):
             nxt = e["from"] if reverse else e["to"]
             s = e.get("sign", "?")
             net = "?" if "?" in (sign, s) else ("+" if (sign == "+") == (s == "+") else "-")
-            mark = " (cycle)" if nxt in seen else ""
+            mark = " (seen above)" if nxt in seen else ""
             print("%s%s %s  [net %s]%s%s" % ("  " * depth, "<-" if reverse else "->", nxt, net,
                                            context(nxt, nodes, out, inc), mark))
             if nxt not in seen:

@@ -133,7 +133,7 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[piezoelectricity-batio3]] — Linear E→strain in BaTiO₃; vanishes above T_C.
 - [[mlcc-acoustic-noise]] — "Singing capacitors"; same strain mechanism as AC voltage coefficient.
 - [[soft-termination-mlcc]] — Recipe-level toggle for strain decoupling; suppresses both acoustic noise and AC-coefficient.
-- [[field-induced-curie-shift]] — DC bias shifts BaTiO₃ T_C upward by ~130 mK/(V/µm); the central mechanism behind the DC bias × TCC coupling.
+- [[field-induced-curie-shift]] — DC bias shifts BaTiO₃ T_C upward by ~13 °C per V/µm at low field (saturating); the central mechanism behind the DC bias × TCC coupling.
 - [[tetragonality-c-a-ratio]] — c/a lattice ratio; structural parameter that controls DC-bias robustness and T_C shift magnitude.
 - [[class-specific-tc-engineering]] — Why each MLCC class has its own T_C; dopant-slope table (Zr −4.1, Sr −3, Pb +4, BiYbO₃ +10 K at 0.005 mol%) and class-by-class compositional summary.
 - [[bi-lone-pair-doping]] — Bi³⁺ 6s² lone-pair drives local distortion; Pb²⁺-equivalent T_C-up shifter without Pb; foundation of modern X8R/X9R compositions.
