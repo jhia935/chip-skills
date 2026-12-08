@@ -2,9 +2,10 @@
 title: MLCC Measurement Conditions (capacitance, tan δ, IR, de-aging)
 type: concept
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - resources/design-rules/dr-01-standards-and-measurement.md
+  - resources/design-rules/gap-06-measurement-methods.md
 tags: []
 status: complete
 importance: high
@@ -58,18 +59,36 @@ Class 2 capacitance decays logarithmically after the last heat above the Curie p
 | Samsung CL | 150 °C, 1 h | 48 ± 4 h | — |
 | Würth, DigiKey checklist | 150 °C, 1 h | 24 ± 2 h | — |
 | Murata | ≥ 125 °C | 24 h | — |
-| KEMET | — | — | 48 h or 1 000 h, by part |
+| KEMET (current datasheets) | — | — | 48 h or 1 000 h, by part |
+| KEMET (2001 catalog) | 150 °C ½ h or 125 °C 2 h | ≥ 10 h | 1 000 h or 100 days |
 
 > [!warning] Contradiction: de-aging temperature
 > The IEC default is the upper category temperature. For an X5R part that is 85 °C, below the BaTiO₃ Curie point (≈ 125 °C), so it may not fully de-age unless the detail spec raises it (inference in [dr-01]). Vendors use 125-150 °C. 150 °C for 1 h also removes DC-bias drift ([[dc-bias-aging]]).
 
+> [!warning] Correction (2026-12-09)
+> The KEMET row earlier listed no de-aging recipe ("—"). KEMET's 2001 application notes state that de-aging at "150°C for one-half hour or 125°C for two hours is usually sufficient" and that measurements "are usually delayed for at least 10 hours after the de-aging process" ([kemet-appnotes-2001] p. 37). This is an older catalog; current KEMET datasheets were not checked for a recipe. Source: [[gap-06-measurement-methods-research-notes]].
+
+> [!warning] Contradiction: delay between de-aging and measurement
+> KEMET 2001 ≥ 10 h; IEC 24 ± 1 h; Würth/DigiKey 24 ± 2 h; Murata 24 h; Samsung 48 ± 4 h ([kemet-appnotes-2001], dr-01). Measured capacitance depends on the delay, so readings taken under different recipes are not directly comparable. Not resolved.
+
+KYOCERA states that aging is approximately linear in log time and is reset by heating above the Curie point, "e.g. 125°C for BaTiO3", without giving rates or times ([kyocera-aging-web]).
+
 Practical consequence: incoming inspection 24 h after a 150 °C bake can read above nominal, and shelf stock months after reflow can read below it, both within spec, because the tolerance is referred to 1 000 h (IEC) or 48/1 000 h (KEMET).
+
+## How test conditions move the measured value (Class 2)
+
+- AC level, low range: Murata's SimSurfing frequency data for high-dielectric-constant parts are taken at "several tens mV or less", and GRM155B30J225 (2.2 µF nominal) reads 1.66 µF at 10 mVrms, about 24.5 % below nominal, because capacitance falls with AC voltage ([murata-faq-0041]).
+- AC level, wide range: for generic KEMET X7R and Z5U at 1 kHz (2001 catalog), AC voltages up to 10-20 Vac (rms or peak not stated) increase both C and DF, and higher AC voltages make both begin to decrease ([kemet-appnotes-2001] p. 37).
+- DC bias: on the same KEMET 2001 curves, DC above 5 V reduces both C and DF ([kemet-appnotes-2001] p. 37).
+- Frequency: raising the measurement frequency decreases measured capacitance and can raise dielectric loss, more so in ferroelectric formulations (qualitative, one vendor blog) ([knowles-blog-p9]); see [[dissipation-factor]].
+- The Murata FAQ attributes its low C-f readings to the low AC level, not to frequency, so it does not support the frequency direction ([murata-faq-0041]).
 
 ## Insulation resistance
 
 - Test at U_R (for U_R ≤ 1 kV), 60 ± 5 s, charging current ≤ 50 mA [dr-01]. Vendors use 60-120 s.
 - Limit form: **fixed resistance or R·C (in seconds = MΩ·µF = ΩF), whichever is smaller**, so large-C parts are governed by the R·C product.
 - Vendor initial limits: Samsung 10 GΩ or 500 s (100 s for U_R < 16 V); Würth 100 nF 50 V X7R ≥ 5 GΩ; Murata 10 µF 6.3 V X5R ≥ 50 ΩF (≈ 5 MΩ); KEMET CAS 10 GΩ or 500 MΩ·µF [dr-01].
+- IR at maximum rated temperature is typically 10 % of the 25 °C value (KEMET 2001), and industry standards require IR at 125 °C above 100 Ω·F (Knowles) ([kemet-appnotes-2001] p. 37, [knowles-blog-p9]); see [[insulation-resistance]] for the spread between sources.
 - IEC post-test limits (2011 ed.), Class 2: ≥ 1 000 MΩ or 25 s after damp heat, ≥ 2 000 MΩ or 50 s after endurance. Class 1: 2 500 MΩ / 25 s and 4 000 MΩ / 40 s [dr-01]. See [[insulation-resistance]].
 
 ## Voltage proof (DWV)
@@ -82,8 +101,9 @@ A screen, not an application rating. IEC: 1 min for qualification, 1 s lot-by-lo
 2. **Wrong level for the part:** 0.5 vs 1.0 Vrms (table above).
 3. **Ageing clock:** time since the last reflow or bake.
 4. **Frequency:** ≤ 100 pF at 1 MHz vs 1 kHz, > 10 µF at 120 Hz vs 1 kHz.
-5. **DC bias in circuit:** the datasheet value has none; see [[dc-bias-derating]].
-6. **Mounted vs unmounted:** IEC tolerance applies to the unmounted part.
+5. **Fixture residuals:** open and short compensation must leave the open residual above 100 × |Z_DUT| and the short residual below |Z_DUT|/100, so resolving a 2 mΩ ESR needs a short residual under 20 µΩ ([keysight-5968-1947] Hint 6; arithmetic in the gap-06 note). See [[s-parameter-de-embedding-mlcc]].
+6. **DC bias in circuit:** the datasheet value has none; see [[dc-bias-derating]].
+7. **Mounted vs unmounted:** IEC tolerance applies to the unmounted part.
 
 ## Cross-references
 
@@ -92,5 +112,6 @@ A screen, not an application rating. IEC: 1 min for qualification, 1 s lot-by-lo
 ## References
 
 - [[mlcc-standards-measurement-research-notes]]
+- [[gap-06-measurement-methods-research-notes]]
 - [[samsung-cl-series-mlcc-ds]]
 - [[vishay-x7r-cap-drift-dc-bias]]

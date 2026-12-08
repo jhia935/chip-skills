@@ -2,13 +2,14 @@
 title: Dielectric Layer Thickness Floor — Why MLCC Layers Can't Go Arbitrarily Thin
 type: concept
 created: 2026-05-29
-updated: 2026-11-10
+updated: 2026-12-09
 sources:
   - kyocera-thin-mlcc-roadmap.md
   - aqueous-tape-casting-ultrathin-batio3-2025.md
   - nasa-batio3-mlcc-failure-mechanisms.md
   - mil-spec-mlcc-requirements.md
   - gsfc-mlcc-space-spec-requirements.md
+  - resources/manufacturing/gap-02-tape-lamination-cutting.md
 tags:
   - paper
 status: complete
@@ -59,6 +60,20 @@ State-of-the-art **production** dielectric is **~400 nm**. The processing litera
 | Absolute frontier (2023+) | ~0.2–0.25 µm | KYOCERA 0201 10 µF class; beyond conventional casting |
 | **Unreachable in volume tape casting** | **< 0.2 µm** | powder/rheology wall |
 
+## Thickness non-uniformity and roughness at thin layers (cause → effect)
+
+As layers thin, the *spread* of thickness and the sheet roughness start to set shorts and life, not only the mean thickness. Patent embodiment data; source: [[gap-02-tape-lamination-cutting-research-notes]].
+
+- Larger dielectric-layer thickness scatter shortened accelerated life and lowered BDV: σ_d 0.045–0.054 µm gave 16.0–19.6 h, while σ_d 0.10–0.12 µm gave 1.4–1.7 h (TDK patent, 0.6 × 0.3 × 0.3 mm chip, 240 layers, mean dielectric ~0.53 µm, 160 °C, 5 V/µm, n = 20; table extraction partly garbled, [us11842855]).
+- An internal-electrode thickness spread ratio (tmax − tmin)/td of ≥0.31 gave lower BDV (35–45 V) and accelerated-life failures (1–5 of 200), while ≤0.28 gave BDV 58–68 V and 0 of 200, but only at dielectric thickness td ≤ 0.60 µm (Samsung patent, td 0.55–0.70 µm; at td 0.70 µm, ratios 0.39–0.44 still gave 60–68 V and 0/200, [us9490069]).
+- Smoothing green sheets before stacking cut the short rate from 70–100 % unsmoothed to 0–10 % and lengthened life (for example 3 µm, 100 layers: 70 % shorts and 35 h unsmoothed vs 0 % and 92 h fully smoothed; 1 µm, 450 layers: 100 % vs 10 % shorts) (Murata patent, Ni/BaTiO₃ MLCC, [us6692598] Tables 8–11).
+- The penalty of unsmoothed sheets was larger for thinner layers and more layers: 70 % and 95 % shorts at 3 µm (100 and 300 layers) versus 98 % and 100 % at 1 µm (100 and 450 layers) (derived from [us6692598] Tables 8–11; the link is via the smoothing treatment, not a measured Ra per capacitor).
+- With the better cut direction, thinner green sheets gave more cut-induced shorts, 3 % at 1.5 µm rising to 18 % at 0.7 µm (Murata patent, derived from [us9039859] Table 1; see [[green-chip-cutting-and-side-margin]]).
+- Screen-printed layers vary about ±10–20 % in thickness against ±3–5 % for coater or blade layers, and print sag or run-over can cause short-circuit or conduction failure (TDK patent background, qualitative on failures, [us7326310]).
+
+> [!note] Within-source inconsistencies
+> [us6692598] Table 8 gives 70 % shorts where its text says 80 %, and Table 10 gives 0.1 h life where its text says 1 h; the table values are used above. In [us9490069], samples 1 and 14 have internal typos.
+
 ## The other floor: spec-mandated minimum thickness (the voltage side)
 
 The manufacturing floor above is independent of voltage. The **qualification specs** impose a *separate* minimum from the breakdown-field side — and the BME vs PME specs draw it very differently:
@@ -108,3 +123,4 @@ The earlier model under-predicted 0201 C_max by ~25× by combining constant (too
 - [[kyocera-thin-mlcc-roadmap]] — KYOCERA "Road to Thinner MLCCs" + 0201 10 µF
 - [[aqueous-tape-casting-ultrathin-batio3-2025]] — aqueous tape casting for ultrathin layers
 - [[nasa-batio3-mlcc-failure-mechanisms]] — Liu: volumetric-efficiency limit and the `(r̄/d)` reliability collapse
+- [[gap-02-tape-lamination-cutting-research-notes]] — thickness-scatter, electrode-spread and sheet-smoothing data from patents

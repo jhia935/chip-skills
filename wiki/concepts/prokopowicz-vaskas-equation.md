@@ -2,10 +2,11 @@
 title: Prokopowicz-Vaskas Equation
 type: concept
 created: 2026-05-19
-updated: 2026-12-08
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
+  - resources/literature/gap-05-dielectric-reliability.md
   - nasa-nepp-bme-mlcc-reliability.md
   - nasa-time-dependent-ir-2013-prb.md
   - mlcc-life-humidity-reliability-research-notes.md
@@ -24,7 +25,7 @@ $$
 where:
 - `t_1, t_2` = times to failure at stress conditions (V_1, T_1) and (V_2, T_2)
 - `n` = voltage acceleration exponent (typical ~ 3 for PME; **measured 4.5 for BME single-mode fits**)
-- `E_a` = activation energy (1–2 eV typical PME; **1.6 eV commercial BME, 2.8 eV automotive BME** per [[nasa-time-dependent-ir-2013-prb|Liu PRB 2013]])
+- `E_a` = activation energy (1–2 eV typical PME; **1.6 eV commercial BME, ~2.58 eV automotive BME** per [[nasa-time-dependent-ir-2013-prb|Liu PRB 2013]]) (corrected 2026-12-09: about 2.58 eV, not 2.8 — Table VI prints 2.590 and the Table III data fit to 2.575 eV, while 2.81 eV is only the Fig. 4 fit line; both parts are from the same manufacturer, so the difference is not a vendor or dopant effect; see [[gap-05-dielectric-reliability-research-notes]])
 - `k` = Boltzmann constant
 
 ## Equivalent Weibull-scale form

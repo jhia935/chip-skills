@@ -2,12 +2,13 @@
 title: X5R (Class II Lower-Temp Dielectric)
 type: concept
 created: 2026-05-20
-updated: 2026-12-08
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
   - rohm-ceramic-cap-app-note.md
   - epci-high-cv-mlcc-bias-aging.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 ---
@@ -45,6 +46,13 @@ The mechanism: X5R formulations sit closer to the bulk BaTiO₃ Curie peak (no e
 - Anywhere ambient + [[ripple-current-self-heating|self-heating]] could push the part past 85 °C
 - **High-reliability** apps: the looser aging spec compounds with DC-bias-aging
 
+## Ho-doped X5R-type Ni-MLCC data (evidence checked 2026-12-09)
+One academic X5R-type BME formulation with full dopant disclosure: 100BT + 0.5MgO + x·HoO₃/₂ + 0.1MnO + 1.5BaSiO₃ (x = 0–2.0 atom%), ~0.35 µm hydrothermal BT, 21 layers, fired 1280 °C reducing [chazono-2004].
+- In this Mg-co-doped X5R-type Ni-MLCC, raising Ho from 0 to 0.5 atom% raises the low-temperature (shell) εr peak from about −40 °C to a 50–60 °C plateau, while the core peak stays at 125 °C for every Ho level ([chazono-2004]).
+- In the same part, batch Ho sets HALT life (150 °C, 18 V/µm) in a threshold pattern: zero characterized life up to 0.1 atom%, improved at 0.5 atom% and longest above 0.8 atom%, with the gain above about 0.7 atom% tied to Ho at the grain boundary because shell Ho saturates below about 1 atom% ([chazono-2004]).
+- Ho above 0.8 atom% lowers εr, ascribed to grain growth inhibited by Ho at the grain boundary ([chazono-2004]).
+- The core peak at 125 °C contradicts the idea that X5R/X7R formulations shift T_C with Zr/Sr; see [[curie-temperature]] and [[gap-05-dielectric-reliability-research-notes]].
+
 ## ROHM size/V_r comparison (10 µF / B-char ≈ X7R; lessons apply to X5R too)
 - Same V_r, smaller case → thinner d → larger E → worse DC-bias derating
 - Same case, lower V_r → thicker d for the same nominal cap → better DC-bias derating
@@ -63,3 +71,4 @@ The mechanism: X5R formulations sit closer to the bulk BaTiO₃ Curie peak (no e
 - [[epci-high-cv-mlcc-bias-aging]]
 - [[psma-ceramic-capacitor-basics]]
 - [[murata-grm-series-tcc-data]]
+- [[gap-05-dielectric-reliability-research-notes]] — Chazono 2004 Ho X5R-type data (2026-12-09)

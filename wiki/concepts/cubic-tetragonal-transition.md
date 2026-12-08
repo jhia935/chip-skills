@@ -2,12 +2,13 @@
 title: Cubic→Tetragonal Phase Transition (BaTiO₃ Cooldown)
 type: concept
 created: 2026-05-19
-updated: 2026-12-08
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
   - arxiv-batio3-cubic-to-tetragonal-md.md
   - arxiv-batio3-domain-wall-motion.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 ---
@@ -52,7 +53,7 @@ The thermal-expansion mismatch between the still-cubic shell and the now-tetrago
 
 ## Implications for the simulator
 - The simulator must treat **bulk T_C** (≈ 120 °C) as the dividing line for Class II behavior. Above T_C: no aging, no DC-bias derating, εr peaks. Below: full Class II non-idealities.
-- For modeling X8R / X8L (T_C shifted higher by Bi-based or NaNbO₃ additions and a broadened core–shell peak; Zr and Sr substitution lower T_C), T_C becomes a material parameter. (Corrected 2026-12-08: an earlier revision said Zr raises T_C; see [[curie-temperature]] and [[x8r-x8l-x9r-high-temperature-dielectrics]].)
+- For modeling X8R / X8L (T_C shifted higher by Bi-based additions, e.g. about +10 K at 0.5 mol% BiYbO₃ [deluca-2018], and a broadened core–shell peak; NaNbO₃ is a peak broadener that lowers T_C, about 100 °C at 1 mol% NN vs 125 °C for BT [dean-2016-jmca]; Zr and Sr substitution lower T_C), T_C becomes a material parameter. (Corrected 2026-12-08: an earlier revision said Zr raises T_C; see [[curie-temperature]] and [[x8r-x8l-x9r-high-temperature-dielectrics]]. Corrected 2026-12-09: the 2026-12-08 wording said "T_C shifted higher by Bi-based or NaNbO₃ additions"; the Bi part holds, the NaNbO₃ part does not — see [[gap-05-dielectric-reliability-research-notes]].)
 - Grain-size collapse of εr below 200 nm should be modeled as a sigmoid `εr(r̄) = εr_∞ / (1 + (r_crit/r̄)^p)` with r_crit ≈ 150 nm and p ≈ 4 — anchored to data points like 100 nm BaTiO₃ → εr ≈ 2551.
 
 ## Cross-references

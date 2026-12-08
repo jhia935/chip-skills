@@ -2,7 +2,7 @@
 title: MLCC Capacitance Equation
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
@@ -10,6 +10,7 @@ sources:
   - psma-ceramic-capacitor-basics.md
   - nasa-nepp-bme-mlcc-reliability.md
   - knowles-fundamentals-3 (web)
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
 tags:
   - paper
 ---
@@ -41,6 +42,12 @@ $$
 
 Reference margins are tabulated in [[case-size-geometry]].
 
+**Fired electrode coverage.** The fired Ni electrode does not cover the whole printed overlap, so the real `A` is smaller than the margin-based value. How capacitance scales with coverage is not settled (added 2026-12-09):
+- Higher line coverage raised capacitance less than proportionally, 78.3 → 93.0 % coverage giving 0.93 → 1.04 µF with a plateau above ~88 % (0402, 200 layers, [yoon-2012]; grain size also changed).
+- An average electrode discontinuity of 15 % causes about 20 % capacitance loss according to [yan-2013] §1.1 (stated without data).
+
+See [[electrode-coverage-and-continuity]] and the contradiction callout on [[electrode-overlap-and-registration]].
+
 ## Equivalent parallel network
 Each dielectric layer is functionally a single-plate capacitor, and the stack is a parallel network:
 $$
@@ -60,6 +67,7 @@ This drives the entire MLCC industry roadmap: **decrease d, raise εr**. Both ha
 - AC-bias, temperature, frequency dependence of `εr`
 - Aging (logarithmic time decay of `εr` in Class II) → [[aging-class-2]]
 - Parasitic ESR/ESL → [[esr-esl-srf]]
+- Fired electrode coverage below 100 % → [[electrode-coverage-and-continuity]]
 
 These are layered on top of the nominal `C` as multiplicative correction factors. The full simulator model is in `resources/design-rules/simulator-model.md`.
 
@@ -69,3 +77,4 @@ These are layered on top of the nominal `C` as multiplicative correction factors
 - [[psma-ceramic-capacitor-basics]]
 - [[nasa-nepp-bme-mlcc-reliability]]
 - [[nasa-batio3-mlcc-failure-mechanisms]]
+- [[gap-01-printing-electrode-thickness-research-notes]]

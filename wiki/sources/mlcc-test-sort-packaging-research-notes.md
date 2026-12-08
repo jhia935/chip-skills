@@ -2,9 +2,10 @@
 title: "MLCC Test, Sort, Screening & Packaging Research Notes (vendor + NASA survey, 2026-11)"
 type: source
 created: 2026-11-10
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - resources/manufacturing/80-test-sort-and-packaging.md
+  - resources/design-rules/gap-06-measurement-methods.md
 tags:
   - survey
 status: complete
@@ -31,7 +32,7 @@ Three sources are known only from search summaries and are unverified: a TDK mea
 ## Conflicts / gaps
 - Allegro bin counts differ between generations.
 - No source confirms production IR soak or DWV dwell times, Class I [[mlcc-measurement-conditions|measurement conditions]], or AOI and PAT details.
-- No source explains how inline sorting corrects for Class II aging.
+- No source explains how inline sorting corrects for Class II aging. (corrected 2026-12-09: TDK [tdk-maloy-2016] and KEMET [kemet-appnotes-2001] state that sort limits are offset by the aging rate so parts reach tolerance at 1000 h or 100 days; what fixes TOLH at sort is still open. Handler IR and flash examples from 1998-2002 patents and Teverovsky's crack-screen data are in [[gap-06-measurement-methods-research-notes]].)
 
 ## Concepts
 - [[production-test-and-screening-mlcc]] · [[aging-class-2]] · [[insulation-resistance]] · [[failure-modes-mlcc]]

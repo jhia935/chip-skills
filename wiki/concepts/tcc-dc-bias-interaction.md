@@ -2,8 +2,9 @@
 title: TCC × DC-Bias Interaction — How Temperature and Voltage Couple in Effective Capacitance
 type: concept
 created: 2026-05-27
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
+  - resources/literature/gap-05-dielectric-reliability.md
   - epci-high-cv-mlcc-bias-aging.md
   - vishay-x7r-cap-drift-dc-bias.md
   - electrical-integrity-dce11-200.md
@@ -150,7 +151,7 @@ The chip-sim's separable multiplicative model can be calibrated against publishe
 - **Hwang 2024** ([[hwang-2024-coreshell-electrode-dc-bias]]): bulk vs MLCC comparison — same composition, but the MLCC loses an extra 11 percentage points at 4 kV/mm (−17 % → −28 %) because of electrode-side field concentration. **Bulk ceramic measurements systematically under-state MLCC bias loss.**
 - **Wang 2023** ([[wang-2023-x5r-ni-mlcc-combined-out-field]]): the only published academic MLCC characterized under the **combined** T × V_DC × V_AC out-field. 1210-case X5R, 390 nF, 150 nm grain, Dy-Ho coated.
 - **He 2025** ([[he-2025-bsite-ca-batio3-pnr]]): demonstrates that **[[polar-nanoregions-pnr|PNR-based dielectrics]]** (no long-range ferroelectric order) reduce DC-bias loss from 60 % to 15 % at 30 kV/cm — opens a route around the X8R high-T-bias coupling regime.
-- **Song 2017** ([[song-2017-compositionally-graded-mlcc]]): the rare academic MLCC characterized at multiple temperatures AND multiple bias points; tunability up to 70 %.
+- **Song 2017** ([[song-2017-compositionally-graded-mlcc]]): the rare academic MLCC characterized at multiple temperatures AND multiple bias points; tunability up to 70 %. (caveat 2026-12-09: the Song 2017 paper reports no ε(T) or ΔC(T) data for the graded MLCC, so a temperature × bias characterisation is not supported by the paper; see [[gap-05-dielectric-reliability-research-notes]])
 - **An 2026** ([[an-2026-grain-boundary-segregation-dc-bias]]): refines the grain-size sweet spot to **200–260 nm** for E > 4 V/µm.
 
 ## Cross-references

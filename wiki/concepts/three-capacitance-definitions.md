@@ -2,10 +2,11 @@
 title: Three Capacitance Definitions for Non-Linear MLCCs
 type: concept
 created: 2026-05-28
-updated: 2026-11-10
+updated: 2026-12-09
 sources:
   - ben-yaakov-2025-nonlinear-capacitance-definition.md
   - kalbitz-wurth-anp114-mlcc-voltage-frequency.md
+  - resources/design-rules/gap-06-measurement-methods.md
 tags:
   - paper
 status: complete
@@ -54,6 +55,8 @@ So **what number to use depends on what you're computing**:
 | KEMET K-SIM / TDK SEAT | C_local interpolated from datasheet curves |
 | Würth ANP114 ([[kalbitz-wurth-anp114-mlcc-voltage-frequency|Kalbitz model]]) | C_local from `dQ/dV` of analytic Q(V); gives charge function so the user can compute all three |
 
+The small-signal value also depends on the AC test amplitude: Murata's SimSurfing frequency curves are taken at "several tens mV or less", and GRM155B30J225 (2.2 µF nominal) reads 1.66 µF at 10 mVrms, so a C_local taken from a low-level C-f curve can sit well below the nominal value measured at the datasheet test level ([murata-faq-0041]). Conditions: [[mlcc-measurement-conditions]].
+
 **Only the Kalbitz analytic Q(V) form gives all three definitions for free.** The other vendor models report only C_local; computing C_large or C_total requires the user to integrate their dynamic model over the operating swing manually.
 
 ## Implications for the chip-sim simulator
@@ -94,4 +97,5 @@ The gap can be 30 %+ for high-bias-loss parts. For [[us-11222749-samsung-dy-nb-t
 ## References
 
 - [[ben-yaakov-2025-nonlinear-capacitance-definition]]
+- [[gap-06-measurement-methods-research-notes]] — AC-level effect on measured C
 - [[kalbitz-wurth-anp114-mlcc-voltage-frequency]]

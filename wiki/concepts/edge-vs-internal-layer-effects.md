@@ -2,9 +2,10 @@
 title: Edge vs Internal Layer Effects in MLCC Sintering
 type: concept
 created: 2026-05-21
-updated: 2026-05-21
+updated: 2026-12-09
 sources:
   - yan-thesis-2013-mlcc-sintering-nanotomography.md
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
 tags:
   - paper
 status: complete
@@ -78,6 +79,8 @@ Commercial MLCCs include **cover layers** — extra BT-only layers (with no elec
 
 The cover layer thickness is therefore a **designed compensation** for the edge-vs-internal asymmetry: by giving the active stack a thick passive buffer, the design ensures that the topmost active dielectric/electrode pair behaves more like an internal layer than a true edge layer.
 
+**Cover layers also carry the margin step (added 2026-12-09).** One patent places step-absorbing layers in the margin portion of the cover layers: 0.3 µm layers failed (> 3 % delamination) at every stacking ratio from 40 to 100 %, while 0.5–3 µm layers passed (< 0.5 %) at stacking ratios of ≥ 50–80 % depending on thickness (SEMCO patent [us8879237] Table 1). Details: [[step-height-compensation]].
+
 ## Implications for the simulator
 
 A multi-layer MLCC shrinkage model should distinguish:
@@ -98,9 +101,11 @@ For a quick first-pass simulator, treating the entire active stack as "internal"
 - [[metal-electrode-shrinkage-effect]] — the electrode-centric view.
 - [[case-size-geometry]] — cover-layer dimension data.
 - [[failure-modes-mlcc]] — edge-related cracking and delamination modes.
+- [[step-height-compensation]] — electrode/margin step and cover-layer step-absorbing layers.
 
 ## References
 
 - [[yan-thesis-2013-mlcc-sintering-nanotomography]] — Ch. 4.2–4.4, the three-layer synchrotron experiment that quantifies the asymmetry directly.
 - Bouvard, Martin et al., "Microstructure evolution during the co-sintering of Ni/BaTiO₃ MLCC", *J. Eur. Ceram. Soc.* 34 (2014) — distillation paper.
+- [[gap-01-printing-electrode-thickness-research-notes]] — cover-layer step-absorbing layer data [us8879237].
 - Olevsky, "Sintering of Multilayered Porous Structures Part I", *J. Am. Ceram. Soc.* 96 (2013) 2295 — analytical treatment of bilayer / trilayer / N-layer asymmetries.

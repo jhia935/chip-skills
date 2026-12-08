@@ -206,6 +206,17 @@ grep -nE "^\| *(Defect|Cause|Too )" wiki/concepts/*.md
 grep -rn "\[!warning\] Contradiction" wiki/
 ```
 
+### 5.1 Filling gaps from new sources (research → verify → ingest → KG)
+
+When the wiki gives a value but no stated direction, do not encode a guess. Close the gap in four steps, each done by a different pass so one reader's misreading cannot reach the graph unchecked:
+
+1. **Research note** (`resources/<area>/gap-NN-*.md`): primary sources only; every finding has a location and a short verbatim quote; every relation is labelled STATED, DERIVED (arithmetic shown), INFERRED or NOT FOUND; contradictions with sources and with the wiki are listed, not resolved.
+2. **Verification** (same file): a separate pass re-opens every cited source and tags each direction line `[verified]`, `[corrected: …]`, `[rejected: …]` or `[unverifiable: …]`, then appends a `## Verification` section with counts. Blocked or snippet-only sources can never verify a line.
+3. **Wiki ingest**: only verified or corrected items become facts, each relation written as one self-contained sentence with conditions and a citation key (so it can be quoted as evidence). Old wiki wording that turns out wrong stays visible in a `Correction` callout.
+4. **KG**: encode from those sentences; a corrected value supersedes the old claim (`grade: superseded`, quote pointing at the correction callout) instead of deleting it; INFERRED, unverifiable and not-found items go to `gaps:`.
+
+The 2026-12-09 pass used this on six areas; the verification step changed or rejected about 1 in 7 direction lines, and several errors already in the wiki were found this way (see wiki/log.md 2026-12-09).
+
 ## 6. Procedure for one process step or topic
 
 1. Read the step's wiki page(s) and list the quantities, defects, measurements and countermeasures they name.
@@ -273,6 +284,7 @@ The viewer (`viewer/template.html`, baked by `viewer.py`) has a column map from 
 
 ## Change history
 
+- 2026-12-09: Added §5.1, the research → verify → ingest → KG procedure for closing gaps; superseded claims quote the wiki correction callout.
 - 2026-12-08: Integration notes: when two topic files declare the same quantity, link them `same_as` and let the integrator merge (redirect + decisions.md); a non-monotonic relation keeps its signed edge with a `note` and lower `confidence`.
 - 2026-12-08: Topic files no longer keep `shared_nodes:` after integration; un-owned shared nodes move to `concepts.yaml`/`params.yaml` or the owning topic file. Unit list and relation domains extended (affects, causes, has_param, measured_by).
 - 2026-12-08: Added §3.5 granularity rules, §3.6 topic files and shared_nodes; can_induce may start at a FailureMode.

@@ -2,12 +2,35 @@
 title: Activity Log
 type: log
 created: 2026-05-19
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Activity Log
 
 Chronological record of wiki operations. Newest entries first.
+
+---
+
+## [2026-12-09] ingest | Batch: 6 verified gap-research notes
+
+Six raw notes were written to close knowledge-graph gaps (cause→effect relations the wiki gave values for but no stated direction), then each was re-checked by a separate pass that re-opened every cited source before ingest. Only items tagged verified or corrected were written as facts; unverifiable, snippet-only, inferred and not-found items appear only as open questions. Sources: `resources/manufacturing/gap-01-printing-electrode-thickness.md`, `gap-02-tape-lamination-cutting.md`, `gap-03-reoxidation-burnout-chamfering.md`, `gap-04-termination-plating.md`, `resources/literature/gap-05-dielectric-reliability.md`, `resources/design-rules/gap-06-measurement-methods.md`.
+
+Verification outcome (verified / corrected / rejected / unverifiable): gap-01 32/6/0/7 direction lines; gap-02 41/5/0/0; gap-03 51/7 (+10 inline fixes)/1/10 across direction lines and contradictions (rejected: a PZT-oscillator patent used as MLCC chamfering evidence); gap-04 56/6/0/16 (unverifiable lines are not-found claims); gap-05 54/10/1/6; gap-06 67/29/1/9.
+
+Pages created: [[gap-01-printing-electrode-thickness-research-notes]], [[gap-02-tape-lamination-cutting-research-notes]], [[gap-03-reoxidation-burnout-chamfering-research-notes]], [[gap-04-termination-plating-research-notes]], [[gap-05-dielectric-reliability-research-notes]], [[gap-06-measurement-methods-research-notes]], [[electrode-coverage-and-continuity]], [[mlcc-process-monitoring-methods]], [[cu-termination-paste-and-firing]], [[barrel-plating-mlcc]].
+
+Main corrections (old wording kept in callouts):
+- NaNbO₃ lowers T_C (solid solution and X8R core–shell shell); the 2026-12-08 fix that said "Bi-based or NaNbO₃ additions raise T_C" was itself wrong for NaNbO₃ — [[cubic-tetragonal-transition]], [[dielectric-class-comparison]], [[class-specific-tc-engineering]], [[x8r-x8l-x9r-high-temperature-dielectrics]].
+- T_C slopes: Zr −4.1 → −8.5 to −9.2 °C/mol%; Sn ≈ −6.8; A-site Ca slightly positive; B-site Ca −17; BiYbO₃ x = 0.005 is 0.5 mol% (≈ +20 K/mol%, not +2000).
+- E_k 2.8 → ≈ 2.58 eV; the 1.6 vs 2.58 eV pair is from one manufacturer, so the vendor/re-oxidation attribution is removed ([[bme-reliability-model]], [[prokopowicz-vaskas-equation]], [[accelerated-life-testing-mlcc]], [[re-oxidation-anneal]], [[nasa-time-dependent-ir-2013-prb]]).
+- Binder burnout "Ar + 1 vol % O₂, 74 % removal, ~1600 ppm O" is a carry-over from a 17-4 PH stainless-steel powder study, not MLCC; marked on [[binder-burnout-debinding]], [[bme-sintering-atmosphere]], [[mlcc-manufacturing-process]], [[sintering-profile-mlcc]], [[ni-electrode-paste-formulation]].
+- Heating-rate study attribution: Polotai et al. 2007/2008 (200–3000 °C/h, no best rate); 3600 °C/h and 93 % coverage is Yoon et al. 2012; "Yan et al." was wrong ([[ni-batio3-cosintering-interface]], [[sintering-profile-mlcc]]).
+- "726 IR failures per 10,000" is a chip-bonding defect count ([[termination-and-plating]], [[mlcc-termination-plating-research-notes]]).
+- Yan Ni paste: 55 vol% is Ni + BT combined ([[ni-electrode-paste-formulation]], [[layer-thickness-and-metal-ceramic-ratio]], [[yan-thesis-2013-mlcc-sintering-nanotomography]], [[bordia-scherer-composite-sintering]]).
+- [[green-density-vs-shrinkage]] table rows for ρ_g ≥ 0.60 recomputed (e.g. 0.80 → 6.9 %, was 2.0 %); "halve the shrinkage" rule removed.
+- IR "~3 orders 25→150 °C" unsupported ([[insulation-resistance]]); DF/C rise with AC only up to ~10–20 Vac ([[dissipation-factor]], [[ac-voltage-coefficient-mlcc]]); C0G K_c 2.8 vs 1.46 contradiction ([[board-flex-cracking-mlcc]]); Song 2017 has no ε(T) data ([[tcc-dc-bias-interaction]], [[empirical-c-t-vdc-academic-measurements]]).
+
+Pages updated: about 70 concept and source pages across the six areas; see each gap-0N source page for the list.
 
 ---
 

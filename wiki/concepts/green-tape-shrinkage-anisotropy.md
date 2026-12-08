@@ -2,11 +2,12 @@
 title: Green-Tape Shrinkage Anisotropy
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-09
 sources:
   - heunisch-2010-tape-cast-anisotropic-shrinkage.md
   - yan-thesis-2013-mlcc-sintering-nanotomography.md
   - okuma-2021-mlcc-electrode-nanoct.md
+  - resources/manufacturing/gap-02-tape-lamination-cutting.md
 tags:
   - paper
 status: complete
@@ -124,6 +125,10 @@ This redistribution is predicted directly by the [[skorohod-olevsky-viscous-sint
 ### Direct 3-D confirmation by nano-CT
 [[okuma-2021-mlcc-electrode-nanoct|Okuma et al. (2021, *Acta Materialia* 206)]] imaged a real co-fired Ni-BaTiO₃ MLCC by synchrotron X-ray nano-CT and found that **both the electrode and the pore structure carry an in-plane anisotropy tied to the tape-casting direction** — direct 3-D evidence that the in-plane shrinkage (not just the thickness) is directional and that the casting step leaves a lasting signature in the fired part. This grounds the in-plane (x-y) shrinkage of the printed electrode overlap that the simulator applies to the active area (see [[electrode-overlap-and-registration]]).
 
+## Lamination density and anisotropy (open)
+
+Higher lamination pressure lowers *in-plane* (x-y) firing shrinkage in LTCC tape (about 0.043–0.066 % per MPa over 18.4–22.9 MPa, DuPont 951, derived from [girardi-2008-ltcc-rsa]; see [[green-density-vs-shrinkage]]). No source read for [[gap-02-tape-lamination-cutting-research-notes]] links laminated green density to the z vs x-y shrinkage *ratio*, for LTCC or MLCC. A z shrinkage of 15 ± 0.5 % against x-y 12.7 ± 0.3 % for laminated DuPont 951 appeared only in a search snippet of Fournier et al. (2006) and is unverified.
+
 ## Implications for the simulator
 
 The simulator's [[case-size-geometry|green→fired shrinkage]] logic should:
@@ -146,5 +151,6 @@ The simulator's [[case-size-geometry|green→fired shrinkage]] logic should:
 - [[constrained-sintering-mlcc]]
 - [[ni-batio3-cosintering-interface]]
 - [[green-density-vs-shrinkage]]
+- [[gap-02-tape-lamination-cutting-research-notes]]
 - [[skorohod-olevsky-viscous-sintering]]
 - Raj, "Anisotropic Shrinkage in Tape-Cast Alumina: Role of Processing Parameters and Particle Shape", *J. Am. Ceram. Soc.* 82 (1999) 1199.

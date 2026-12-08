@@ -2,9 +2,10 @@
 title: Solder-Joint Thermal-Cycling Fatigue (MLCC)
 type: concept
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - resources/design-rules/dr-04-board-level-mechanical-reliability.md
+  - resources/manufacturing/gap-04-termination-plating.md
 tags: []
 status: complete
 importance: medium
@@ -46,7 +47,7 @@ The gap between a commercial 5-cycle test and an automotive 1 000-cycle test is 
 
 - **AVX, −55/+125 °C, standard termination:** no failures to 1 000 cycles; at 3 000 cycles 0603 ≈ 10 %, 1206 ≈ 2 %, 0805 ≈ 1 %, 1210 ≈ 0.7 %. FLEXITERM: 0 failures, no ESR change at 3 000 [dr-04].
 - **Vishay, SAC solder, 3 000 cycles:** shear strength left — metallic termination 0603 ≈ 74 %, 1206 ≈ 58 %, 1812 ≈ 23 %; polymer termination ≈ 85 / 75 / 50 %. Dominant failure: Pb-free fillet cracking; worse for larger bodies [dr-04].
-- **KEMET, −55/+165 °C:** shear strength fell faster for standard than for soft termination at 1 000 and 2 000 cycles.
+- **KEMET, −55/+165 °C:** Soft termination slows shear-strength decay under −55/+165 °C temperature cycling compared with standard termination (KEMET CARTS 2009, [prymak-carts-2009]; verified 2026-12-09); the comparison points were 1 000 and 2 000 cycles [dr-04].
 - NASA summary: regular terminations start failing after ≈ 1 000 cycles, soft terminations none at 3 000; some 2220 pass 1 000 and fail by 3 000.
 
 Size dependence conflicts between vendors (AVX: 0603 worst; Vishay: 1812 worst) — see [[board-flex-cracking-mlcc]].
@@ -56,6 +57,7 @@ Size dependence conflicts between vendors (AVX: 0603 worst; Vishay: 1812 worst) 
 - Too much paste → tall fillet → more stress into the chip; too little → weak adhesion (Murata).
 - Reflow: solder ≥ 0.2 mm up the chip end. Flow: fillet top below chip thickness. Hand: concave fillet ≥ 25 % of chip height [dr-04].
 - Pb-free (liquidus > 200 °C) raises crack risk vs eutectic Sn-Pb (KYOCERA).
+- Larger external-electrode band length or area increases board adhesion strength by enlarging the solder contact (SEMCO LICC 1005 patent, [us11264176]); on a three-terminal 1608 part bands under 73.4 µm high gave adhesion defects (SEMCO patent, [us9583267]) (verified 2026-12-09, [[gap-04-termination-plating-research-notes]]). Fired-Cu or plating thickness → joint strength: not found.
 - No published Coffin-Manson / Engelmaier constants for MLCC joints on FR-4 were found; a Sn-Pb Solomon law was used in Sandia FEA only.
 
 ## Design rules (g)
@@ -67,4 +69,4 @@ Size dependence conflicts between vendors (AVX: 0603 worst; Vishay: 1812 worst) 
 
 ## References
 
-- [[mlcc-board-level-reliability-research-notes]] · [[soft-termination-mlcc]] · [[termination-and-plating]] · [[soldering-thermal-shock-mlcc]] · [[mlcc-design-rule-checklist]]
+- [[mlcc-board-level-reliability-research-notes]] · [[gap-04-termination-plating-research-notes]] · [[soft-termination-mlcc]] · [[termination-and-plating]] · [[soldering-thermal-shock-mlcc]] · [[mlcc-design-rule-checklist]]

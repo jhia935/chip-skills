@@ -87,6 +87,6 @@ Note: collected for the 3D page `visualizations/07-firing-3d.html`. Sources were
 - 17.5 m RHK length and "RHK mainly used" come from a search excerpt of US12729914 background; the PDF is a scan without text.
 - No numbers for second-burnout temperature, belt speed, belt furnace length, or dew-point setpoints.
 - BTU CARTS 2001 paper not read (gated); pusher-kiln gas-curtain/separation details remain (g).
-- Conflict: debinding atmosphere differs by source — air [us6185087][us8953300], Ar + 1 vol% O2 (wiki binder-burnout-debinding), N2/H2/H2O in box furnace [hengli-3dincites-2026].
+- Conflict: debinding atmosphere differs by source — air [us6185087][us8953300], Ar + 1 vol% O2 (wiki binder-burnout-debinding; corrected 2026-12-09: non-MLCC carry-over, see gap-03-reoxidation-burnout-chamfering.md), N2/H2/H2O in box furnace [hengli-3dincites-2026].
 - Conflict: re-ox PO2 1e-5 to 1e-4 atm [us6185087] vs 1e-8 to 1e-9 atm in the wiki re-oxidation-anneal page; firing ramp 120 C/h [us6185087] vs 30-60 C/min peak ramp in the wiki sintering-profile page.
 - Setter-stacking details (spacers, top cover) come from piezo-part patents, not MLCC.

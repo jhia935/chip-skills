@@ -2,10 +2,12 @@
 title: Board Flex Cracking and Mechanical Stress on Mounted MLCCs
 type: concept
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
+  - resources/literature/gap-05-dielectric-reliability.md
   - resources/design-rules/dr-04-board-level-mechanical-reliability.md
   - resources/design-rules/dr-01-standards-and-measurement.md
+  - resources/manufacturing/gap-04-termination-plating.md
 tags: []
 status: complete
 importance: high
@@ -20,6 +22,9 @@ The most common field failure of MLCCs is a crack caused **after** soldering, wh
 - Starts at the ceramic/termination interface, usually at the **bottom edge of the termination**, and runs at ≈ 45° into the body toward the chip end (AVX, Knowles, NASA) [dr-04].
 - Excess solder can give K-shaped cracks from the top; large bulbous fillets pass more stress into the chip. Solder mask between the pads acts as a fulcrum.
 - Strength: tensile ≈ 69 MPa, compressive ≈ 103 MPa; fracture toughness X7R 0.9-1.55 vs C0G ≈ 2.8 MPa·m^½ [dr-04].
+
+> [!warning] Contradiction (2026-12-09)
+> The C0G ≈ 2.8 MPa·m^½ comes from one C0G part (22 nF 50 V, 2.81 ± 0.32 by indentation) [teverovsky-2011]. A later NASA report gives an average of 1.46 MPa·m^½ for PME BP (C0G) parts (n = 2: 1.33, 1.59), against 1.08 for PME BX and 0.95 for BME X7R [teverovsky-2016-mech]. In the same 2011 work, solder-dip thermal-shock fracturing of X7R lots showed "No correlation between the probability of fracturing and hardness or fracture toughness" [teverovsky-2011]. No source read states that higher toughness gives better flex capability. See [[gap-05-dielectric-reliability-research-notes]].
 - Cracks often pass a capacitance check: electrodes touch again when the load is removed. They show up later as low IR or shorts in humidity ([[humidity-reliability-mlcc]]). Detection: [[mlcc-failure-analysis-techniques]], [[x-ray-crack-detection-mlcc]].
 
 ## Test methods
@@ -46,7 +51,15 @@ A 2 % ΔC threshold resolves crack initiation better than 10 % (KEMET, via NASA)
 | AVX FLEXITERM 0603-1206 | > 5 mm vs > 2 mm standard; beyond 5 mm "generally fails open" |
 | 0805 0.1 µF, 1-20 flexes to 3 mm | standard 8-9/10 failed, soft 0-1/10 |
 
-All from [dr-04]. Soft termination is the single most effective part-level fix ([[soft-termination-mlcc]]); its humidity caveat (Ag migration) is in [[humidity-reliability-mlcc]]. Other designs: open-mode / floating electrode ([[us-8713770-kemet-flex-crack-voids]]), metal-frame leaded stacks.
+All from [dr-04], except as follows. TDK reports standard parts cracking at about 4 mm and soft-termination parts surviving more than 10 mm [mouser-tdk-soft-2025]. Soft termination is the single most effective part-level fix ([[soft-termination-mlcc]]); its humidity caveat (Ag migration) is in [[humidity-reliability-mlcc]]. Other designs: open-mode / floating electrode ([[us-8713770-kemet-flex-crack-voids]]), metal-frame leaded stacks.
+
+### Termination design → flex (verified 2026-12-09)
+
+Patent embodiments ([[gap-04-termination-plating-research-notes]]):
+- Longer external-electrode bands (smaller band gap Lb relative to chip length La) reduce flex cracks, from 10/20 at a 0.20 mm band to 0/20 at 0.65–0.80 mm, with no cracks when Lb/La ≤ 0.6 (3.2 mm chip with a conductive-resin layer, 6 mm flex criterion, n = 20, Samsung patent Table 2, [us10529491]).
+- Flex cracks start near the edge of the base-electrode band in the length direction (Samsung patent description, [us10529491]), matching the crack signature above.
+- A thicker base-electrode-plus-resin stack relative to chip length improves flex capability, and below (ta+tb)/L×50 = 1 (L in mm, thicknesses in µm) the stack may be too thin to absorb stress (SEMCO soft-termination patent, flex test with 6 mm to the pressure point, [us11107633]).
+Detail on [[soft-termination-mlcc]] and [[termination-and-plating]].
 
 > [!warning] Contradiction: case-size sensitivity
 > NASA says larger chips crack more easily and some engineers ban ≥ 1210; Knowles measures flat bend capability 0603-2220 and sees no size effect in field data. Thermal-cycling data disagree too (AVX: 0603 worst; Vishay: 1812 worst) [dr-04]. Treat size as vendor- and test-dependent; avoid large cases in high-strain zones anyway.
@@ -100,3 +113,4 @@ Nozzle static load 1-3 N; set the lowest nozzle position at the board surface; s
 - [[mlcc-board-level-reliability-research-notes]] · [[mlcc-standards-measurement-research-notes]]
 - [[nasa-cracking-low-voltage-mlcc]] · [[aec-q200-rev-e-2023]] · [[psma-ceramic-capacitor-basics]]
 - [[solder-joint-thermal-cycling-mlcc]] · [[soldering-thermal-shock-mlcc]] · [[mlcc-design-rule-checklist]]
+- [[gap-04-termination-plating-research-notes]] (band length, resin thickness → flex)

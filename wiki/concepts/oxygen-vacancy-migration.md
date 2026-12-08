@@ -2,13 +2,14 @@
 title: Oxygen-Vacancy Migration & IR Degradation
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
   - nasa-ir-degradation-ni-batio3-2015.md
   - nasa-nepp-bme-mlcc-reliability.md
   - escies-bme-mlcc-high-reliability.md
+  - resources/manufacturing/gap-03-reoxidation-burnout-chamfering.md
 tags:
   - paper
 ---
@@ -34,7 +35,19 @@ $$
 - `K`: temperature-dependent degradation rate (Arrhenius)
 - `K ∝ 1/MTTF`
 
-**Counterintuitive design trade-off**: too low `φ(0)` → too much electronic leakage; too high → fast electromigration. Optimum is moderate.
+**Counterintuitive design trade-off**: too low `φ(0)` → too much electronic leakage; too high → faster IR degradation through V_O trapping at grain boundaries. Optimum is moderate. (corrected 2026-12-09: earlier revision said "too high → fast electromigration"; Liu says the opposite about migration — a low φ(0) favours continuous electromigration without trapping, a high φ(0) favours trapping at the grain boundary, which lowers the barrier faster [liu-2015-nasa].)
+
+Verified statements (2026-12-09):
+- A higher grain-boundary barrier φ(0) gives a higher IR because it suppresses electronic carrier conduction across the barrier (Ni-BaTiO₃ MLCC, Liu's model, [liu-2015-nasa][liu-2013-prb]).
+- A higher grain-boundary barrier φ(0) makes oxygen-vacancy trapping at grain boundaries energetically favourable and so speeds IR degradation, while a lower φ(0) lets vacancies migrate through without trapping, so the best reliability is at a moderate φ(0) (Ni-BaTiO₃ MLCC, model-based from Liu's Eq. 12 and three vendor lots, not a measured φ(0) sweep, [liu-2015-nasa][liu-2013-prb]).
+- In Liu's model the degradation rate `K = K₀·exp(−E_k/kT)` contains no φ(0) term; Liu concludes that higher IR does not always give a larger MTTF, while a smaller K always does, and that reliability "will not be improved simply by increasing the insulation resistance" [liu-2015-nasa].
+- Liu's φ(0) ≈ 1.30 eV is the as-produced grain-boundary conduction activation energy from Yang et al. (JAP 96:7500–7508, Part II, Table I; Part I gives the same 1.30 eV after re-oxidation, up from 1.27 eV as co-fired) [yang-2004-jap-2][yang-2004-jap-1].
+
+> [!warning] Contradiction: is a higher barrier better?
+> - [liu-2015-nasa] (model, grain-boundary φ(0)): a **moderate** φ(0) gives the best reliability; higher φ(0) raises IR but favours V_O trapping and faster IR degradation.
+> - [yousefian-2024-rev] (review, grain-boundary barriers): grain-boundary double Schottky barriers and the acceptor-rich shell space charge impede oxygen-vacancy migration during degradation and so lengthen lifetime (BaTiO₃ and core-shell MLCC dielectrics, qualitative, no upper limit discussed).
+> - [polotai-2008-jacers] and [yoon-2012-teem] (**electrode-interface** barrier, not grain-boundary): faster sintering heating thins the (Ni,Ba,Ti) alloy layer and raises the effective Ni–BaTiO₃ interface Schottky barrier toward 1.25 eV; Yoon reports a lower HALT failure rate at higher heating rate and attributes it to this (attribution, not a measured barrier).
+> The positions partly concern different barriers. Liu's optimum is model-based on three vendor lots; the others do not discuss an upper limit. No measured φ(0)-vs-MTTF sweep was found. Source: [[gap-03-reoxidation-burnout-chamfering-research-notes]].
 
 ## Rare-earth-doping countermeasure
 Y, Ho, Dy, Er, Yb, Tb, La substitute at Ba or Ti sites and pin O-vacancies, slowing electromigration. First-principles calculations confirm reduced O-diffusion coefficient in doped vs undoped BaTiO₃ ([[core-shell-batio3]]). This is the **chemistry** behind the modern [[core-shell-batio3|core-shell microstructure]].
@@ -59,3 +72,4 @@ Y, Ho, Dy, Er, Yb, Tb, La substitute at Ba or Ti sites and pin O-vacancies, slow
 - [[nasa-ir-degradation-ni-batio3-2015]]
 - [[nasa-nepp-bme-mlcc-reliability]]
 - [[escies-bme-mlcc-high-reliability]]
+- [[gap-03-reoxidation-burnout-chamfering-research-notes]] — keys [liu-2015-nasa], [liu-2013-prb], [yousefian-2024-rev], [polotai-2008-jacers], [yoon-2012-teem], [yang-2004-jap-1], [yang-2004-jap-2]

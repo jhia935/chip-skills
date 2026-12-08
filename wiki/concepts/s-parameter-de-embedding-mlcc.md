@@ -2,10 +2,11 @@
 title: S-Parameter De-Embedding for MLCC (ESL Extraction)
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-09
 status: complete
 importance: medium
-sources: []
+sources:
+  - resources/design-rules/gap-06-measurement-methods.md
 tags:
   - paper
 ---
@@ -48,6 +49,23 @@ A simpler approach when you just want ESL:
 4. Subtract fixture L (estimated from a thru-trace measurement) to get part-only ESL.
 
 This is what most vendor datasheets report — "ESL = X nH at SRF" with the implicit assumption of a standard mounting fixture.
+
+## Measurement methods and their limits (sourced)
+
+- Impedance techniques cover different ranges: the auto-balancing bridge spans "mΩ to the order of 100 MΩ" at low to high frequency, RF I-V spans "mΩ to MΩ at high frequencies", and network-analysis reflection covers LF to RF but "only allow[s] for a narrow impedance measurement range" ([keysight-imp-handbook]).
+- A 1-port (reflection) VNA measurement is limited to Z > ~0.1 Ω, so it cannot resolve the mΩ ESR of large MLCCs ([keysight-5989-5935] p. 6).
+- A 2-port shunt-thru VNA measurement uses Z_DUT = 25 Ω × S21 / (1 − S21), which Keysight states is exact for any impedance, and reaches impedances as low as 1 mΩ and inductances in the pH range ([keysight-5989-5935] pp. 2, 13).
+- For the shunt-thru fixture the connection length must stay below λ/20, approximated on FR4 as Fmax (GHz) ~ 0.3 / Len (inches) ([keysight-5989-5935] p. 14).
+- In Keysight's mounted example, a 0603 220 nF part on a 4-layer fixture fitted to ESR 0.02 Ω, ESL 1.25 nH and C 190 nF, giving an estimated SRF of 10.4 MHz from SRF = 160 MHz / √(L[nH]·C[nF]) and a measured SRF of about 10.5 MHz ([keysight-5989-5935] pp. 35-36).
+- Keysight states that "ESL is not intrinsic to the capacitor - related to mounting"; an X2Y part measured 0.42 nH, and a 1-port measurement of the same 2-via part gave a much higher apparent inductance than the 2-port measurement ([keysight-5989-5935] pp. 35-38).
+- Fixture compensation requires the open residual to exceed 100 × |Z_DUT| and the short residual to stay below |Z_DUT| / 100; open compensation removes stray capacitance, short compensation removes fixture R and L, and load compensation is needed when ports are extended by non-standard distances ([keysight-5968-1947] Hint 6).
+- By that rule, resolving a 2 mΩ ESR requires a short residual below 20 µΩ (arithmetic in the gap-06 note from [keysight-5968-1947]).
+- RF ESR and Q of high-Q parts are measured from about 100 MHz to 1.25 GHz with a Boonton 34A coaxial resonant line (from resonant frequency and 3 dB bandwidth), around which EIA-RS-483 was written, but the line cannot show the part's parallel resonances, which corrupt nearby readings ([knowles-an0036] pp. 4-6).
+- A swept RF impedance analyser (Keysight E4991 with 16197A fixture) shows those resonances but its accuracy is poor at low ESR: at 500 MHz a 51 pF part with Rs 0.026 Ω reads "0.026 ohm +-0.335 ohm" including the fixture term, so Knowles combines both methods ([knowles-an0036] pp. 7-8, 10).
+- At production sort 100 % Q measurement "is not practical above 1MHz", and high-speed machines are limited to Q of about 2000 ([knowles-an0036] p. 3).
+
+> [!note] Unsourced content above this section
+> The TRL/OST descriptions, the ESL hierarchy table, the 10 µF "~0.4 nH intrinsic" figure and the `L_mount ≈ 0.4 · loop_length_mm` rule on this page are not traced to a source in `resources/`. Keysight's statement that ESL depends on mounting supports the qualitative point only.
 
 ## Why mounting-aware reporting matters
 A 10 µF MLCC has **intrinsic ESL of ~ 0.4 nH** (chip internals only). The same part mounted on a typical PCB with vias to a power plane has **mounting-loop ESL of 0.5–2 nH** — i.e., the mount dominates. So:
@@ -99,6 +117,7 @@ This separation is important because the same MLCC on a 4-layer board with 1 mm 
 - [[mlcc-pcb-layout-rules]] — mounting-loop layout
 
 ## References
+- [[gap-06-measurement-methods-research-notes]] — Keysight 5989-5935 and 5968-1947, Knowles AN0036
 - Keysight "The ABCs of De-Embedding" application note
 - Signal Integrity Journal "Calibration with De-Embedding for Precise Component Measurements"
 - US Patents 6,961,669 / 7,741,857 / 8,566,058 on de-embedding methodologies

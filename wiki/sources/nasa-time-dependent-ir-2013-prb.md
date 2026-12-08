@@ -2,9 +2,10 @@
 title: "NASA / Liu — Time-Dependent IR Degradation in Ni-BaTiO₃ MLCCs (PRB 2013 manuscript)"
 type: source
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-09
 sources:
   - resources/literature/nasa-time-dependent-ir-2013-prb.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 status: complete
@@ -42,16 +43,21 @@ $$
 
 ## Measured parameters
 
-Two commercial BME 0.47 µF / 50 V / 0805 parts at constant voltage, varying T:
+Two commercial Ni-BaTiO₃ MLCCs **from the same manufacturer**, tested at constant voltage and varying T:
+- BME A (automotive, AEC-Q200): 0.47 µF / 50 V / 0805, 98 layers, 6.39 µm, grain 0.377 µm.
+- BME B (commercial): 4.7 µF / 16 V / 0805, 261 layers, 2.49 µm, grain 0.230 µm.
 
-| Sample | E_k (slope) | Implied E_k (eV) | At T=165°C: MTTF |
-|---|---|---|---|
-| BME A (automotive) | y = −32.616/T·1000 + 69.53 | **~2.81 eV** | predicts ≥1000 h at rated stress |
-| BME B (commercial) | y = −18.727/T·1000 + 39.92 | **~1.61 eV** | 50.5 h at 165°C/72V |
+| Sample | Fig. 4 fit line | E_k, Table VI (eV) | E_k, fit of Table III MTTF (eV) | MTTF examples (Table III) |
+|---|---|---|---|---|
+| BME A (automotive) | y = −32.616/T·1000 + 69.53 (→ 2.81 eV) | **2.590** | 2.575 | 546.0 / 136.8 / 24.11 h at 428 / 438 / 448 K |
+| BME B (commercial) | y = −18.727/T·1000 + 39.92 (→ 1.61 eV) | **1.623** | 1.614 | 50.50 h at 428 K (155 °C); 16.63 h at 438 K (165 °C) |
 
-(Both R² > 0.99.)
+- For two Ni-BaTiO₃ MLCCs from the same manufacturer, E_k is about 2.58 eV for the automotive 0.47 µF 50 V 0805 part (Table VI 2.590 eV; Table III fit 2.575 eV) and about 1.61–1.62 eV for the commercial 4.7 µF 16 V 0805 part ([liu-prb-2013]).
+- The 2.81 eV value for BME A comes only from the Fig. 4 fit line, which does not pass through the Table III points (residual 0.37 in ln(1/MTTF) at 428 K) ([liu-prb-2013], derived in [[gap-05-dielectric-reliability-research-notes]]).
+- The automotive-grade part has the higher activation energy and so a much slower degradation rate constant K, giving a larger MTTF than BME B ([liu-prb-2013]). The paper gives no dopant or formulation data and attributes no part of the difference to chemistry; the parts also differ in dielectric thickness and grain size.
 
-The automotive-grade part has a **higher activation energy** and thus much slower degradation rate constant K — it's not just faster die qualification, the underlying chemistry is genuinely different.
+> [!warning] Correction (2026-12-09)
+> An earlier revision said: "Two commercial BME 0.47 µF / 50 V / 0805 parts" (BME B is 4.7 µF / 16 V); gave BME A as "~2.81 eV" (the Fig. 4 line; Table VI prints 2.590 eV); gave BME B "50.5 h at 165°C/72V" (Table III: 50.50 h is at 428 K = 155 °C, and 16.63 h at 438 K = 165 °C); and said "the underlying chemistry is genuinely different" (the paper states no chemistry). Source: the raw note lines 96–111, 522–531, 583–584 and [[gap-05-dielectric-reliability-research-notes]].
 
 ## τ_SD (exponential growth time of leakage current)
 For BME B at 165 °C / 72 V (Table II):
@@ -66,7 +72,7 @@ At first catastrophic failure:
 
 ## Implications for the simulator
 1. The "exponential growth of leakage" model gives a clean prediction equation: `I(t) = I_0 · exp((t-t_0)/τ_SD)`. Once `τ_SD` is known for a part (or estimated from material activation energy), the time-to-100-µA-leakage failure is predictable.
-2. The activation energy **E_k = 1.6–2.8 eV** spread across BME parts of nominally identical spec is the most direct empirical anchor for the "slow degradation" branch of `simulator-model.md` §5.2. For conservative design, use **E_k ≈ 1.6 eV** (the commercial-grade endpoint).
+2. The activation energy **E_k ≈ 1.6–2.6 eV** spread across two BME parts of different spec (16 V vs 50 V rating, 2.49 vs 6.39 µm) from one manufacturer is the most direct empirical anchor (corrected 2026-12-09: earlier revision said "1.6–2.8 eV … of nominally identical spec") for the "slow degradation" branch of `simulator-model.md` §5.2. For conservative design, use **E_k ≈ 1.6 eV** (the commercial-grade endpoint).
 3. The Liu reduction to P-V (Eq. 15) means the same model parameters apply whether you measure τ_SD directly or fit a P-V MTTF curve.
 
 ## Concepts discussed
@@ -74,6 +80,7 @@ At first catastrophic failure:
 - [[bme-reliability-model]]
 - [[core-shell-batio3]]
 - [[heywang-jonker-model]]
+- [[gap-05-dielectric-reliability-research-notes]] — E_k re-check (2026-12-09)
 
 ## Entities mentioned
 - [[donhang-liu]]

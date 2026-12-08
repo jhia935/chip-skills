@@ -2,10 +2,11 @@
 title: Humidity Reliability of MLCCs (THB, HSSLV, migration, whiskers)
 type: concept
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - resources/design-rules/dr-03-life-and-humidity-reliability.md
   - resources/design-rules/dr-01-standards-and-measurement.md
+  - resources/manufacturing/gap-04-termination-plating.md
 tags: []
 status: complete
 importance: high
@@ -59,6 +60,18 @@ Construction matters: thicker cover plates fail less when cracks start at the su
 - **Outer-electrode composition** (Murata PCBT patent): Cu-glass with ≤ 60 vol % Cu 0/17 failures vs 16/17 for the comparative example; mechanism (plating solution or H₂ ingress through gaps) is snippet-level.
 - **Ni barrier** under Sn stops Ag leaching into solder ([[termination-and-plating]]).
 
+### Termination process → moisture-load IR (verified 2026-12-09)
+
+Patent embodiments and one journal study, checked on 2026-12-09 ([[gap-04-termination-plating-research-notes]]). Process detail on [[barrel-plating-mlcc]] and [[cu-termination-paste-and-firing]].
+- Hydrogen generated during Ni/Sn plating is occluded in the external or internal electrodes and diffuses into the dielectric when temperature or voltage rises, and adding Sn or Bi to the Cu termination paste cut moisture-load IR failures to 0/20 against 6/20 with no additive, 3/20 with Ag and 14/20 with Pd (PCBT 125 °C/95 % RH, 3.2 V, 72 h, 1.0 × 0.5 × 0.5 mm 10 µF 6.3 V, ΔlogIR ≥ 0.5 = fail, Murata patent Table 1, [us9633793]).
+- More Ni diffused from the inner electrodes into the Cu base layer gives plating hydrogen a path into the body and lowers moisture-load IR (125 °C/95 % RH, 3.2 V, Murata patent Table 1, [us10510496]).
+- Adding water to the atmosphere late in the termination-firing peak hold lowers that Ni diffusion and improves moisture-load IR, from "poor" with no water to "excellent" with high water (Murata patent Table 1, [us10510496]).
+- A locally thinner Cu base layer lets plating hydrogen reach the outermost ceramic layers more easily and lowers moisture-load IR (Murata patent description, [us10510496]).
+- A first Ni film of at least 1.0 µm blocks hydrogen diffusion while a thicker film generates more hydrogen during plating, giving a stated window of 1.0–10.0 µm (Taiyo Yuden patent rationale, no data seen, [us12424387]).
+- Glass area at the Cu termination mid-thickness below 35 % increases high-temperature IR (air-tightness) failures, 8/40 at 20 % against 0/40 at 35–80 % (SEMCO patent Table 3, [us8941971]).
+- 85 °C/85 % RH exposure for 168 h followed by reflow (~245 °C peak) delaminated the Cu-epoxy/Cu interface in all 50 conditioned 0402 Cu-epoxy soft-termination MLCCs while reflow-only controls stayed intact (single study, structural evidence only, no electrical data reported, [mukhtar-jt-2026]).
+- Where a conductive-resin layer is discontinuous over a large rounded corner, the corner may become a permeation path for humidity and plating liquid (Samsung patent, [us10529491]).
+
 ## Conformal coating
 
 > [!warning] Contradiction (not like-for-like): coating benefit
@@ -67,6 +80,8 @@ Construction matters: thicker cover plates fail less when cracks start at the su
 ## Tin whiskers
 
 Matte Sn over a Ni barrier is the standard termination finish. Immunity claims rest on Sn grains > 5 µm, 5-10 µm Sn, Ni ≥ 2 µm and annealing. A counter-case: pure-Sn MLCCs in a hybrid grew ≈ 100 µm moss-like whiskers (up to 800/mm²) after 300+ cycles of −40/+90 °C, none after 90 °C storage (Brusse, NASA 2002). Tests: JESD201 / JESD22-A121; IEC 60068-2-82:2019 adds 85 °C / 85 % RH for 1 000 h [dr-03].
+
+On Cu-alloy coupons (not MLCCs), a ~1.3 µm Ni underlayer did not prevent long whiskers: whiskers longer than 200 µm grew only on Ni-underlayer samples after −55/+85 °C cycling and 60 °C/85 % RH storage, but Ni was confounded with thinner Sn in that study [panashchenko-ectc-2009] (added 2026-12-09; see [[barrel-plating-mlcc]]). The "5-10 µm Sn" immunity claim conflicts with 2.5–3.5 µm Sn in patent examples and a 2.54 µm vendor minimum (contradiction box on [[termination-and-plating]]).
 
 ## Design rules (g)
 
@@ -81,3 +96,4 @@ Matte Sn over a Ni barrier is the standard termination finish. Immunity claims r
 - [[mlcc-life-humidity-reliability-research-notes]] · [[mlcc-standards-measurement-research-notes]]
 - [[nasa-cracking-low-voltage-mlcc]] · [[aec-q200-rev-e-2023]] · [[mil-prf-123-spec]] · [[iec-60384]]
 - [[insulation-resistance]] · [[failure-modes-mlcc]]
+- [[gap-04-termination-plating-research-notes]] · [[barrel-plating-mlcc]] · [[cu-termination-paste-and-firing]]

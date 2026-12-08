@@ -99,7 +99,11 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[tape-casting-mlcc]] — Green-sheet casting on release-coated PET (Ra ≤ 8 nm); 0.5–2 µm sheets; drying, peel static, defect modes.
 - [[internal-electrode-printing]] — Screen vs gravure (5–150 m/min) vs inkjet; transfer printing; 0.4–0.7 µm electrodes; vision registration 8–13 µm.
 - [[step-height-compensation]] — Electrode level-difference absorption: blank-pattern paste or high-viscosity cover to prevent margin delamination.
-- [[stacking-and-lamination-mlcc]] — Sheet-transfer stacking, 100–1000 layers, final/WIP press 40–100 °C, 10–200 MPa.
+- [[stacking-and-lamination-mlcc]] — Sheet-transfer stacking, 100–1000 layers, final/WIP press 40–100 °C, 10–200 MPa; hold time, lamination and transfer cause→effect, binder-Tg rules.
+- [[electrode-coverage-and-continuity]] — Measured Ni electrode coverage vs thickness, Ni size and BT co-material; coverage → capacitance rises less than proportionally.
+- [[mlcc-process-monitoring-methods]] — How kiln PO₂/dew point, temperature uniformity, shrinkage and solderability are measured, with limits.
+- [[cu-termination-paste-and-firing]] — Cu termination paste (frit, softening point, Cu size) and firing (temperature, Cu–Ni interdiffusion, atmosphere windows).
+- [[barrel-plating-mlcc]] — Barrel Ni/Sn plating: bath pH and chemistry, plating hydrogen and IR, whiskers, plating spread.
 - [[green-chip-cutting-and-side-margin]] — Dicing the green bar; attached side-margin sheets (~2–11 µm) for high-CV small cases.
 - [[barrel-chamfering-mlcc]] — Corner rounding; R ≥ 0.10 mm cuts thermal-shock rejects *(draft)*.
 - [[production-test-and-screening-mlcc]] — 100 % sort (~1 M parts/h), Class II measurement/de-aging, burn-in 2×V_R/125 °C, crack escapes, tape & reel.
@@ -135,7 +139,7 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[soft-termination-mlcc]] — Recipe-level toggle for strain decoupling; suppresses both acoustic noise and AC-coefficient.
 - [[field-induced-curie-shift]] — DC bias shifts BaTiO₃ T_C upward by ~13 °C per V/µm at low field (saturating); the central mechanism behind the DC bias × TCC coupling.
 - [[tetragonality-c-a-ratio]] — c/a lattice ratio; structural parameter that controls DC-bias robustness and T_C shift magnitude.
-- [[class-specific-tc-engineering]] — Why each MLCC class has its own T_C; dopant-slope table (Zr −4.1, Sr −3, Pb +4, BiYbO₃ +10 K at 0.005 mol%) and class-by-class compositional summary.
+- [[class-specific-tc-engineering]] — Why each MLCC class has its own T_C; dopant-slope table (Zr −8.5 to −9.2, B-site Ca −17, Sn ≈ −6.8, Sr −3 °C/mol%; BiYbO₃ ≈ +20 K/mol% up to 0.5 mol%; NaNbO₃ lowers T_C) and class-by-class compositional summary.
 - [[bi-lone-pair-doping]] — Bi³⁺ 6s² lone-pair drives local distortion; Pb²⁺-equivalent T_C-up shifter without Pb; foundation of modern X8R/X9R compositions.
 - [[dielectric-layer-thickness-floor]] — Why fired dielectric can't go below ~0.25–0.5 µm: grains-per-layer rule + powder/binder/solid-loading wall + tape-casting limit. 0.15–0.2 µm is unreachable in volume.
 - [[ac-dc-capacitance-mapping]] — Joint `C(V_AC, V_DC)` surface; charge-based Q(V) formulation; three regimes; recipe-aware Tier 3 simulator path.
@@ -147,7 +151,7 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[zero-shrinkage-ltcc]] — Sacrificial-layer, self-constrained, HeraLock, and pressure-assisted approaches to suppress lateral shrinkage.
 - [[bordia-scherer-composite-sintering]] — Foundational rigid-inclusion-retardation model (1987-1988); first-order bound `\dot ε_c/\dot ε_m = 1 − v_i`.
 - [[metal-electrode-shrinkage-effect]] — How Ni / Cu inner electrodes drive in-plane vs thickness shrinkage in BME MLCC; four engineering knobs (nano-BT additive, refractory-metal dopants, Ni particle size, h_Ni / h_BT ratio).
-- [[ni-electrode-paste-formulation]] — Industry-standard Ni paste recipe (55 vol% Ni, 7 wt% nano-BT, 41 vol% terpineol); five formulation axes.
+- [[ni-electrode-paste-formulation]] — Industry-standard Ni paste recipe (55 vol% Ni+BT solids at Ni:BT 100:7 wt, 41 vol% terpineol); five formulation axes.
 - [[cu-electrode-mlcc]] — Cu-electrode base-metal MLCC (mostly Class I C0G); sintering 900-960 °C with glass-aided dielectric; KYOCERA-AVX / Murata RF lineups.
 - [[dielectric-shrinkage-in-mlcc-stack]] — How alternating Ni/BT lamination reshapes the ceramic layer's shrinkage: macroscopic anisotropy, stress reversal, pore orientation, through-thickness density gradient, layer-position effects.
 - [[edge-vs-internal-layer-effects]] — Top/bottom cover layers vs internal layers; one-sided vs bilateral constraint; cover-layer design as designed compensation.
@@ -214,7 +218,7 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[rohm-ceramic-cap-app-note]] — ROHM 2020, MLCC size/thickness/V_r DC-bias comparison.
 - [[escies-bme-mlcc-high-reliability]] — Gurav et al. KEMET, BME C0G + X7R high-reliability synthesis.
 - [[nasa-ir-degradation-ni-batio3-2015]] — Liu IEEE TCPMT, Schottky barrier model on 3 commercial BME parts.
-- [[nasa-time-dependent-ir-2013-prb]] — Liu PRB manuscript, exponential leakage law derivation + E_k 1.6/2.8 eV fits.
+- [[nasa-time-dependent-ir-2013-prb]] — Liu PRB manuscript, exponential leakage law derivation + E_k 1.6/≈2.58 eV fits (2.81 eV is only the figure fit line).
 - [[arxiv-batio3-domain-wall-motion]] — Gurung et al. arXiv 2024, Landau-Ginzburg domain-wall dielectric response.
 - [[nasa-cracking-low-voltage-mlcc]] — Teverovsky NASA NEPP 2018, encyclopedic cracking & process review.
 - [[acoustic-microscopy-tight-delaminations-mlcc]] — Rayleigh-wave imaging recovers tightly closed delaminations that X-ray and post-section SEM miss.
@@ -225,7 +229,7 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[epfl-ceramics-sintering-microstructure]] — EPFL TP3 lab guide; canonical solid-state sintering physics.
 - [[arxiv-electron-localization-cation-diffusion]] — Yu et al. 2018, DFT showing why reducing atmosphere accelerates BaTiO₃ grain growth.
 - [[arxiv-batio3-cubic-to-tetragonal-md]] — First-principles MD of the cubic↔tetragonal phase transition.
-- [[nasa-time-dependent-ir-2013-prb]] — Liu PRB 2013, exponential IR-degradation law derivation + E_k 1.6/2.8 eV fits.
+- [[nasa-time-dependent-ir-2013-prb]] — Liu PRB 2013, exponential IR-degradation law derivation + E_k 1.6/≈2.58 eV fits (2.81 eV is only the figure fit line).
 - [[cold-sintering-annual-review-mse]] — Guo, Randall et al. 2019, authoritative cold-sintering review.
 - [[llnl-particle-rigid-body-sintering]] — LLNL, rigid-body particle rearrangement in early-stage sintering.
 - [[arxiv-batio3-silica-interdiffusion]] — Nuzhnyy et al. 2011, BaTiO₃@SiO₂ core-shell composites; interdiffusion creates strong THz dielectric dispersion.
@@ -264,7 +268,7 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[lim-cho-2010-batio3-mlcc-field-induced]] — Ferroelectrics 2010; field-induced phase transition in X7R MLCC; two-mechanism hysteresis.
 - [[yoon-kim-2020-batio3-tetragonality-dc-bias]] — J. Mater. Chem. C 2020; tetragonality (c/a) controls DC-bias performance; lower c/a → better bias robustness.
 - [[lu-knowles-2023-dc-bias-explained]] — Knowles 2023; practitioner worked example: 200 V X7R, +15 % / −30 % combined T × V_DC envelope.
-- [[deluca-2018-biybo3-batio3-doping]] — J. Mater. Chem. A 2018; trace BiYbO₃ (0.005 mol%) shifts T_C +10 K via Bi³⁺ lone-pair; T-O transition drops 50 K.
+- [[deluca-2018-biybo3-batio3-doping]] — J. Mater. Chem. A 2018; BiYbO₃ at x = 0.005 (0.5 mol%) shifts T_C +10 K via Bi³⁺ lone-pair; T-O transition drops 50 K.
 - [[yabuta-2017-bi-mn-batio3-tetragonality]] — Sci. Rep. 2017; Bi/Mn co-doping increases c/a and stabilizes tetragonal phase; Mn-T_C-reduction recovered by Bi.
 - [[x9r-batio3-bimg-nanbo3-2022]] — Crystals 2022; X9R MLCC at `0.5BT-0.25BMT-0.25NN`; ε_r ≈ 630±15 % over −70 to +220 °C.
 - [[cazro3-x8r-batio3-2015]] — Cer. Int. 2015; CaZrO₃ + Y₂O₃ co-doping for X8R via internal-stress core-shell shift.
@@ -278,6 +282,12 @@ A catalog of all pages in this wiki, organized by category. See [[overview]] for
 - [[mlcc-slurry-tape-casting-research-notes]] — 2026-11 patent/literature survey: slurry milling & tape casting (12 docs).
 - [[mlcc-printing-lamination-research-notes]] — 2026-11 patent survey: electrode printing, stacking, cutting, side margin (~18 docs).
 - [[mlcc-termination-plating-research-notes]] — 2026-11 patent + NASA survey: chamfer, Cu termination firing, Ni/Sn plating (10 docs).
+- [[gap-01-printing-electrode-thickness-research-notes]] — 2026-12 verified notes: print variables → wet/dried/fired electrode thickness, coverage, step-height windows, ESR.
+- [[gap-02-tape-lamination-cutting-research-notes]] — 2026-12 verified notes: lamination, sheet transfer, release film, thickness scatter, cutting, side-margin attachment.
+- [[gap-03-reoxidation-burnout-chamfering-research-notes]] — 2026-12 verified notes: re-oxidation window, binder burnout, heating-rate attribution (Polotai / Yoon), chamfer geometry.
+- [[gap-04-termination-plating-research-notes]] — 2026-12 verified notes: termination paste, firing, soft termination, plating, band geometry, defect detection.
+- [[gap-05-dielectric-reliability-research-notes]] — 2026-12 verified notes: dopant T_C slopes, core–shell and RE/Mg, E_k, Ca site, toughness vs flex.
+- [[gap-06-measurement-methods-research-notes]] — 2026-12 verified notes: measurement and test methods for process, product and reliability parameters.
 - [[mlcc-test-sort-packaging-research-notes]] — 2026-11 vendor + NASA survey: test handlers, screening, burn-in, tape & reel (12 docs).
 - [[mlcc-process-equipment-research-notes]] — 2026-11-11 equipment & line-sequence survey for all 10 process steps (~150 patents / maker pages).
 - [[mlcc-standards-measurement-research-notes]] — 2026-12-08 IEC 60384 / JIS / EIA + vendor measuring conditions, de-aging, IR, DWV, damp heat, bending.

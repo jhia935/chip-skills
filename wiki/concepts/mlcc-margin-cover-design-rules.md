@@ -2,9 +2,10 @@
 title: MLCC Margin & Cover-Plate Design Rules
 type: concept
 created: 2026-06-05
-updated: 2026-11-10
+updated: 2026-12-09
 sources:
   - resources/manufacturing/40-lamination-and-dicing.md
+  - resources/manufacturing/gap-02-tape-lamination-cutting.md
   - mil-spec-mlcc-requirements.md
   - gsfc-mlcc-space-spec-requirements.md
   - nasa-gsfc-liu-mlcc-construction-2011.md
@@ -46,6 +47,17 @@ The [[nasa-gsfc-liu-construction-database-2011|Liu & Sampson 30-part DPA]] found
 
 High-CV parts can drop the printed side margin altogether. The bar is cut so that the electrodes reach the side faces, and a ceramic sheet is then attached to each side. Patent embodiments in 0603 cases (≥400 layers) give **2–10 µm** average [us11348730] or ~11 µm example widths [us11600441], compared with ≥20 µm for printed margins. Below ~2 µm the margin becomes weak and moisture-prone. These numbers are far below the spec minimums above, which come from the printed-margin era. See [[green-chip-cutting-and-side-margin]].
 
+## Margins during lamination (cause → effect)
+
+The electrode-free margin and side-gap regions behave differently from the active stack when the block is pressed. Source: [[gap-02-tape-lamination-cutting-research-notes]].
+
+- Rigid or flat-plate pressing leaves the electrode-free margin regions less dense than the electrode-overlap region, and the difference grows with more laminated sheets (MLCC patents, no numbers, [us4749421], [tw463189b]).
+- Elastomer or isostatic pressing reduces that margin-to-active density difference (MLCC patents and press-maker review, no numbers, [us4749421], [tw463189b], [kojima-okada-2009-wip]).
+- In a 350-layer MLCC block compressed at 80 °C, side-gap area fractions shrank first (side-gap-L 88.2 → 85.1 % by 2.6 % strain; side-gap-W 92.2 → 76.3 % by 5.8 % cumulative strain), absorbing electrode widening so that electrode positions did not change until about 8 % strain, after which transverse displacement rose sharply ([naruse-tada-2012]).
+- Pressing the mother laminate can deform the inner electrodes and shorten the side gaps, which lowers insulation reliability (MLCC patent, qualitative, [us10650973]).
+
+The step that these low-density margins create is handled on [[step-height-compensation]].
+
 ## Why margins scale with size (and the small-case squeeze)
 
 A fixed registration + dicing budget is a larger fraction of a tiny chip, so small cases historically carried disproportionately large fractional margins. The simulator encodes this as **size-scaled margins** (`em ≈ 0.12·L`, `sm ≈ 0.10·W`, with floors/caps) rather than a constant absolute value — see [[case-size-geometry]]. The voltage-scaled spec minimums above are the *lower bound* the size-scaled value must clear.
@@ -69,3 +81,4 @@ A fixed registration + dicing budget is a larger fraction of a tiny chip, so sma
 - `resources/design-rules/mil-spec-mlcc-requirements.md`
 - `resources/design-rules/gsfc-mlcc-space-spec-requirements.md`
 - `resources/literature/nasa-gsfc-liu-mlcc-construction-2011.md`
+- [[gap-02-tape-lamination-cutting-research-notes]]

@@ -47,7 +47,7 @@ Search-snippet-only leads, NOT fetched/verified (do not cite numerically): KEMET
 | Cu paste (older): solids Cu/frit | 75-97 / 3-25 wt% (pref 91-94 / 6-9) | [us4517155] | Cu 1-10 um; frit softening 425-550 C |
 | Cu paste: metal oxide additive | 0.1-10 wt% (SnO2, V2O5, MoO3) | [us7083744] | suppresses glass rise at 775 C; 11.4% SnO2 raised resistivity |
 | Cu paste: Cu powder size | 0.3-30 um (example 3 um) | [us7083744] | |
-| Glass/Cu ratio (fired electrode) | 0.4-2.0 | [us8941971] | 0.3: IR failures 2/10,000; 2.1: IR failures 726/10,000 |
+| Glass/Cu ratio (fired electrode) | 0.4-2.0 | [us8941971] | 0.3: IR failures 2/10,000; 2.1: IR failures 726/10,000 (corrected 2026-12-09: these are chip-bonding defects per 10,000, not IR failures; see gap-04-termination-plating.md) |
 | Glass area, mid-thickness of electrode | 35-80 % | [us8941971] | 85%: 8/2000 plating defects; 90%: 184/2000 |
 | Termination firing temp | 600-900 (pref 650-750) C; 700-770 C; <=750 C; ~800 C | [us4517155][us7083744][us8941971][murata-guide] | all N2 or unspecified |
 | Termination firing O2 | 30-180 ppm in N2 (pref 40-80) | [us4517155] | |

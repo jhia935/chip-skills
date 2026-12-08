@@ -2,7 +2,7 @@
 title: Bordia-Scherer Composite-Sintering Retardation Model
 type: concept
 created: 2026-05-20
-updated: 2026-05-27
+updated: 2026-12-09
 sources: []
 tags:
   - paper
@@ -65,7 +65,7 @@ For finely-dispersed nano-inclusions (small `R_i` relative to matrix particle si
 ### Ni paste shrinkage retardation
 
 The single biggest direct application. From [[ni-electrode-paste-formulation|the industry-standard Ni paste recipe]]:
-- ~55 vol% Ni powder
+- ~55 vol% Ni + BaTiO₃ solids combined (≈ 50 vol% Ni; corrected 2026-12-09 from "~55 vol% Ni powder", see [[gap-01-printing-electrode-thickness-research-notes]])
 - ~7 wt% nano-BaTiO₃ (50–100 nm) as inclusions
 - balance: organic vehicle
 

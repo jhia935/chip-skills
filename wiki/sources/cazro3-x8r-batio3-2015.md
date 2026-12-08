@@ -2,9 +2,10 @@
 title: "CaZrO₃-Doped X8R BaTiO₃ Ceramics (2015)"
 type: source
 created: 2026-05-27
-updated: 2026-05-27
+updated: 2026-12-09
 sources:
   - cazro3-x8r-batio3-2015.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 status: complete
@@ -46,7 +47,7 @@ This is the **chemical analog** of the [[field-induced-curie-shift|electric-fiel
    3. **Acceptor/donor co-doping**: Bi + Mn ([[yabuta-2017-bi-mn-batio3-tetragonality|Yabuta 2017]]).
 2. **Modern X8R formulations combine** at least two of these in the same composition. The CaZrO₃ path is widely used by Japanese MLCC manufacturers (Murata GCM series automotive, TDK CGA series) because it leverages existing [[core-shell-batio3|core-shell process expertise]].
 3. **Trade-offs**:
-   - Lone-pair (Bi) → very high leverage (10 K at 0.005 mol%) but Bi volatility is a sintering challenge
+   - Lone-pair (Bi) → high leverage (10 K at 0.5 mol% BiYbO₃; corrected 2026-12-09, earlier revision said 0.005 mol%, see [[gap-05-dielectric-reliability-research-notes]]) but Bi volatility is a sintering challenge
    - Internal stress (CaZrO₃) → controllable via process; integrates with standard X7R recipes
    - Acceptor/donor (Bi/Mn) → small T_C shifts but slows aging — useful for combined-spec parts
 

@@ -353,6 +353,41 @@ nodes:
      aliases: [{term: 저인덕턴스 구조, lang: ko, scope: wiki}, {term: reverse geometry, lang: en, scope: wiki}]}
 
 
+  # ------------------------------------------------------------------ nodes added 2026-12-09 (gap-03, gap-05, gap-06)
+  - {id: param.reliability.electrode_interface_barrier_height, type: ParameterDef, role: output, unit: "eV", described_by: oxygen-vacancy-migration,
+     label: Ni–BaTiO₃ electrode-interface Schottky barrier,
+     definition: "Effective Schottky barrier at the Ni inner-electrode / BaTiO₃ interface (eV), raised as the interfacial (Ni,Ba,Ti) alloy layer thins; distinct from the grain-boundary barrier φ(0) / φ_B.",
+     aliases: [{term: 전극 계면 쇼트키 장벽, lang: ko, scope: wiki}, {term: electrode-interface barrier, lang: en, scope: wiki}], status: provisional}
+  - {id: meas.test.ir_hot, type: MeasurementItem, unit: MΩ, method: "IR at rated voltage at elevated temperature (125 °C qualification; 85–165 °C studied)",
+     described_by: insulation-resistance, label: Insulation resistance at elevated temperature,
+     definition: "IR read at U_R with the part at an elevated temperature (typically 125 °C); limits are often the 25 °C limit × 0.1.",
+     condition: {temperature: "125 °C", voltage: "U_R"},
+     aliases: [{term: 고온 절연저항, lang: ko, scope: wiki}, {term: IR at 125 °C, lang: en, scope: wiki}], status: provisional}
+  - {id: meas.test.bdv_ramp, type: MeasurementItem, unit: V, method: "constant-voltage ramp to breakdown with current limit (NASA lot-acceptance proposal)",
+     described_by: dielectric-breakdown, label: Breakdown voltage by ramp test (VBR),
+     definition: "Voltage at which a part breaks down under a constant-rate voltage ramp; the VBR distribution (intrinsic mode vs low-voltage defect subgroup) is the result.",
+     condition: {ramp_rate: "25 V/s for C ≥ 1 µF, 100 V/s for C < 1 µF", current_limit: "10 mA", medium: "oil (air for one group)", sample: "50 parts"},
+     aliases: [{term: 절연파괴 전압 램프 시험, lang: ko, scope: wiki}, {term: VBR, lang: en, scope: wiki}], status: provisional}
+  - {id: meas.test.impedance_vna_shunt_thru, type: MeasurementItem, unit: Ω, method: "VNA 2-port shunt-thru, Z_DUT = 25 Ω × S21 / (1 − S21)",
+     described_by: s-parameter-de-embedding-mlcc, label: Impedance / ESR / ESL by 2-port shunt-thru,
+     definition: "Mounted-part impedance from S21 in a shunt-thru fixture; ESR, ESL, C and SRF are fitted from |Z(f)|. Resolves mΩ ESR and pH inductance.",
+     condition: {fixture: "connection length < λ/20 (FR4: Fmax GHz ≈ 0.3 / length in inches)", range: "down to ≈ 1 mΩ"},
+     aliases: [{term: 2포트 션트-스루 측정, lang: ko, scope: wiki}, {term: shunt-thru, lang: en, scope: wiki}], status: provisional}
+  - {id: meas.test.impedance_vna_1port, type: MeasurementItem, unit: Ω, method: "VNA 1-port reflection",
+     described_by: s-parameter-de-embedding-mlcc, label: Impedance by 1-port reflection,
+     definition: "Impedance from S11; limited to Z > ~0.1 Ω, so it cannot resolve the mΩ ESR of large MLCCs and overstates mounted inductance.",
+     condition: {range: "Z > ~0.1 Ω"},
+     aliases: [{term: 1포트 반사 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.test.rf_esr_resonant_line, type: MeasurementItem, unit: Ω, method: "coaxial resonant line (Boonton 34A); ESR and Q from resonant frequency and 3 dB bandwidth",
+     described_by: s-parameter-de-embedding-mlcc, label: RF ESR / Q by resonant line,
+     definition: "RF ESR and Q of high-Q parts at about 100 MHz–1.25 GHz (EIA-RS-483 basis); cannot show the part's parallel resonances.",
+     condition: {frequency: "≈ 100 MHz – 1.25 GHz"},
+     aliases: [{term: 공진선 RF ESR 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.test.rf_impedance_analyzer, type: MeasurementItem, unit: Ω, method: "swept RF impedance analyser with SMD fixture (e.g. E4991 + 16197A)",
+     described_by: s-parameter-de-embedding-mlcc, label: RF impedance sweep (analyser),
+     definition: "Swept RF impedance of a part; shows parallel resonances but has poor accuracy at low ESR (±0.335 Ω at 500 MHz in the Knowles example).",
+     aliases: [{term: RF 임피던스 분석기 측정, lang: ko, scope: wiki}], status: provisional}
+
   # ================================================================== claims
   # --- insulation resistance / leakage ---
   - {id: claim.reliability.ir_abs_floor, type: Claim, about: prop.insulation_resistance, grade: vendor_spec,
@@ -364,8 +399,9 @@ nodes:
   - {id: claim.reliability.ir_iec_class1_post, type: Claim, about: prop.insulation_resistance, grade: standard,
      value_text: "IEC 60384-21 Class 1: ≥ 2 500 MΩ or 25 s after damp heat; ≥ 4 000 MΩ or 40 s after endurance",
      sources: [iec-60384], evidence: {page: insulation-resistance, quote: "Class 1 (60384-21) | ≥ 2 500 MΩ or 25 s | ≥ 4 000 MΩ or 40 s"}}
-  - {id: claim.reliability.ir_temperature_drop, type: Claim, about: prop.insulation_resistance, grade: general_practice,
+  - {id: claim.reliability.ir_temperature_drop, type: Claim, about: prop.insulation_resistance, grade: superseded,
      value_text: "IR falls ~3 orders of magnitude from 25 °C to 150 °C (BaTiO₃-based)",
+     note: "wiki corrected 2026-12-09: no source supports a 25 → 150 °C factor; replaced by the source figures (claim.reliability.ir_hot_*); the quote is the old wording kept in the correction callout",
      sources: [wiki], evidence: {page: insulation-resistance, quote: "IR decreases by ~ 3 orders of magnitude going from 25 °C to 150 °C"}}
   - {id: claim.reliability.fail_crit_100ua, type: Claim, about: fail.ir_degradation, grade: peer_reviewed, context: failure criterion (NASA HALST, BME),
      value_text: "failure = leakage reaches a fixed 100 µA", value: {nominal: 100, unit: µA},
@@ -413,9 +449,10 @@ nodes:
   - {id: claim.reliability.ea_pme, type: Claim, about: param.reliability.activation_energy, grade: textbook,
      value_text: "Ea 1–2 eV typical PME", sources: [nasa-nepp-bme-mlcc-reliability],
      evidence: {page: prokopowicz-vaskas-equation, quote: "1–2 eV typical PME"}}
-  - {id: claim.reliability.ea_liu_commercial_auto, type: Claim, about: param.reliability.activation_energy, grade: peer_reviewed,
+  - {id: claim.reliability.ea_liu_commercial_auto, type: Claim, about: param.reliability.activation_energy, grade: superseded,
      value_text: "Ea 1.6 eV commercial BME vs 2.8 eV automotive BME", sources: [nasa-time-dependent-ir-2013-prb],
-     evidence: {page: prokopowicz-vaskas-equation, quote: "1.6 eV commercial BME, 2.8 eV automotive BME"}}
+     note: "wiki corrected 2026-12-09: the automotive part is ≈ 2.58 eV (Table VI 2.590, Table III fit 2.575); 2.81 eV is only the Fig. 4 fit line; both parts come from the same manufacturer. Replaced by claim.reliability.ek_liu_automotive / ek_liu_commercial",
+     evidence: {page: prokopowicz-vaskas-equation, quote: "corrected 2026-12-09: about 2.58 eV, not 2.8"}}
   - {id: claim.reliability.ea_yousefian, type: Claim, about: param.reliability.activation_energy, grade: peer_reviewed,
      value_text: "BME X7R Ea 1.45 → 2.20 eV, rising with V", sources: [dr-03],
      evidence: {page: accelerated-life-testing-mlcc, quote: "1.45 → 2.20, rises with V"}}
@@ -822,21 +859,24 @@ nodes:
   - {id: claim.reliability.ptcr_jump, type: Claim, about: model.heywang_jonker, grade: textbook, context: "donor-doped BaTiO₃ (PTCR thermistor)",
      value_text: "resistance jumps 3–7 orders of magnitude through T_C",
      sources: [nasa-ir-degradation-ni-batio3-2015], evidence: {page: heywang-jonker-model, quote: "shows resistance jumping 3–7 orders of magnitude going through T_C"}}
-  - {id: claim.reliability.tau_sd_range, type: Claim, about: param.reliability.leakage_growth_time_constant, grade: peer_reviewed, context: "commercial BME 0805 0.47 µF 50 V at 165 °C / 72 V, 20 parts",
+  - {id: claim.reliability.tau_sd_range, type: Claim, about: param.reliability.leakage_growth_time_constant, grade: peer_reviewed, context: "BME B commercial 0805 4.7 µF 16 V (2.49 µm) at 165 °C / 72 V, 20 parts (context corrected 2026-12-09)",
      value_text: "τ_SD 1 705–2 279 min (average ≈ 1 850 min); TTF 377–1 235 min", value: {min: 1705, max: 2279, unit: min},
      sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "Range across 20 samples: 1705–2279 min"}}
   - {id: claim.reliability.tau_sd_ttf_ratio, type: Claim, about: param.reliability.leakage_growth_time_constant, grade: peer_reviewed,
      value_text: "τ_SD / TTF ≈ 1.5–2", value: {min: 1.5, max: 2, unit: "1"}, context: "ratio τ_SD / TTF",
      sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "τ_SD / TTF ≈ 1.5–2× (i.e., leakage doubles in about half the time-to-failure)"}}
-  - {id: claim.reliability.ek_arrhenius_fit, type: Claim, about: meas.test.life_stress_matrix_fit, grade: peer_reviewed, context: "BME A automotive 0805 0.47 µF 50 V, Arrhenius slope",
+  - {id: claim.reliability.ek_arrhenius_fit, type: Claim, about: meas.test.life_stress_matrix_fit, grade: superseded, context: "BME A automotive 0805 0.47 µF 50 V, Arrhenius slope",
      value_text: "ln(1/MTTF) slope −32.616 K⁻¹·1000 → E_k ≈ 2.81 eV (R² > 0.99)", value: {nominal: 2.81, unit: eV},
-     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "| BME A (automotive) | y = −32.616/T·1000 + 69.53 | ~2.81 eV | predicts ≥1000 h at rated stress |"}}
-  - {id: claim.reliability.phi0_higher_better, type: Claim, about: param.reoxidation.gb_barrier_height, grade: general_practice,
+     note: "wiki corrected 2026-12-09: 2.81 eV comes only from the Fig. 4 fit line, which misses the Table III points (residual 0.37 in ln(1/MTTF) at 428 K); use claim.reliability.ek_table_fit",
+     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "The 2.81 eV value for BME A comes only from the Fig. 4 fit line, which does not pass through the Table III points"}}
+  - {id: claim.reliability.phi0_higher_better, type: Claim, about: param.reoxidation.gb_barrier_height, grade: superseded,
      value_text: "better re-oxidation → higher φ(0) and slower K (monotone: higher is better)", sources: [wiki],
+     note: "wiki corrected 2026-12-09 (re-oxidation-anneal): K has no φ(0) term and a higher φ(0) favours V_O trapping (faster IR degradation); the quote is the old wording kept in the correction callout",
      evidence: {page: re-oxidation-anneal, quote: "the one with the better reoxidation has a higher φ(0) and slower K = K₀·exp(-E_k/kT)"}}
-  - {id: claim.reliability.phi0_optimum_moderate, type: Claim, about: param.reoxidation.gb_barrier_height, grade: peer_reviewed,
+  - {id: claim.reliability.phi0_optimum_moderate, type: Claim, about: param.reoxidation.gb_barrier_height, grade: superseded,
      value_text: "intermediate φ(0) is best: too low → electronic leakage; too high → fast V_O electromigration and rapid barrier collapse",
-     sources: [nasa-ir-degradation-ni-batio3-2015], evidence: {page: nasa-ir-degradation-ni-batio3-2015, quote: "Counterintuitively, an intermediate barrier height gives the best reliability"}}
+     note: "wiki corrected 2026-12-09: the optimum stands, but a high φ(0) favours V_O trapping at grain boundaries, not faster migration (Liu 2015). Replaced by claim.reliability.phi0_moderate_optimum_trapping",
+     sources: [nasa-ir-degradation-ni-batio3-2015], evidence: {page: nasa-ir-degradation-ni-batio3-2015, quote: 'earlier revision said "too high → fast oxygen-vacancy electromigration and rapid barrier collapse"'}}
 
   # --- acceleration / life-model fits ---
   - {id: claim.reliability.n_liu_2014, type: Claim, about: param.reliability.voltage_acceleration_exponent, grade: peer_reviewed, context: "BME 0805 X7R, single-mode P-V fit (Liu 2014 Table V)",
@@ -883,8 +923,8 @@ nodes:
      value_text: "BME C0G 869.6 min vs PME C0G 62.6 min (13.9×)", value: {nominal: 869.6, unit: min},
      sources: [escies-bme-mlcc-high-reliability], evidence: {page: escies-bme-mlcc-high-reliability, quote: "| BME C0G 1206 / 10 nF | 869.6 minutes (13.9× longer) |"}}
   - {id: claim.reliability.halt_ca_content, type: Claim, about: prop.mttf, grade: peer_reviewed, context: "KEMET Y-doped X7R, 7.5 µm, 68 layers, 140 °C / 400 V",
-     value_text: "Ca-poor 37 h; Ca-intermediate (~2.8 mol%) catastrophic < 1 s; Ca-rich intermediate", value: {nominal: 37, unit: h},
-     sources: [hernandez-lopez-2018-kemet-x7r-halt], evidence: {page: hernandez-lopez-2018-kemet-x7r-halt, quote: "Ca-poor (MLCC-1): longest HALT life, 37 hours at 140 °C / 400 V before failure."}}
+     value_text: "A-site Ca ≈ 0 %: 37 h (Conclusions say 36 h); ≈ 2.8 mol%: catastrophic < 1 s; ≈ 8.1 mol%: 3.5 h (non-monotonic)", value: {nominal: 37, unit: h},
+     sources: [hernandez-lopez-2018-kemet-x7r-halt], evidence: {page: hernandez-lopez-2018-kemet-x7r-halt, quote: "Ca-poor (MLCC-1): longest HALT life, 37 hours at 140 °C / 400 V before failure"}}
   - {id: claim.reliability.intel_life_drop, type: Claim, about: prop.mttf, grade: peer_reviewed, context: "Intel 2010 report cited by Liu 2012",
      value_text: "usable life fell from thousands of years (model) to as low as 5 years as volumetric efficiency rose",
      sources: [nasa-batio3-mlcc-failure-mechanisms], evidence: {page: nasa-batio3-mlcc-failure-mechanisms, quote: "to as low as 5 years as volumetric efficiency increased"}}
@@ -962,6 +1002,148 @@ nodes:
      evidence: {page: high-voltage-and-safety-mlcc, quote: "4 mm guaranteed creepage, 100 % DWV at 4 kV"}}
 
 
+  # ================================================================== claims added 2026-12-09 (gap-03, gap-04, gap-05, gap-06)
+  # --- E_k (Liu PRB 2013, corrected) ---
+  - {id: claim.reliability.ek_liu_automotive, type: Claim, about: param.reliability.activation_energy, grade: peer_reviewed,
+     context: "BME A: automotive 0805 0.47 µF 50 V, 6.39 µm, grain 0.377 µm; same manufacturer as BME B",
+     value_text: "E_k ≈ 2.58 eV (Table VI 2.590 eV; fit of Table III MTTF 2.575 eV)", value: {min: 2.575, max: 2.59, unit: eV},
+     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "E_k is about 2.58 eV for the automotive 0.47 µF 50 V 0805 part"}}
+  - {id: claim.reliability.ek_liu_commercial, type: Claim, about: param.reliability.activation_energy, grade: peer_reviewed,
+     context: "BME B: commercial 0805 4.7 µF 16 V, 2.49 µm, grain 0.230 µm; same manufacturer as BME A",
+     value_text: "E_k ≈ 1.61–1.62 eV (Table VI 1.623 eV; Table III fit 1.614 eV)", value: {min: 1.61, max: 1.62, unit: eV},
+     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "about 1.61–1.62 eV for the commercial 4.7 µF 16 V 0805 part"}}
+  - {id: claim.reliability.ek_table_fit, type: Claim, about: meas.test.life_stress_matrix_fit, grade: peer_reviewed, context: "BME A automotive 0805 0.47 µF 50 V",
+     value_text: "Arrhenius fit of the Table III MTTF gives E_k 2.575 eV; Table VI prints 2.590 eV; the Fig. 4 line (→ 2.81 eV) misses the points", value: {nominal: 2.575, unit: eV},
+     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "| BME A (automotive) | y = −32.616/T·1000 + 69.53 (→ 2.81 eV) | 2.590 | 2.575 |"}}
+  - {id: claim.reliability.ek_gap_not_chemistry, type: Claim, about: param.reliability.activation_energy, grade: peer_reviewed,
+     value_text: "the 1.6 vs 2.6 eV gap is not attributed to dopant chemistry; the two parts differ in dielectric thickness (6.39 vs 2.49 µm) and grain size (0.377 vs 0.230 µm)",
+     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: gap-05-dielectric-reliability-research-notes, quote: "[liu-prb-2013] attributes no part of the E_k gap to dopant chemistry; the two parts also differ in dielectric thickness (6.39 vs 2.49 µm) and grain size (0.377 vs 0.230 µm)"}}
+
+  # --- dopant chemistry -> MTTF, Ea, n (patent embodiments and three KEMET parts) ---
+  - {id: claim.reliability.mttf_re_mg_dy200, type: Claim, about: prop.mttf, grade: patent_example, context: "Dy₂O₃ 2.00 per 100 mol BT, 150 °C / 42 V/µm",
+     value_text: "MTTF 77 h at RE/Mg 13.33 → 121 h at RE/Mg 20", value: {min: 77, max: 121, unit: h},
+     sources: [us11869721], evidence: {page: bme-reliability-model, quote: "from 77 h (13.33) to 121 h (20) at Dy₂O₃ 2.00"}}
+  - {id: claim.reliability.mttf_mn_v_window, type: Claim, about: prop.mttf, grade: patent_example, context: "MnO₂ = V₂O₅ 0.025 → 0.50 mol, Mg = 0, Dy₂O₃ 1.00, 150 °C / 42 V/µm",
+     value_text: "MTTF 34, 114, 168, 123, 75 h; peak at ≈ 0.6 mol on a V-atom basis (basis inferred)", value: {min: 34, max: 168, unit: h},
+     sources: [us11869721], evidence: {page: bme-reliability-model, quote: "gives a non-monotonic MTTF of 34, 114, 168, 123 and 75 h at 150 °C and 42 V/µm"}}
+  - {id: claim.reliability.ea_ca_a_site, type: Claim, about: param.reliability.activation_energy, grade: peer_reviewed, context: "three KEMET Y-doped X7R, 7.5 µm, 68 layers, 400 V; MLCC-2 fit at 20–70 °C",
+     value_text: "Ea 1.06 / 1.45 / 1.25 eV at A-site Ca ≈ 0 / 2.8 / 8.1 mol% (non-monotonic, differing fit ranges)", value: {min: 1.06, max: 1.45, unit: eV},
+     sources: [hernandez-lopez-2018-kemet-x7r-halt], evidence: {page: hernandez-lopez-2018-kemet-x7r-halt, quote: "The degradation activation energy at 400 V is 1.06 eV (MLCC-1, ≈ 0 % Ca), 1.45 eV (MLCC-2, ≈ 2.8 mol%) and 1.25 eV (MLCC-3, ≈ 8.1 mol%)"}}
+  - {id: claim.reliability.n_ca_a_site, type: Claim, about: param.reliability.voltage_acceleration_exponent, grade: peer_reviewed, context: "same three KEMET parts, all conditions",
+     value_text: "n 4.46 / 3.26 / 5.02 at A-site Ca ≈ 0 / 2.8 / 8.1 mol% (lowest at 2.8 mol%)", value: {min: 3.26, max: 5.02, unit: "1"},
+     sources: [hernandez-lopez-2018-kemet-x7r-halt], evidence: {page: hernandez-lopez-2018-kemet-x7r-halt, quote: "The voltage exponent n (all conditions) is 4.46, 3.26 and 5.02 for MLCC-1, 2 and 3"}}
+
+  # --- grain-boundary vs electrode-interface barrier (gap-03) ---
+  - {id: claim.reliability.phi0_moderate_optimum_trapping, type: Claim, about: param.reoxidation.gb_barrier_height, grade: peer_reviewed,
+     context: "Ni-BaTiO₃ MLCC, Liu's model (Eq. 12) and three vendor lots; not a measured φ(0) sweep",
+     value_text: "moderate φ(0) is best: a higher φ(0) raises IR but makes V_O trapping at grain boundaries favourable and speeds IR degradation; a lower φ(0) lets V_O migrate through",
+     sources: [nasa-ir-degradation-ni-batio3-2015], evidence: {page: oxygen-vacancy-migration, quote: "A higher grain-boundary barrier φ(0) makes oxygen-vacancy trapping at grain boundaries energetically favourable and so speeds IR degradation"}}
+  - {id: claim.reliability.ir_not_mttf, type: Claim, about: prop.mttf, grade: peer_reviewed,
+     value_text: "higher IR does not always give a larger MTTF; a smaller K always does (K has no φ(0) term)",
+     sources: [nasa-ir-degradation-ni-batio3-2015], evidence: {page: oxygen-vacancy-migration, quote: "Liu concludes that higher IR does not always give a larger MTTF, while a smaller K always does"}}
+  - {id: claim.reliability.phi0_yang_value, type: Claim, about: param.reoxidation.gb_barrier_height, grade: peer_reviewed, context: "as-produced GB conduction activation energy (Yang 2004, Part II Table I), used by Liu as φ(0)",
+     value_text: "φ(0) ≈ 1.30 eV (Part I: 1.27 eV co-fired → 1.30 eV after re-oxidation)", value: {nominal: 1.30, unit: eV},
+     sources: [yang-2004-jap-2, yang-2004-jap-1], evidence: {page: oxygen-vacancy-migration, quote: "Liu's φ(0) ≈ 1.30 eV is the as-produced grain-boundary conduction activation energy from Yang et al."}}
+  - {id: claim.reliability.gb_barrier_blocks_vo, type: Claim, about: param.reliability.barrier_height, grade: peer_reviewed, context: "BaTiO₃ and core-shell MLCC dielectrics, qualitative review, no upper limit discussed",
+     value_text: "GB double Schottky barriers and the acceptor-rich shell space charge impede V_O migration and lengthen lifetime",
+     sources: [yousefian-2024-rev], evidence: {page: oxygen-vacancy-migration, quote: "grain-boundary double Schottky barriers and the acceptor-rich shell space charge impede oxygen-vacancy migration during degradation and so lengthen lifetime"}}
+  - {id: claim.reliability.interface_barrier_theoretical, type: Claim, about: param.reliability.electrode_interface_barrier_height, grade: peer_reviewed, context: "ultra-thin Ni–BaTiO₃ MLCC, abstract; electrode interface, not grain boundary",
+     value_text: "faster sintering heating thins the (Ni,Ba,Ti) alloy layer and raises the barrier toward the 1.25 eV theoretical Ni–BaTiO₃ value", value: {nominal: 1.25, unit: eV},
+     sources: [polotai-2008-jacers], evidence: {page: oxygen-vacancy-migration, quote: "faster sintering heating thins the (Ni,Ba,Ti) alloy layer and raises the effective Ni–BaTiO₃ interface Schottky barrier toward 1.25 eV"}}
+
+  # --- IR at temperature and IR reading (gap-06) ---
+  - {id: claim.reliability.ir_hot_kemet, type: Claim, about: prop.insulation_resistance, grade: vendor_spec, context: "KEMET 2001 catalog, IR at maximum rated temperature vs 25 °C",
+     value_text: "typically 10 % of the 25 °C value at maximum rated temperature", value: {nominal: 10, unit: "%"},
+     sources: [kemet-appnotes-2001], evidence: {page: insulation-resistance, quote: "Typically, the insulation resistance at maximum rated temperature is 10% of the 25°C value"}}
+  - {id: claim.reliability.ir_hot_knowles, type: Claim, about: prop.insulation_resistance, grade: vendor_spec, context: "Knowles, IR at 125 °C vs 25 °C",
+     value_text: "IR at 125 °C one to two orders of magnitude below 25 °C; standards require > 100 Ω·F at 125 °C",
+     sources: [knowles-blog-p9], evidence: {page: insulation-resistance, quote: 'IR at 125 °C "decreases by a factor of one to two orders of magnitude" versus 25 °C'}}
+  - {id: claim.reliability.ir_hot_mil, type: Claim, about: meas.test.ir_hot, grade: standard, context: "military limits as quoted by NASA",
+     value_text: "IR > 10¹¹ Ω or 10³ MΩ·µF at +25 °C; multiplied by 0.1 at +125 °C",
+     sources: [teverovsky-carts-2014], evidence: {page: insulation-resistance, quote: "IR > 10¹¹ Ω or 10³ MΩ·µF at +25 °C, multiplied by 0.1 at +125 °C"}}
+  - {id: claim.reliability.intrinsic_leakage_ea, type: Claim, about: prop.leakage_current, grade: peer_reviewed, context: "X7R intrinsic leakage",
+     value_text: "Ea 1.2–1.3 eV; rises 3–7 orders of magnitude at high temperature (≈ 5.3 decades 25 → 125 °C at 1.25 eV, derived)", value: {min: 1.2, max: 1.3, unit: eV},
+     sources: [teverovsky-imaps-2013], evidence: {page: insulation-resistance, quote: 'Intrinsic leakage of X7R has Ea 1.2-1.3 eV and rises "by 3 to 7 orders of magnitude" at high temperatures'}}
+  - {id: claim.reliability.ir_hot_no_crack_detection, type: Claim, about: meas.test.ir_hot, grade: peer_reviewed,
+     value_text: "IR at 85–165 °C does not reveal cracks: IR of virgin and fractured parts stays closely correlated",
+     sources: [teverovsky-imaps-2013], evidence: {page: insulation-resistance, quote: "Raising the IR test temperature to 85-165 °C does not reveal cracks, because IR of virgin and fractured parts stayed closely correlated"}}
+  - {id: claim.reliability.ir_absorption_dominated, type: Claim, about: meas.test.ir, grade: peer_reviewed, context: "room temperature, 1–2 min electrification",
+     value_text: "reading dominated by dielectric absorption current (Curie–von Schweidler, n ≈ 1), not intrinsic leakage; 1 min → 1 h electrification cuts absorption current ≈ 60×",
+     sources: [teverovsky-imaps-2013], evidence: {page: insulation-resistance, quote: "At room temperature a 1-2 min IR reading is dominated by dielectric absorption current (Curie-von Schweidler, n ≈ 1), not by intrinsic leakage"}}
+
+  # --- breakdown-voltage ramp (gap-06) ---
+  - {id: claim.reliability.bdv_ramp_insensitive, type: Claim, about: meas.test.bdv_ramp, grade: peer_reviewed, context: "one BME part type, 0805 1 µF 10 V",
+     value_text: "ramp 25–100 V/s and current limit 1–10 mA give no significant VBR change; failures were thermal breakdown",
+     sources: [teverovsky-carts-2014], evidence: {page: dielectric-breakdown, quote: "ramp rates from 25 to 100 V/s gave no significant variation in VBR"}}
+  - {id: claim.reliability.bdv_oil_vs_air, type: Claim, about: meas.test.bdv_ramp, grade: peer_reviewed,
+     value_text: "testing in oil raises VBR by 10–50 % vs air; values from different media are not comparable", value: {min: 10, max: 50, unit: "%"},
+     sources: [teverovsky-carts-2014], evidence: {page: dielectric-breakdown, quote: "Testing in oil increases VBR by 10 % to 50 % compared with air"}}
+  - {id: claim.reliability.bdv_lot_acceptance, type: Claim, about: meas.test.bdv_ramp, grade: peer_reviewed, context: "NASA proposal, not industry practice",
+     value_text: "reject lot if VBRmin < 0.5 × VBR75 in oil; flash screen in air limited to 0.5 × VBR75 in air", value: {nominal: 0.5, unit: "1"},
+     sources: [teverovsky-carts-2014], evidence: {page: dielectric-breakdown, quote: "rejects lots with VBRmin < 0.5 × VBR75 in oil"}}
+  - {id: claim.reliability.bdv_bimodal, type: Claim, about: prop.breakdown_voltage, grade: peer_reviewed, context: BME parts,
+     value_text: "VBR distributions mostly bimodal: intrinsic mode (σ ≈ 4 % of mean) and a low-voltage subgroup that marks defects",
+     sources: [teverovsky-carts-2014], evidence: {page: dielectric-breakdown, quote: 'BME VBR distributions are "in most cases" bimodal'}}
+  - {id: claim.reliability.bdv_multiple_ur, type: Claim, about: prop.breakdown_voltage, grade: peer_reviewed, context: BME parts,
+     value_text: "VBR > 15 × U_R for low-voltage BME parts; 17–45 × U_R for U_R = 50 V parts", value: {min: 15, max: 45, unit: "1"},
+     sources: [teverovsky-carts-2014], evidence: {page: dielectric-breakdown, quote: "For low-voltage BME parts VBR exceeds 15 × U_R, and for U_R = 50 V parts it is 17-45 × U_R"}}
+  - {id: claim.reliability.bdv_cracks, type: Claim, about: prop.breakdown_voltage, grade: peer_reviewed,
+     value_text: "cracks lower VBR but leave it well above 2 × U_R, so a DWV at 2–2.5 × U_R passes most cracked parts",
+     sources: [teverovsky-imaps-2013], evidence: {page: dielectric-breakdown, quote: "Cracks lower VBR but leave it well above 2 × U_R, so a DWV at 2-2.5 × U_R passes most cracked parts"}}
+
+  # --- DF and AC level (gap-06) ---
+  - {id: claim.electrical.df_ac_turnover, type: Claim, about: prop.dissipation_factor, grade: vendor_spec, context: "generic KEMET X7R / Z5U, 1 kHz, 2001 catalog; Vac not stated as rms or peak",
+     value_text: "C and DF rise with AC up to ≈ 10–20 Vac, then both begin to decrease", value: {min: 10, max: 20, unit: V},
+     sources: [kemet-appnotes-2001], evidence: {page: dissipation-factor, quote: "AC voltages up to 10-20 Vac increase both capacitance and DF, and at higher AC voltages both begin to decrease"}}
+  - {id: claim.electrical.df_ac_rise_unlimited, type: Claim, about: prop.dissipation_factor, grade: superseded,
+     value_text: "DF rises with AC drive amplitude in Class II without limit",
+     note: "wiki corrected 2026-12-09: holds only below ≈ 10–20 Vac on KEMET 2001 curves (claim.electrical.df_ac_turnover)",
+     sources: [wiki], evidence: {page: dissipation-factor, quote: 'An earlier revision said, without limit: "DF rises with AC drive amplitude in Class II'}}
+  - {id: claim.electrical.df_dc_above_5v, type: Claim, about: prop.dissipation_factor, grade: vendor_spec, context: "KEMET 2001 X7R / Z5U curves",
+     value_text: "DC above 5 V reduces both capacitance and DF", value: {min: 5, unit: V},
+     sources: [kemet-appnotes-2001], evidence: {page: dissipation-factor, quote: "DC above 5 V reduces both capacitance and DF"}}
+  - {id: claim.electrical.df_typical_values, type: Claim, about: prop.dissipation_factor, grade: vendor_spec, context: Knowles AN0036,
+     value_text: "X7R DF 1–2 % at 1 kHz (Q 50–100); C0G Q 600–1000 at 1 MHz", value: {min: 1, max: 2, unit: "%"},
+     sources: [knowles-an0036], evidence: {page: dissipation-factor, quote: "typical X7R DF is 1-2 % at 1 kHz (Q 50-100) and C0G Q is 600-1000 at 1 MHz"}}
+  - {id: claim.electrical.fac_kemet_turnover, type: Claim, about: prop.ac_voltage_coefficient, grade: vendor_spec, context: "generic X7R / Z5U at 1 kHz; rms or peak not stated",
+     value_text: "capacitance rises with AC up to 10–20 Vac, then falls (one to two orders above the 0.5–1 Vrms turnover in the wiki table)",
+     sources: [kemet-appnotes-2001], evidence: {page: ac-voltage-coefficient-mlcc, quote: 'KEMET''s 2001 application notes say AC voltages "up to 10-20 Vac" tend to increase both capacitance and dissipation factor'}}
+  - {id: claim.electrical.fac_murata_10mv, type: Claim, about: prop.ac_voltage_coefficient, grade: vendor_spec, context: "GRM155B30J225 (2.2 µF nominal) at 10 mVrms",
+     value_text: "reads 1.66 µF, ≈ 24.5 % below nominal (derived), far more than the ≈ 4 % in the wiki table", value: {nominal: 24.5, unit: "%"},
+     sources: [murata-faq-0041], evidence: {page: ac-voltage-coefficient-mlcc, quote: "reads 1.66 µF at 10 mVrms, about 24.5 % below nominal (derived)"}}
+
+  # --- ESR / ESL / SRF measurement (gap-06) ---
+  - {id: claim.electrical.vna_1port_limit, type: Claim, about: meas.test.impedance_vna_1port, grade: vendor_spec,
+     value_text: "1-port limited to Z > ~0.1 Ω; cannot resolve mΩ ESR of large MLCCs", value: {min: 0.1, unit: Ω},
+     sources: [keysight-5989-5935], evidence: {page: s-parameter-de-embedding-mlcc, quote: "A 1-port (reflection) VNA measurement is limited to Z > ~0.1 Ω"}}
+  - {id: claim.electrical.vna_shunt_thru_floor, type: Claim, about: meas.test.impedance_vna_shunt_thru, grade: vendor_spec,
+     value_text: "exact for any impedance; reaches ≈ 1 mΩ and pH-range inductance", value: {min: 1, unit: mΩ},
+     sources: [keysight-5989-5935], evidence: {page: s-parameter-de-embedding-mlcc, quote: "reaches impedances as low as 1 mΩ and inductances in the pH range"}}
+  - {id: claim.electrical.fixture_short_residual, type: Claim, about: meas.test.impedance_vna_shunt_thru, grade: derived, context: "open residual > 100 × |Z_DUT|, short residual < |Z_DUT| / 100",
+     value_text: "resolving a 2 mΩ ESR needs a short residual below 20 µΩ (µΩ not in the unit list)",
+     sources: [keysight-5968-1947], evidence: {page: s-parameter-de-embedding-mlcc, quote: "By that rule, resolving a 2 mΩ ESR requires a short residual below 20 µΩ"}}
+  - {id: claim.electrical.keysight_0603_srf, type: Claim, about: prop.srf, grade: vendor_spec, context: "0603 220 nF on a 4-layer fixture, shunt-thru",
+     value_text: "fit ESR 0.02 Ω, ESL 1.25 nH, C 190 nF; SRF 10.4 MHz estimated, ≈ 10.5 MHz measured", value: {nominal: 10.4, unit: MHz},
+     sources: [keysight-5989-5935], evidence: {page: s-parameter-de-embedding-mlcc, quote: "a 0603 220 nF part on a 4-layer fixture fitted to ESR 0.02 Ω, ESL 1.25 nH and C 190 nF, giving an estimated SRF of 10.4 MHz"}}
+  - {id: claim.electrical.esl_mounting_dependent, type: Claim, about: prop.esl, grade: vendor_spec,
+     value_text: "ESL is not intrinsic to the capacitor, it depends on mounting; 1-port gave a much higher apparent inductance than 2-port on the same part",
+     sources: [keysight-5989-5935], evidence: {page: s-parameter-de-embedding-mlcc, quote: 'Keysight states that "ESL is not intrinsic to the capacitor - related to mounting"'}}
+  - {id: claim.electrical.resonant_line_range, type: Claim, about: meas.test.rf_esr_resonant_line, grade: vendor_spec,
+     value_text: "≈ 100 MHz – 1.25 GHz; cannot show parallel resonances", value: {min: 100, max: 1250, unit: MHz},
+     sources: [knowles-an0036], evidence: {page: s-parameter-de-embedding-mlcc, quote: "RF ESR and Q of high-Q parts are measured from about 100 MHz to 1.25 GHz with a Boonton 34A coaxial resonant line"}}
+  - {id: claim.electrical.rf_analyzer_esr_error, type: Claim, about: meas.test.rf_impedance_analyzer, grade: vendor_spec, context: "51 pF, Rs 0.026 Ω, 500 MHz",
+     value_text: "reads 0.026 Ω ± 0.335 Ω including the fixture term", value: {nominal: 0.335, unit: Ω},
+     sources: [knowles-an0036], evidence: {page: s-parameter-de-embedding-mlcc, quote: 'reads "0.026 ohm +-0.335 ohm" including the fixture term'}}
+
+  # --- burn-in as a screen (gap-06 contradiction) ---
+  - {id: claim.reliability.burnin_negative_yousefian, type: Claim, about: test.burn_in, grade: peer_reviewed,
+     context: "BME X7R 1206 1 µF 50 V, MIL-PRF-32535A burn-in (125 °C, 2 × U_R 168 h or 4 × U_R 21 h), HALT 135 °C, 17 parts",
+     value_text: "burn-in was ineffective at catching infant mortality and created a weak population (negative effect on reliability)",
+     sources: [yousefian-jms-2022], evidence: {page: accelerated-life-testing-mlcc, quote: 'also had a negative impact on reliability… by creating a weak population'}}
+  - {id: claim.reliability.burnin_murata_cavities, type: Claim, about: test.burn_in, grade: patent_example, context: "few-minute burn-in ≥ 2 × U_R + hot IR ≥ 70 °C, one 4.7 µF 10 V lot",
+     value_text: "short burn-in plus hot IR removed parts with dielectric cavities",
+     sources: [us6476617], evidence: {page: accelerated-life-testing-mlcc, quote: "Murata's sort patent pairs a few-minute burn-in at ≥ 2 × U_R with hot IR at ≥ 70 °C and found it removed parts with dielectric cavities in one 4.7 µF 10 V lot"}}
+
 edges:
   # ------------------------------------------------------------------ mechanisms -> failures / properties
   - {from: mech.schottky_barrier_lowering, rel: causes, to: fail.ir_degradation, extracted_by: manual,
@@ -981,7 +1163,8 @@ edges:
   - {from: mech.domain_wall_relaxation, rel: causes, to: prop.capacitance_aging, extracted_by: manual,
      evidence: {page: aging-class-2, quote: "The cause is gradual re-orientation of ferroelectric domains seeking a lower-energy configuration."}}
   - {from: mech.gb_thermionic_emission, rel: causes, to: prop.leakage_current, extracted_by: manual,
-     evidence: {page: insulation-resistance, quote: "Arrhenius-activated thermionic emission over GB Schottky barriers"}}
+     note: "wiki reworded 2026-12-09 ('thermionic emission' dropped; Arrhenius-activated conduction in the GB-barrier picture)",
+     evidence: {page: insulation-resistance, quote: "Arrhenius-activated conduction; GB Schottky-barrier picture in heywang-jonker-model"}}
   - {from: mech.thermal_runaway, rel: causes, to: fail.dielectric_breakdown, extracted_by: manual,
      evidence: {page: dielectric-breakdown, quote: "Thermal runaway: leakage current heats a local region, which raises its conductivity (negative dV/dT)"}}
   - {from: mech.thermal_runaway, rel: causes, to: fail.self_heating_overstress, extracted_by: manual,
@@ -1028,7 +1211,8 @@ edges:
   - {from: param.design.dielectric_thickness, rel: affects, to: prop.insulation_resistance, sign: "+", extracted_by: manual,
      evidence: {page: insulation-resistance, quote: "drops with thinning dielectric"}}
   - {from: param.design.operating_temperature, rel: affects, to: prop.insulation_resistance, sign: "-", extracted_by: manual,
-     evidence: {page: insulation-resistance, quote: "IR decreases by ~ 3 orders of magnitude going from 25 °C to 150 °C"}}
+     note: "magnitude depends on quantity and temperature: KEMET 10 % at max rated T, Knowles 1–2 decades at 125 °C, intrinsic leakage 3–7 decades (quote updated 2026-12-09)",
+     evidence: {page: insulation-resistance, quote: "IR of BaTiO₃-based parts decreases with temperature"}}
 
   # ------------------------------------------------------------------ structure / grains-per-layer
   - {from: param.design.dielectric_thickness, rel: propagates_to, to: param.design.grains_per_layer, sign: "+", extracted_by: manual, formula: "grains = d / r̄",
@@ -1471,7 +1655,56 @@ edges:
   - {from: claim.reliability.fit_tdk_two_fail, rel: contradicts, to: claim.reliability.fit_chi2_two_fail, extracted_by: manual,
      note: "conflict recorded in the dr-03 note; TDK value is snippet-level"}
   - {from: claim.reliability.phi0_higher_better, rel: contradicts, to: claim.reliability.phi0_optimum_moderate, extracted_by: manual,
-     note: "re-oxidation-anneal treats higher φ(0) as monotonically better (proc_thermal encodes sign −); Liu 2015 finds an optimum"}
+     note: "re-oxidation-anneal treated higher φ(0) as monotonically better (proc_thermal encodes sign −); Liu 2015 finds an optimum. Resolved 2026-12-09: re-oxidation-anneal now follows Liu (moderate optimum, K has no φ(0) term); old wording kept in a correction callout"}
+
+  # ------------------------------------------------------------------ edges added 2026-12-09 (gap-03, gap-04, gap-05, gap-06)
+  # --- dopant chemistry -> life ---
+  - {from: param.powder.dy_content, rel: affects, to: prop.mttf, sign: "-", extracted_by: manual, confidence: 0.6,
+     note: "small effect at equal RE/Mg (139 → 121 h, 112 → 105 h); patent embodiments",
+     evidence: {page: gap-05-dielectric-reliability-research-notes, quote: "At equal RE/Mg, the higher Dy₂O₃ level gives slightly lower MTTF at 150 °C and 42 V/µm"}}
+  - {from: param.powder.mn_content, rel: affects, to: prop.mttf, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "non-monotonic: Mn and V co-varied (MnO₂ = V₂O₅ 0.025 → 0.50 mol, Mg = 0); MTTF peaks at ≈ 0.6 mol (V-atom basis, inferred) and falls above; sign is the rising branch; patent embodiments",
+     evidence: {page: bme-reliability-model, quote: "Raising Mn + V (MnO₂ = V₂O₅ = 0.025 → 0.50 mol, Mg = 0) gives a non-monotonic MTTF"}}
+
+  # --- barriers (gap-03) ---
+  - {from: param.reoxidation.gb_barrier_height, rel: affects, to: fail.ir_degradation, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "Liu's model: a higher GB barrier φ(0) favours V_O trapping at grain boundaries and speeds IR degradation, while it raises the initial IR; best reliability at a moderate φ(0). Model-based on three vendor lots, not a measured sweep. Opposite sign to proc_thermal's edge, which follows the corrected old wording",
+     evidence: {page: oxygen-vacancy-migration, quote: "A higher grain-boundary barrier φ(0) makes oxygen-vacancy trapping at grain boundaries energetically favourable and so speeds IR degradation"}}
+  - {from: param.sintering.peak_approach_heating_rate, rel: propagates_to, to: param.reliability.electrode_interface_barrier_height, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "via a thinner (Ni,Ba,Ti) interfacial alloy layer; ultra-thin Ni–BaTiO₃ MLCC, abstract only; electrode-interface barrier, not the GB barrier",
+     evidence: {page: oxygen-vacancy-migration, quote: "faster sintering heating thins the (Ni,Ba,Ti) alloy layer and raises the effective Ni–BaTiO₃ interface Schottky barrier toward 1.25 eV"}}
+
+
+  # --- measurement (gap-06) ---
+  - {from: prop.insulation_resistance, rel: measured_by, to: meas.test.ir_hot, extracted_by: manual}
+  - {from: prop.breakdown_voltage, rel: measured_by, to: meas.test.bdv_ramp, extracted_by: manual}
+  - {from: prop.esr, rel: measured_by, to: meas.test.impedance_vna_shunt_thru, extracted_by: manual}
+  - {from: prop.esl, rel: measured_by, to: meas.test.impedance_vna_shunt_thru, extracted_by: manual, note: "mounted ESL; depends on the fixture"}
+  - {from: prop.srf, rel: measured_by, to: meas.test.impedance_vna_shunt_thru, extracted_by: manual}
+  - {from: prop.impedance, rel: measured_by, to: meas.test.impedance_vna_shunt_thru, extracted_by: manual}
+  - {from: prop.impedance, rel: measured_by, to: meas.test.impedance_vna_1port, extracted_by: manual, note: "Z > ~0.1 Ω only"}
+  - {from: prop.esr, rel: measured_by, to: meas.test.rf_esr_resonant_line, extracted_by: manual, note: "high-Q parts, ≈ 100 MHz – 1.25 GHz"}
+  - {from: prop.esr, rel: measured_by, to: meas.test.rf_impedance_analyzer, extracted_by: manual, note: "poor accuracy at low ESR"}
+  - {from: fail.dielectric_breakdown, rel: detected_by, to: meas.test.bdv_ramp, extracted_by: manual,
+     note: "the low-voltage subgroup of the VBR distribution marks defect-limited parts"}
+
+  # --- contradictions (2026-12-09) ---
+  - {from: claim.reliability.ea_liu_commercial_auto, rel: contradicts, to: claim.reliability.ek_liu_automotive, extracted_by: manual,
+     note: "resolved 2026-12-09: wiki corrected 2.8 → ≈ 2.58 eV; same manufacturer, no chemistry attribution"}
+  - {from: claim.reliability.ek_arrhenius_fit, rel: contradicts, to: claim.reliability.ek_table_fit, extracted_by: manual,
+     note: "resolved 2026-12-09: the Fig. 4 line (2.81 eV) misses the Table III points; table fit 2.575 eV"}
+  - {from: claim.reliability.phi0_optimum_moderate, rel: contradicts, to: claim.reliability.phi0_moderate_optimum_trapping, extracted_by: manual,
+     note: "resolved 2026-12-09: optimum unchanged; the high-φ(0) mechanism is V_O trapping, not faster electromigration"}
+  - {from: claim.reliability.phi0_moderate_optimum_trapping, rel: contradicts, to: claim.reliability.gb_barrier_blocks_vo, extracted_by: manual,
+     note: "unresolved: Liu (model, moderate optimum) vs Yousefian 2024 review (barriers lengthen life, no upper limit); no measured φ(0)-vs-MTTF sweep found"}
+  - {from: claim.reliability.ir_temperature_drop, rel: contradicts, to: claim.reliability.ir_hot_knowles, extracted_by: manual,
+     note: "resolved 2026-12-09: unsupported ~3 decades 25 → 150 °C replaced by source figures (10 %, 1–2 decades at 125 °C, intrinsic leakage 3–7 decades)"}
+  - {from: claim.electrical.df_ac_rise_unlimited, rel: contradicts, to: claim.electrical.df_ac_turnover, extracted_by: manual,
+     note: "resolved 2026-12-09: DF rise holds only below ≈ 10–20 Vac (KEMET 2001)"}
+  - {from: claim.electrical.fac_murata_10mv, rel: contradicts, to: claim.test.fac_10mv, extracted_by: manual,
+     note: "unresolved (ac-voltage-coefficient-mlcc callout): Murata ≈ 24.5 % below nominal at 10 mVrms vs ≈ 4 % in the table"}
+  - {from: claim.reliability.burnin_negative_yousefian, rel: contradicts, to: claim.reliability.burnin_murata_cavities, extracted_by: manual,
+     note: "unresolved: burn-in harmful (one part type, 17 parts) vs short burn-in + hot IR removes cavity defects (one patent lot)"}
 
 gaps:
   # Resolved 2026-12-08 and removed: missing units (eV, 1/h, µm/V, A, °C/W, V/µs, nH, MHz, mΩ, kV, ppm/°C, %/decade, MΩ·µF, FIT now in the
@@ -1481,11 +1714,16 @@ gaps:
   - "tcc-dc-bias-interaction worked example uses X5R E0 = 3.0 V/µm, p = 2 while dc-bias-derating gives X5R E0 ≈ 5.7, p ≈ 1.45 (offset, not measured); the wiki does not flag it. Encoded as a contradicts pair without superseding either."
   - "Chip size: bme-reliability-model says overall reliability is roughly chip-size independent (layer area ×6.76 0402→0805, ×103 to 2220, compensated by thicker d). A null effect has no sign, so it is a Claim on prop.chip_reliability, not an edge from param.design.chip_length."
   - "Humidity-bias conditions on insulation-resistance (rated V + 1.3–1.5 V, 100 kΩ, 85 °C/85 % RH, 1000 h) belong to test.humidity_bias (humidity file); not duplicated here."
-  - "No measurement method on the wiki for: IR at elevated temperature, breakdown-voltage ramp (BDV), impedance-analyzer ESR/ESL/SRF, GB barrier height φ_B, GB acceptor-state density n_s, and V_DUT (computed, lossless). These stay unmeasured."
+  - "Resolved 2026-12-09 (in part): gap-06 added IR at elevated temperature (meas.test.ir_hot), the VBR ramp test (meas.test.bdv_ramp) and VNA 1-port / 2-port shunt-thru, resonant-line and RF-analyser methods for ESR, ESL, SRF and impedance. Still no measurement method on the wiki for GB barrier height φ_B, the electrode-interface barrier, GB acceptor-state density n_s and V_DUT (computed, lossless)."
   - "Weibull β < 1 / = 1 / > 1 interpretation (infant mortality, random e.g. ESD, wear-out) is qualitative; encoded as Claims on weibull_shape. A classification link from β ranges to failure modes would need a ParameterDef→FailureMode non-causal relation."
-  - "φ(0) optimum: oxygen-vacancy-migration and nasa-ir-degradation-ni-batio3-2015 say an intermediate φ(0) is best (too high → fast electromigration), while re-oxidation-anneal treats higher φ(0) as better and proc_thermal.yaml encodes param.reoxidation.gb_barrier_height -affects(−)-> fail.ir_degradation. Encoded here as two contradicting Claims; the signed edge should become ± or carry a note."
-  - "Vendor differences in E_k (1.6 vs 2.8 eV) are traced to 'dopant pairing and re-oxidation completeness' (defect-chemistry-batio3) without direction; no signed edge from param.powder.mg_re_ratio or param.reoxidation.* to param.reliability.activation_energy was added."
-  - "Hernández-López 2018: A-site Ca content changes HALT life non-monotonically (0 mol% 37 h, ~2.8 mol% catastrophic < 1 s, ~8.1 mol% intermediate). The graph has only param.dielectric.ca_b_site_content (B site); an A-site Ca ParameterDef belongs to the dielectric file. Recorded as a Claim on prop.mttf."
+  - "Resolved 2026-12-09: re-oxidation-anneal now follows Liu (moderate φ(0) optimum; K = K₀·exp(−E_k/kT) has no φ(0) term) and the 'too high → fast electromigration' wording was corrected to V_O trapping at grain boundaries. claim.reliability.phi0_higher_better and phi0_optimum_moderate are superseded; param.reoxidation.gb_barrier_height -affects(+)-> fail.ir_degradation (0.6) added here. Still open for proc_thermal.yaml: its param.reoxidation.gb_barrier_height -affects(−)-> fail.ir_degradation and -propagates_to(−)-> param.reliability.barrier_decay_rate follow the corrected old wording."
+  - "Open (gap-03): Liu's moderate-φ(0) optimum (GB barrier, model-based) vs Yousefian 2024 review (GB barriers and shell space charge lengthen life, no upper limit) vs Polotai 2008 / Yoon 2012 (electrode-interface barrier, a different barrier). Encoded as a contradicts pair plus param.reliability.electrode_interface_barrier_height. Yoon's lower HALT failure at higher heating rate is an attribution, not a measured barrier, so no edge to prop.mttf. Huang 2023 (re-ox PO₂ → interface barrier 1.30 → 1.82 eV) and Lee 2021 (re-ox atmosphere → BDV, IR) are snippet-only and not encoded."
+  - "Resolved 2026-12-09: the 'vendor differences in E_k trace to dopant pairing and re-oxidation completeness' statement was removed from the wiki (both Liu parts come from one manufacturer; E_k ≈ 2.58 not 2.8 eV; gap confounded with thickness and grain size). No edge to param.reliability.activation_energy from dopants or re-oxidation: gap-05 found no source giving E_k or n as a function of Mg/RE, Mn or shell fraction."
+  - "Resolved 2026-12-09: param.dielectric.ca_a_site_content now exists (dielectric.yaml); dielectric.yaml carries the A-site Ca → MTTF / Ea edges and the no-effect / longer-life claims with contradicts to claim.reliability.halt_ca_content; this file adds the Ea and n claims (1.06/1.45/1.25 eV; n 4.46/3.26/5.02). Hernández-López's own Conclusions ('Ca reduces Ea') conflict with its Table 3; not encoded."
+  - "Open (gap-05): Dy/Mg 1 → 10 gives MTTF × 280 (chun-2024-ceramint) is snippet-only; shell RE or shell fraction → DC-bias derating with numbers, and Mg/RE or Mn → E_k or n were not found. US11869721 Mn + V limits are counted on an inferred V-atom basis, so the MTTF peak position (≈ 0.6 mol) carries that caveat."
+  - "Open (gap-06): Yousefian 2022 states a 60 µm dielectric for the BME X7R 1206 1 µF 50 V part, while Yousefian 2023 poles it at 150 V = 170 kV/cm (≈ 8.8 µm); field-based acceleration factors (claim.reliability.n_yousefian, ea_yousefian) depend on which is right. Vendor-patent BDV ramp and trip values (50–200 V/s, 1–83 mA) are snippet-only; quantitative Class 2 DF-vs-frequency curves were not found."
+  - "Not encoded as edges (gap-06): param.test.ac_level -affects(+)-> prop.dissipation_factor in proc_term_test.yaml should carry the KEMET turnover (C and DF fall above ≈ 10–20 Vac; claim.electrical.df_ac_turnover). The oil-vs-air VBR shift is a test condition, not a ParameterDef, so it stays a Claim on meas.test.bdv_ramp."
+  - "Units missing from the schema (kept in value_text): µΩ, Ω·F (= s; 100 Ω·F at 125 °C), atom%."
   - "Burn-in voltage contradiction (2 × U_R MIL/ESCC vs 4 × U_R NASA BME plan) concerns param.test.bi_voltage_ratio in proc_term_test.yaml; not duplicated here."
   - "Wiki inconsistencies found: (1) chun-2024-screp-batio3-mlcc-degradation says single-mode P-V under-predicts TTF and calls this consistent with Liu 2014, who measured a 6.6× over-prediction; (2) nasa-nepp-bme-mlcc-reliability summary says Ri 0.999 collapses to 0.13 at N = 200, but its own Table I gives 0.81865 (0.13398 is the Ri 0.99 row). Both encoded as contradicts pairs. Resolved 2026-12-08: both wiki pages corrected (Chun 2024 reports constant Ea ≈ 1.5 eV and no under-prediction); the old statements are kept as superseded claims."
   - "Test setpoints param.reliability.test_voltage_ratio, test_temperature, confidence_level and test_unit_hours have no measurement item: they are chosen conditions, and the wiki names no verification method (only the ≥ 95 %-of-voltage-on-part resistor sizing)."

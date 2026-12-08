@@ -2,8 +2,9 @@
 title: Empirical C(T, V_DC) Surfaces from Academic MLCC Literature
 type: concept
 created: 2026-05-27
-updated: 2026-11-10
+updated: 2026-12-09
 sources:
+  - resources/literature/gap-05-dielectric-reliability.md
   - song-2017-compositionally-graded-mlcc.md
   - fujii-trolier-mckinstry-2023-batio3-nonlinearity.md
   - wang-2023-x5r-ni-mlcc-combined-out-field.md
@@ -31,7 +32,7 @@ Very few MLCC papers publish a full N×M grid of `ε_r(T_i, E_j)`. The common pa
 
 | Paper | Style | Composition | T range | E_DC range | Notes |
 |---|---|---|---|---|---|
-| [[song-2017-compositionally-graded-mlcc]] | Two 1D sweeps | Graded BTS-BCN | −55…+125 °C | 0–50 kV/cm | Tunable-device design; 70 % tunability at room T |
+| [[song-2017-compositionally-graded-mlcc]] | Two 1D sweeps | Graded BTS-BCN | −55…+125 °C (unconfirmed) | 0–50 kV/cm | Tunable-device design; 70 % tunability at room T (caveat 2026-12-09: the Song 2017 paper reports no ε(T) or ΔC(T) data for the graded MLCC, so a temperature × bias characterisation is not supported by the paper; see [[gap-05-dielectric-reliability-research-notes]]) |
 | [[fujii-trolier-mckinstry-2023-batio3-nonlinearity]] | Rayleigh, two surfaces | Pure + formulated BaTiO₃ | −180…+150 °C | small AC; sub-coercive | Rayleigh α'(T), no DC bias sweep |
 | [[wang-2023-x5r-ni-mlcc-combined-out-field]] | Combined sweep | Dy + Ho-coated 150 nm BT (X5R) | −55…+125 °C | up to rated | 1210 case, 390 nF; paywalled |
 | [[he-2022-dy-ho-batio3-dc-bias]] | 1D bias + grain-size sweep | Dy + Mg, 180 nm grain | room T | up to 4 kV/mm | ε_r 2000, −23.6 % at 4 kV/mm |

@@ -2,13 +2,16 @@
 title: ESR, ESL, and Self-Resonant Frequency
 type: concept
 created: 2026-05-19
-updated: 2026-12-08
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
+  - resources/design-rules/gap-06-measurement-methods.md
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
   - kyocera-avx-esr-esl-decoupling.md
   - psma-ceramic-capacitor-basics.md
   - murata-grm-series-tcc-data.md
+  - resources/manufacturing/gap-04-termination-plating.md
 tags:
   - paper
 ---
@@ -44,6 +47,10 @@ Two contributions, dominant in different frequency bands:
 
 [[psma-ceramic-capacitor-basics]] shows the bulk resistivity ordering: **Cu-BME < Ni-BME < Pd-PME < Ag-PME** for inner electrodes — which is why high-Q RF MLCCs use Cu-BME ([[bme-vs-pme]]).
 
+Electrode thickness and measurement, added 2026-12-09:
+- Thinner Ni application (0.65 vs 0.85 µm) raised ESR by 8–39 % in all seven designs of one multi-terminal patent (derived from Murata [us7319582] Table 1; see [[electrode-coverage-and-continuity]] and [[gap-01-printing-electrode-thickness-research-notes]]).
+- A 1-port (reflection) VNA measurement is limited to Z > ~0.1 Ω, so the mΩ ESR of large MLCCs needs a 2-port shunt-thru measurement ([keysight-5989-5935] p. 6; see [[s-parameter-de-embedding-mlcc]] and [[gap-06-measurement-methods-research-notes]]).
+
 ## ESL geometry
 ESL is the inductance of the current loop through the part, terminations, and PCB pads. It depends mostly on **geometry**, weakly on material.
 
@@ -53,6 +60,19 @@ ESL is the inductance of the current loop through the part, terminations, and PC
 | Reverse-geometry (0306, 0204 — long side at the terminal) | 0.2–0.5 nH |
 | LICC (low-inductance chip caps, interdigitated 8-terminal) | 0.1–0.3 nH |
 | Through-hole leaded ceramic | 5–10 nH |
+
+## Termination contributions to ESR and ESL (verified 2026-12-09)
+
+Patent embodiments and vendor statements, checked against their sources on 2026-12-09 ([[gap-04-termination-plating-research-notes]]). Construction detail on [[soft-termination-mlcc]] and [[termination-and-plating]].
+
+- A thicker conductive-resin (soft-termination) layer raises ESR with a threshold: resin of 80 µm or more failed a 28.5 mΩ ESR limit for every base-electrode thickness tested on a 3.3 × 2.5 mm chip, while 20–50 µm passed (SEMCO patent Table 1, [us11107633]).
+- Lower contact probability between conductive filler particles raises the conductive-resin layer's ESR (Murata patent, [us11763988]).
+- Coating the electrodes completely with resin leads to higher ESR and losses (TDK vendor article, [tdk-cn-2018]).
+- Larger lead-portion spacing on a three-terminal 1608 MLCC raises ESL, from 46.3 pH at 500.7 µm to 57.0 pH at 599.3 µm, so spacing above 500.7 µm makes ≤ 50 pH hard to meet (SEMCO patent data, [us9583267]); transfer to the band length of a two-terminal part is inferred, not shown.
+- Shortening the distance between the external electrodes in an LICC layout shortens the current path and loop and so lowers inductance, with no ESL values given; the patent does not attribute this to band width (SEMCO LICC 1005 patent, [us11264176]).
+- TDK describes its bottom-only-resin soft termination as giving lower parasitic resistance and inductance, but names no baseline and gives no values (vendor marketing, [digikey-tdk-cnc]).
+
+Open (not confirmed; do not cite as fact): band length → ESL for a standard two-terminal MLCC, termination thickness → ESL, and soft vs standard termination ESL were all searched for and not found.
 
 ## Decoupling design rule of thumb
 For a digital decoupling cap to keep up with switching transients, [[kyocera-avx-esr-esl-decoupling]] recommends:
@@ -73,5 +93,6 @@ Ripple self-heating from ESR (ΔT < 20 °C): [[ripple-current-self-heating]]. Se
 
 ## References
 - [[kyocera-avx-esr-esl-decoupling]]
+- [[gap-04-termination-plating-research-notes]]
 - [[psma-ceramic-capacitor-basics]]
 - [[murata-grm-series-tcc-data]]

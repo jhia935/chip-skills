@@ -2,9 +2,10 @@
 title: "NASA / Liu — Insulation Resistance Degradation in Ni-BaTiO₃ MLCCs (IEEE TCPMT 2015)"
 type: source
 created: 2026-05-19
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - resources/literature/nasa-ir-degradation-ni-batio3-2015.md
+  - resources/manufacturing/gap-03-reoxidation-burnout-chamfering.md
 tags:
   - paper
 status: complete
@@ -23,7 +24,9 @@ The mechanistic companion to Liu's 2013/2014 framework papers. Identifies **oxyg
 $$
 \phi(t) = \phi(0)\, e^{-2Kt}, \quad K = K_0\, e^{-E_k/kT}
 $$
-The Arrhenius pre-factor `K` is inversely proportional to MTTF. Counterintuitively, an **intermediate barrier height** gives the best reliability: too low `φ(0)` → too much electronic carrier conduction → degraded IR; too high → fast oxygen-vacancy electromigration and rapid barrier collapse.
+The Arrhenius pre-factor `K` is inversely proportional to MTTF. Counterintuitively, an **intermediate barrier height** gives the best reliability: too low `φ(0)` → too much electronic carrier conduction → degraded IR; too high → oxygen vacancies are trapped at grain boundaries, which speeds IR degradation. (corrected 2026-12-09: earlier revision said "too high → fast oxygen-vacancy electromigration and rapid barrier collapse"; the paper says a smaller φ(0) "will energetically be favorable to the continuous electromigration of V_O•• without being trapped at a grain boundary", so a high φ(0) favours trapping, not faster migration. The optimum statement itself is unchanged. Source: [[gap-03-reoxidation-burnout-chamfering-research-notes]].)
+
+The paper also concludes that "higher IR values may not always result in a larger MTTF, but a slower IR degradation rate (smaller K) will always have this effect"; K contains no φ(0) term. Its φ(0) ≈ 1.30 eV is taken from Yang et al. ref. 4 (JAP 96:7500–7508, Part II), whose Table I gives the as-produced grain-boundary activation energy 1.30 ± 0.02 eV. Liu's ref. 3 gives Part I's pages as 2492–2499; the correct pages are 7492–7499.
 
 ## Experimental design
 
@@ -47,6 +50,9 @@ Liu uses **leakage current = 100 µA** as the failure threshold. Older work used
 
 ## Historical anchor
 MIL-PRF-123 required `d_min = 25 µm` for V_r > 50 V. Modern thin-layer BME is **sub-2 µm** — over 12× thinner. The N-amplifier + thinner d combination is what drives the IR-degradation problem.
+
+## Related source pages
+- [[gap-03-reoxidation-burnout-chamfering-research-notes]] — φ(0) contradiction with barrier-is-better sources
 
 ## Concepts discussed
 - [[oxygen-vacancy-migration]]

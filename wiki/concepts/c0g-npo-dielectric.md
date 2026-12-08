@@ -2,12 +2,13 @@
 title: C0G / NP0 (Class I Ultra-Stable Dielectric)
 type: concept
 created: 2026-05-20
-updated: 2026-12-08
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
   - escies-bme-mlcc-high-reliability.md
   - psma-ceramic-capacitor-basics.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 ---
@@ -55,6 +56,15 @@ These codes are designed to **temperature-compensate** other circuit elements (e
 | Piezoelectric output | none | none |
 | IR @ 25 °C | very high (10¹³ Ω cm grain) | very high |
 
+## Mechanical robustness (evidence checked 2026-12-09)
+- C0G MLCCs reach a mean board bend of about 7 mm before ΔC > 10 % versus about 4 mm for Class II (X7R) parts (sintered termination, 0603–2220, 30 pcs per group, [knowles-5mm]); field data show C0G "seldom" in cracking incidents [knowles-5mm].
+- C0G (BP) MLCC dielectric has higher indentation fracture toughness than X7R (BX): 1.46 MPa·m^0.5 average (n = 2) versus 1.08 (PME BX, n = 12) and 0.95 (BME X7R, n = 6) ([teverovsky-2016-mech]).
+- C0G (BP) 1812 MLCCs have about twice the flexural strength of X7R (BX): 250–450 MPa versus 150–275 MPa ([teverovsky-2016-mech]).
+- No source read links fracture toughness itself (rather than strength) to bend deflection; Knowles attributes the bend advantage to "mechanical strength".
+
+> [!warning] Contradiction
+> C0G fracture toughness: one C0G part (22 nF 50 V) measured 2.81 ± 0.32 MPa·m^0.5 [teverovsky-2011], against 1.33 and 1.59 (avg 1.46) for PME BP and a literature range of about 1.4–1.5 by IFT [teverovsky-2016-mech]. The 2.8 value is a single-part outlier; prefer ≈ 1.4–1.5. See [[gap-05-dielectric-reliability-research-notes]].
+
 ## Applications
 1. **RF tuning and filtering**: the εr stability and zero aging means an LC filter holds its center frequency for the life of the part.
 2. **Audio coupling / mic bias**: zero piezo / microphonic effects → no signal distortion (in contrast to Class II BaTiO₃ parts which sing when AC-driven).
@@ -85,6 +95,7 @@ These codes are designed to **temperature-compensate** other circuit elements (e
 ## References
 - [[psma-ceramic-capacitor-basics]]
 - [[escies-bme-mlcc-high-reliability]] — BME vs PME C0G comparison
+- [[gap-05-dielectric-reliability-research-notes]] — C0G vs X7R toughness, strength and bend (2026-12-09)
 - [[samsung-cl-series-mlcc-ds]] — TCC code table for Class I extended range
 - KYOCERA AVX C0G/NP0 product page
 - doEEEt.com "Class 1 Ceramic Dielectrics"

@@ -2,8 +2,9 @@
 title: Predicting ε_r and T_C from BaTiO₃ Dopant Composition
 type: concept
 created: 2026-05-21
-updated: 2026-05-21
+updated: 2026-12-09
 sources:
+  - resources/literature/gap-05-dielectric-reliability.md
   - garcia-vanderbilt-1998-batio3-dft-er.md
   - liu-2019-sm-mn-codoped-batio3-permittivity.md
 tags:
@@ -99,6 +100,11 @@ The compensated complex **suppresses space-charge polarization** at electrode in
 
 (The α and β values for non-Sm dopants are best estimates from search-snippet literature; needs additional ingest to verify.)
 
+> [!warning] Contradiction
+> The RE direction table above (Y/Ho "slight increase", Gd "small shift") is not confirmed by the sources checked on 2026-12-09, which disagree among themselves: a thicker high-Y shell lowers Tm in (Mg,Y)-BaTiO₃ [jeon-2014-jac]; Ho up to 0.5 atom% raises the shell εr peak from about −40 °C to 50–60 °C in an Mg-co-doped X5R-type Ni-MLCC while the core peak stays at 125 °C [chazono-2004]; Gd at about 20 at% in solid solution moves the Curie point down [nakamura-murata-mm17]. Treat the Principle-1 directions as unverified. See [[gap-05-dielectric-reliability-research-notes]].
+
+Verified β values for non-RE dopants (bulk ceramics; full list with conditions on [[class-specific-tc-engineering]]): Zr −8.5 to −9.2, Sn ≈ −6.8, A-site Ca +0.8 to +0.9 (≤ 8 mol%), B-site Ca ≈ −17, BiYbO₃ ≈ +20 for the first 0.5 mol%, all °C per mol% ([binhayeeniyi-2020], [zaitouni-2019-arxiv], [dawson-2014], [he-2026-microstructures], [deluca-2018]). On ε_r: doubling Dy₂O₃ from 1.00 to 2.00 per 100 mol BaTiO₃ (Dy 2 → 4 mol) lowers εr by about 18 % in patent embodiments ([us11869721]).
+
 ### Linear-superposition empirical model
 
 To first approximation, multi-dopant ε_r and T_C are predicted by:
@@ -168,6 +174,7 @@ This is the **same workflow that produces vendor TCC datasheets** ([[murata-grm-
 
 - [[garcia-vanderbilt-1998-batio3-dft-er]] — first-principles ε_r(T) for undoped BaTiO₃.
 - [[liu-2019-sm-mn-codoped-batio3-permittivity]] — quantitative Sm-Mn co-doping ε_r vs mol%.
+- [[gap-05-dielectric-reliability-research-notes]] — verified T_C slopes and RE shell-peak evidence (2026-12-09).
 - Hennings, "Barium titanate based ceramic materials for dielectric use", *Int. J. High Tech. Ceram.* 3 (1987) 91 — foundational empirical survey of RE doping (paywalled, not yet ingested).
 - Kishi, Mizuno, Chazono, "Base-Metal Electrode Multilayer Ceramic Capacitors: Past, Present and Future Perspectives", *Jpn. J. Appl. Phys.* 42 (2003) 1–15 — industry review of dopant chemistry.
 - Park & Hong, Yoon et al. — Korean MLCC literature on Y/Mg/Mn X7R/X5R recipes (search snippets; further ingest needed).

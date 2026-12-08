@@ -2,12 +2,13 @@
 title: BME MLCC Reliability Model
 type: concept
 created: 2026-05-19
-updated: 2026-12-08
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
   - nasa-nepp-bme-mlcc-reliability.md
   - nasa-batio3-mlcc-failure-mechanisms.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 ---
@@ -62,6 +63,16 @@ Liu shows that MTTF scales as `(d/r̄)^n` when voltage and grain size are both f
 ## Chip-size effect (small)
 Effective single-dielectric-layer area scales by **6.76×** going from 0402 to 0805, and **103×** going to 2220 — see table in [[case-size-geometry]]. The single-layer reliability degrades only modestly: `R_i(xy) = R_i(0402)^S`. Larger chips also use thicker `d`, which compensates for the area increase, so **overall MLCC reliability is roughly chip-size independent**.
 
+## Dielectric chemistry → E_k, n, MTTF (evidence checked 2026-12-09)
+The model above carries chemistry only through fitted constants. What the sources read for [[gap-05-dielectric-reliability-research-notes|gap 05]] say about those constants:
+- For two Ni-BaTiO₃ MLCCs from the same manufacturer, E_k is about 2.58 eV for the automotive 0.47 µF 50 V 0805 part (6.39 µm) and about 1.61–1.62 eV for the commercial 4.7 µF 16 V 0805 part (2.49 µm) ([liu-prb-2013]); the 2.8 eV value quoted elsewhere is only the paper's Fig. 4 fit line, and the paper links neither value to chemistry.
+- Raising the RE/Mg atom ratio raises MTTF at 150 °C and 42 V/µm: from 56 h (RE/Mg 10) to 139 h (RE/Mg 20) at Dy₂O₃ 1.00 per 100 mol BT, and from 77 h (13.33) to 121 h (20) at Dy₂O₃ 2.00 (patent embodiments, ≈ 2 µm X7S, [us11869721]).
+- Raising Mn + V (MnO₂ = V₂O₅ = 0.025 → 0.50 mol, Mg = 0) gives a non-monotonic MTTF of 34, 114, 168, 123 and 75 h at 150 °C and 42 V/µm, peaking at about 0.6 mol on a V-atom basis (basis inferred) (patent embodiments, [us11869721]).
+- In an Mg-co-doped X5R-type Ni-MLCC, batch Ho sets HALT life at 150 °C and 18 V/µm in a threshold pattern: zero characterized life up to 0.1 atom%, improved at 0.5 atom% and longest above 0.8 atom% ([chazono-2004]).
+- In three KEMET-made Y-doped X7R MLCCs (7.5 µm, 68 layers), the degradation activation energy at 400 V is 1.06, 1.45 and 1.25 eV at ≈ 0, 2.8 and 8.1 mol% A-site Ca, with differing fit ranges (MLCC-2 fit at 20–70 °C) ([hernandez-lopez-2018]).
+- In the same three parts, the voltage exponent n (all conditions) is 4.46, 3.26 and 5.02, and HALT life at 140 °C and 400 V is 37 h, < 1 s and 3.5 h ([hernandez-lopez-2018]).
+- Not found: any source giving E_k or n as a function of Mg/RE, Mn or shell fraction, or explaining the 1.6 vs 2.6 eV E_k gap by dopant or re-oxidation chemistry.
+
 ## Implications for the simulator
 1. The structure factor `(1 − (r̄/d)^α)^N` is a sharp cliff: as `d` approaches `r̄`, reliability falls off precipitously. This sets a hard floor on the achievable `d`.
 2. For BME, MTTF projections via P-V alone over-predict lifetime at low voltages. The two-mode model is necessary for accurate consumer-rated parts.
@@ -73,3 +84,5 @@ How HALT windows, failure criteria and two-mode fits are run in practice, and th
 ## References
 - [[nasa-nepp-bme-mlcc-reliability]] (Liu, EEE Parts Bulletin, 2013)
 - [[nasa-batio3-mlcc-failure-mechanisms]] (Liu & Sampson, CARTS 2012, Outstanding Paper)
+- [[gap-05-dielectric-reliability-research-notes]] — dopant → E_k, n, MTTF evidence; E_k re-check (2026-12-09)
+- [[nasa-time-dependent-ir-2013-prb]] — E_k per part

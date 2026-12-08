@@ -2,8 +2,9 @@
 title: "How does DC-bias capacitance derating and TCC capacitance derating relate?"
 type: query
 created: 2026-05-27
-updated: 2026-05-27
+updated: 2026-12-09
 sources:
+  - resources/literature/gap-05-dielectric-reliability.md
   - epci-high-cv-mlcc-bias-aging.md
   - vishay-x7r-cap-drift-dc-bias.md
   - psma-ceramic-capacitor-basics.md
@@ -126,5 +127,5 @@ DC-bias and TCC are **two independent fractional derating factors** that multipl
 - [[fujii-trolier-mckinstry-2023-batio3-nonlinearity]] — Microstructures 2023: Rayleigh decomposition of ε_r across T
 - [[he-2022-dy-ho-batio3-dc-bias]] — Cer. Int. 2022: Dy-Mg 180 nm grain calibration anchor
 - [[hwang-2024-coreshell-electrode-dc-bias]] — ACS AMI 2024: bulk vs MLCC bias loss gap
-- [[song-2017-compositionally-graded-mlcc]] — Sci. Rep. 2017: rare academic 2D characterisation T × V_DC
+- [[song-2017-compositionally-graded-mlcc]] — Sci. Rep. 2017: rare academic 2D characterisation T × V_DC (caveat 2026-12-09: the Song 2017 paper reports no ε(T) or ΔC(T) data for the graded MLCC, so a temperature × bias characterisation is not supported by the paper; see [[gap-05-dielectric-reliability-research-notes]])
 - [[he-2025-bsite-ca-batio3-pnr]] — Microstructures 2026: PNR-based bias-stable dielectric

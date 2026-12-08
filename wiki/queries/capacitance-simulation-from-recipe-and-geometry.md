@@ -2,8 +2,9 @@
 title: "Can MLCC capacitance be simulated from Ni paste, BT sheet composition, thickness, overlap, and layer count?"
 type: query
 created: 2026-05-21
-updated: 2026-06-13
+updated: 2026-12-09
 sources:
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
   - yan-thesis-2013-mlcc-sintering-nanotomography.md
   - shi-2023-jecs-sovs-bilayer-modeling.md
   - sugimura-hirao-2009-batio3-additive-ni-electrode.md
@@ -33,7 +34,7 @@ The simulation is well-posed if you can compute each of the four terms on the ri
 | Ni paste recipe (Ni size, BT additive size + vol%, refractory dopant) | `η_Ni(T)` → constraint stiffness → electrode discontinuity → `A_eff` reduction | [[ni-electrode-paste-formulation]], [[sugimura-hirao-2009-batio3-additive-ni-electrode]], [[metal-electrode-shrinkage-effect]] |
 | BT green sheet recipe (powder size, dopant package, glass aid, organic vol%) | `η_BT(T)` + `ε_r` corrections + green density `ρ_g` | [[batio3-powder-synthesis]], [[core-shell-batio3]], [[dopant-site-occupancy-batio3]] |
 | Green sheet thickness `h_BT,green` | `d_fired = h_BT,green · (1 − s_total)` where `s_total = 1 − (ρ_g / ρ_f)^(1/3)` + drying + burnout | [[green-density-vs-shrinkage]], [[green-tape-shrinkage-anisotropy]] |
-| Overlap area `A_overlap` (electrode geometry) | `A_eff = A_overlap × coverage_fraction × (1 − discontinuity)` | [[case-size-geometry]], [[dielectric-shrinkage-in-mlcc-stack]] |
+| Overlap area `A_overlap` (electrode geometry) | `A_eff = A_overlap × coverage_fraction × (1 − discontinuity)` (see the 2026-12-09 caveat below) | [[case-size-geometry]], [[dielectric-shrinkage-in-mlcc-stack]], [[electrode-coverage-and-continuity]] |
 | Stack layer count `N_e` | Direct factor; plus stack-thickness budget `H ≤ H_max − 2·d_cover` | [[case-size-geometry]] §"Height & layer count budget" |
 
 ## Three-tier pipeline
@@ -76,6 +77,7 @@ Recipe inputs determine the process-derived parameters through the sintering tra
    → ε_r(r̄)  (drop below critical grain size)
    → electrode discontinuity (Yan DEM lookup or SOVS surface)
    → A_eff = A_overlap × (1 − discontinuity − margin_loss)
+     (caveat 2026-12-09: measured capacitance rises with coverage but less than proportionally, so this linear form overstates the loss; see [[electrode-coverage-and-continuity]])
    → pore-orientation-induced ε_r correction
 5. C = ε_r(r̄, T, V_DC, t) × ε_0 × A_eff × N_e / d_fired
 ```

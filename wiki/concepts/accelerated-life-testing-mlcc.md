@@ -2,9 +2,11 @@
 title: Accelerated Life Testing of MLCCs (HALT, extrapolation, FIT)
 type: concept
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
+  - resources/literature/gap-05-dielectric-reliability.md
   - resources/design-rules/dr-03-life-and-humidity-reliability.md
+  - resources/design-rules/gap-06-measurement-methods.md
 tags: []
 status: complete
 importance: high
@@ -57,7 +59,7 @@ The TTF / degradation-time-constant ratio depends on the threshold and the initi
 | Teverovsky | PME ≈ 3; BME 3-9 | — |
 | Hernández-López (3 X7R, 140-200 °C) | 1.9-5.5 | 1.01-1.45 |
 | Yousefian 2023 (BME X7R) | 5.9-7.1, falls with T | 1.45 → 2.20, rises with V |
-| Liu PRB 2013 | — | 1.6 commercial vs 2.8 automotive |
+| Liu PRB 2013 | — | 1.6 commercial vs ~2.58 automotive (corrected 2026-12-09: about 2.58 eV, not 2.8 — Table VI prints 2.590 and the Table III data fit to 2.575 eV, while 2.81 eV is only the Fig. 4 fit line; both parts are from the same manufacturer, so the difference is not a vendor or dopant effect; see [[gap-05-dielectric-reliability-research-notes]]) |
 
 > [!warning] Contradiction: voltage exponent and activation energy
 > n = 3 (MIL 2× = 8×, Murata) vs n = 3-9 for BME, and Liu finds the slow mode follows an exponential E-model, not a power law. Ea from 0.87 eV (Murata θ rule) to 2.2 eV. Yousefian calls n "unphysical" because it varies with test conditions [dr-03]. Using n = 3 and a low Ea is conservative for one mode and wrong for the other; fit per part and per mode.
@@ -81,8 +83,18 @@ Voltage conditioning / burn-in (MIL-PRF-123/-32535, ESCC 3009: 2 × U_R, 125 °C
 > [!warning] Contradiction: burn-in voltage
 > 2 × U_R (MIL, ESCC) vs 4 × U_R (NASA BME plan); Teverovsky warns high-voltage stress can create failure modes absent at use voltage [dr-03].
 
+> [!warning] Contradiction: burn-in as a screen
+> This section presents burn-in as a screen. Yousefian and Randall (2022) found that burn-in at MIL-PRF-32535A conditions (125 °C, 2 × U_R for 168 h or 4 × U_R for 21 h) was "not only… ineffective at detecting infant mortality failures, but… also had a negative impact on reliability… by creating a weak population" ([yousefian-jms-2022]). Limits: one part type (BME X7R 1206 1 µF 50 V), HALT at 135 °C and 300/350/375 V on "17 pristine and screened MLCCs". Not resolved. Source: [[gap-06-measurement-methods-research-notes]].
+
+- After burn-in, the same study ran TSDC at 5 °C/min with an HP 4140B pA meter (open-circuit noise in the pA range at 150 °C), using the rule that the TSDC peak temperature "decreases when the relaxation current is associated with trapped charges and increases when space charge is the physical origin" ([yousefian-jms-2022]).
+- Murata's sort patent pairs a few-minute burn-in at ≥ 2 × U_R with hot IR at ≥ 70 °C and found it removed parts with dielectric cavities in one 4.7 µF 10 V lot ([us6476617]); details on [[production-test-and-screening-mlcc]].
+
+> [!warning] Contradiction: thickness of the Yousefian test part
+> For the same BME X7R 1206 1 µF 50 V part, [yousefian-jms-2022] states "a dielectric thickness of 60 µm", while [yousefian-apl-2023] poles it at 150 V = 170 kV/cm, which implies about 8.8 µm (arithmetic in the gap-06 note). One value is likely a typo; not resolved. Field-based acceleration factors from these papers depend on which is right.
+
 ## References
 
 - [[mlcc-life-humidity-reliability-research-notes]]
+- [[gap-06-measurement-methods-research-notes]]
 - [[nasa-nepp-bme-mlcc-reliability]] · [[nasa-time-dependent-ir-2013-prb]] · [[nasa-ir-degradation-ni-batio3-2015]] · [[hernandez-lopez-2018-kemet-x7r-halt]] · [[escies-bme-mlcc-high-reliability]]
 - [[oxygen-vacancy-migration]] · [[dielectric-breakdown]] · [[failure-modes-mlcc]] · [[mlcc-design-rule-checklist]]

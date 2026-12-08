@@ -2,13 +2,14 @@
 title: MLCC PCB Layout & Mechanical Handling Rules
 type: concept
 created: 2026-05-20
-updated: 2026-12-08
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
   - kemet-mlcc-design-and-characteristics.md
   - psma-ceramic-capacitor-basics.md
   - mlcc-board-level-reliability-research-notes.md
+  - resources/manufacturing/gap-04-termination-plating.md
 tags:
   - paper
 ---
@@ -35,6 +36,13 @@ Anti-tombstoning rules:
 5. **Solder paste deposition equal mass** on both pads (no aperture asymmetry in the stencil).
 
 Following IPC-7351 reduces first-pass tombstoning rate by **>30 %** vs uncontrolled design.
+
+Part-side factors (verified 2026-12-09, [[gap-04-termination-plating-research-notes]]):
+- Oversized external-electrode bands increase tombstone and pick-up defects (SEMCO patent, qualitative, [us9336952]).
+- Reversed-geometry parts with W > L tombstone more often than L > W parts, and the prior-art fix shortens the band clearance; no rate is given (Taiyo Yuden patent background, [us10199170]).
+- A smaller gap between adjacent external electrodes increases mounting shorts, with 47/100 shorts at a 95.7 µm gap against a ≥126.9 µm requirement on a three-terminal 1608 part (SEMCO patent data, [us9583267]).
+- Larger band length or band area increases board adhesion strength by enlarging the solder contact (SEMCO LICC 1005 patent, [us11264176]).
+No source gives band width in µm → tombstone rate (searched, not found).
 
 ### Typical pad dimensions for common case sizes (IPC-7351B Level B, mm)
 | Case | Pad width | Pad length | Pad separation |
@@ -120,6 +128,7 @@ The simulator should output **layout constraints alongside electrical prediction
 
 ## References
 - [[kemet-mlcc-design-and-characteristics]] — flex-crack mitigation hierarchy
+- [[gap-04-termination-plating-research-notes]] — band geometry vs tombstoning, shorts, adhesion
 - [[psma-ceramic-capacitor-basics]] — board-flex / thermal-shock background
 - IPC-7351B: SMT Land Pattern Design Standard
 - JEDEC J-STD-020E: Reflow Profile Standard

@@ -2,10 +2,11 @@
 title: Electrode Overlap & Print Registration — How the Active Area Is Defined
 type: concept
 created: 2026-05-31
-updated: 2026-11-10
+updated: 2026-12-09
 sources:
   - okuma-2021-mlcc-electrode-nanoct.md
   - yan-thesis-2013-mlcc-sintering-nanotomography.md
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
 tags:
   - paper
 status: complete
@@ -62,6 +63,13 @@ $$
 
 where the green overlap is the print pattern, registration is the small jitter factor, and `disc` is the firing-induced electrode break-up. See [[mlcc-capacitance-equation]].
 
+> [!warning] Contradiction
+> The `(1 − disc)` factor above, and the sentence in "Electrode discontinuity" that the simulator captures break-up "as the `(1 − disc)` factor", assume capacitance falls **exactly in proportion** to discontinuity. Neither source that measured or stated the scaling supports that (gap-01 contradiction #2, verified 2026-12-09):
+> - Higher line coverage raised capacitance less than proportionally: coverage 78.3 → 93.0 % (×1.19) gave C 0.93 → 1.04 µF (×1.12), and 88.1 → 93.0 % gave no C gain (0402, 200 layers, [yoon-2012] Table 1; grain size also changed with heating rate, so the link is confounded).
+> - An average discontinuity of 15 % causes about 20 % capacitance loss, i.e. more than proportional ([yan-2013] §1.1, stated without data).
+>
+> Until a cleaner data set exists, treat `(1 − disc)` as a first-order placeholder whose exponent is uncertain in both directions. Measured coverage data: [[electrode-coverage-and-continuity]].
+
 ## Cross-references
 
 - [[case-size-geometry]] — margins, footprint, the size-scaled margin rule
@@ -69,6 +77,7 @@ where the green overlap is the print pattern, registration is the small jitter f
 - [[mlcc-dimensional-tolerance]] — how the footprint (and thus achievable overlap) varies within spec
 - [[dielectric-layer-thickness-floor]] — the thickness/electrode limit on layer count
 - [[ni-batio3-cosintering-interface]] — electrode break-up → discontinuity
+- [[electrode-coverage-and-continuity]] — measured thickness / Ni size / co-material → coverage → capacitance
 - [[green-tape-shrinkage-anisotropy]], [[constrained-sintering-mlcc]] — in-plane vs thickness shrinkage
 - [[capacitance-simulation-from-recipe-and-geometry]] — the simulator that uses this parameterization
 
@@ -76,3 +85,4 @@ where the green overlap is the print pattern, registration is the small jitter f
 
 - [[okuma-2021-mlcc-electrode-nanoct]] — in-plane anisotropy + electrode discontinuity by nano-CT
 - [[yan-thesis-2013-mlcc-sintering-nanotomography]] — green-state heterogeneity → electrode discontinuity
+- [[gap-01-printing-electrode-thickness-research-notes]] — coverage → capacitance scaling data

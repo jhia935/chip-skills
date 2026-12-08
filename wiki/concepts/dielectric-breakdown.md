@@ -2,7 +2,7 @@
 title: Dielectric Breakdown
 type: concept
 created: 2026-05-19
-updated: 2026-12-08
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
@@ -10,6 +10,7 @@ sources:
   - psma-ceramic-capacitor-basics.md
   - mlcc-electrical-stress-research-notes.md
   - mlcc-standards-measurement-research-notes.md
+  - resources/design-rules/gap-06-measurement-methods.md
 tags:
   - paper
 ---
@@ -58,6 +59,17 @@ A production screen and qualification test, not an application rating ([[surge-e
 > [!warning] Contradiction: DWV duration and current
 > This page previously attributed "1–5 s, < 50 mA" to AEC-Q200 Table 2B. Those values come from Samsung's datasheet, not AEC-Q200; IEC uses 1 min / 1 s ([[mlcc-standards-measurement-research-notes]]).
 
+## Breakdown-voltage (VBR) ramp test
+
+- In Teverovsky's constant-voltage-ramp tests on one BME part type (0805 1 µF 10 V), ramp rates from 25 to 100 V/s gave no significant variation in VBR and current limits from 1 to 10 mA gave no substantial variation, and the failures were thermal breakdown ([teverovsky-carts-2014] slide 9).
+- Testing in oil increases VBR by 10 % to 50 % compared with air, so VBR values measured in different media are not comparable ([teverovsky-carts-2014] slide 9).
+- BME VBR distributions are "in most cases" bimodal, with a high-voltage intrinsic mode (standard deviation about 4 % of the mean) and a low-voltage subgroup that marks defects ([teverovsky-carts-2014] slide 10).
+- For low-voltage BME parts VBR exceeds 15 × U_R, and for U_R = 50 V parts it is 17-45 × U_R ([teverovsky-carts-2014] slide 13).
+- NASA's proposed lot-acceptance procedure (a proposal, not industry practice) ramps 50 samples in oil (and in air for one group) at 10 mA maximum, 25 V/s for C ≥ 1 µF and 100 V/s for C < 1 µF, rejects lots with VBRmin < 0.5 × VBR75 in oil, and limits a flash screen in air to 0.5 × VBR75 in air ([teverovsky-carts-2014] slide 19).
+- Cracks lower VBR but leave it well above 2 × U_R, so a DWV at 2-2.5 × U_R passes most cracked parts ([teverovsky-imaps-2013] p. 5); see [[production-test-and-screening-mlcc]].
+
+Vendor patent ramp and trip values (e.g. 50-200 V/s, 1-83 mA) were seen only in search snippets and are not confirmed.
+
 ## Mitigation
 - **Increase dielectric thickness `d`** — directly raises voltage capability proportionally. Trade-off: fewer layers → lower capacitance.
 - **Improve defect control** — narrower powder distribution, better tape casting, no agglomerates. Pushes the defect-localized breakdown closer to intrinsic.
@@ -96,3 +108,4 @@ A subtle but important point for any design tool (see [[dielectric-layer-thickne
 - [[escies-bme-mlcc-high-reliability]] — quantitative BDV(T) for BME C0G
 - [[psma-ceramic-capacitor-basics]] — surface arcing physics
 - [[aec-q200-rev-e-2023]] — withstanding voltage test conditions
+- [[gap-06-measurement-methods-research-notes]] — VBR ramp test and distributions

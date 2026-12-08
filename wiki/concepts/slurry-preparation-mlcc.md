@@ -2,10 +2,11 @@
 title: Dielectric Slurry Preparation (Deagglomeration, Dispersion, Binder)
 type: concept
 created: 2026-11-10
-updated: 2026-11-11
+updated: 2026-12-09
 sources:
   - resources/manufacturing/eq-02-slurry.md
   - resources/manufacturing/10-powder-and-slurry.md
+  - resources/manufacturing/gap-02-tape-lamination-cutting.md
 tags:
   - paper
 status: complete
@@ -71,6 +72,15 @@ The 67 vol% figure is **ceramic / (ceramic + binder + plasticizer)** in the drie
 | Too much PVB | Incomplete [[binder-burnout-debinding|debinding]], residual carbon, suppressed grain growth, lower εᵣ and higher tan δ [yang-2026-pvb] |
 | Bubbles or aggregates left in | Cast-layer pinholes [ieee-technav] |
 
+## Binder Tg and later lamination (cause → effect)
+
+The binder chosen here sets the temperature window for [[stacking-and-lamination-mlcc|lamination]] and sheet transfer. Source: [[gap-02-tape-lamination-cutting-research-notes]].
+
+- A binder whose average Tg is at least 10 °C below the heat-press temperature gives good adhesiveness on heat pressing, and a binder with Tg 81 °C pressed at 70 °C was graded poor (Sekisui binder patent, press 50–100 °C, evaluation 70 °C, 14.7 MPa, 10 min, [us9447218]).
+- A binder with average Tg below 20 °C gives poor size stability of the green sheet (binder patent, qualitative, [us9447218]).
+- A green sheet becomes adhesive only about 30–40 K above its own Tg, and the sheet Tg is 4.7–14.4 K above the free-binder-film Tg at the same PVB/DOP ratio (alumina, PVB 10 wt %, DOP 0–6 wt %, abstract-level, [nagata-2005-gs-adhesion]).
+- Changing the transfer-adhesive or blank-layer binder from the PVB-type baseline to acrylic or ethyl cellulose lowered the sheet-transfer good rate to 65–75 % (TDK patent embodiment, baseline PVB by inference, [us7517418] Ex. 4–6).
+
 ## Gating role
 
 - **Minimum layer thickness**: the D90 after deagglomeration (~0.45 µm in the SEMCO example) and the filter rating set the largest particle that reaches the sheet. This is the upstream half of the [[dielectric-layer-thickness-floor]].
@@ -90,5 +100,6 @@ The 67 vol% figure is **ceramic / (ceramic + binder + plasticizer)** in the drie
 
 ## References
 - [[mlcc-process-equipment-research-notes]]
+- [[gap-02-tape-lamination-cutting-research-notes]]: binder Tg and lamination
 - [[mlcc-slurry-tape-casting-research-notes]]: source summary for `resources/manufacturing/10-powder-and-slurry.md` and `20-tape-casting.md`
 - [[mistler-twiname-tape-casting-textbook]]

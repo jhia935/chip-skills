@@ -2,12 +2,14 @@
 title: MLCC Delamination
 type: concept
 created: 2026-06-24
-updated: 2026-06-24
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
   - resources/literature/hygrothermal-reflow-delamination-mlcc.md
   - resources/literature/acoustic-microscopy-tight-delaminations-mlcc.md
+  - resources/manufacturing/gap-02-tape-lamination-cutting.md
 tags:
   - paper
 ---
@@ -27,6 +29,20 @@ Born during **binder burnout and co-firing**. Drivers:
 - **Poor green lamination / low green density** ([[green-density-vs-shrinkage]]).
 
 Thicker electrodes and thinner dielectric layers raise the constraint mismatch, so aggressive thin-layer designs are more delamination-prone.
+
+#### Lamination, transfer and side-margin causes (cause → effect)
+
+Source: [[gap-02-tape-lamination-cutting-research-notes]]. Mostly qualitative patent statements; details on [[stacking-and-lamination-mlcc]] and [[green-chip-cutting-and-side-margin]].
+
+- Non-uniform or rigid-die pressing causes more delamination, and hydrostatic, isostatic or elastomer pressing causes less (qualitative, MLCC patents and maker review, [us4749421], [tw463189b], [kojima-okada-2009-wip]).
+- A pulsed lamination press at no more than half the conventional peak force gave "hardly any" delamination (MLCC patent embodiment, force in tons with area not stated, [us5614053]).
+- A green sheet only becomes adhesive when the lamination temperature exceeds the sheet Tg by about 30–40 K (alumina/PVB/DOP sheets, abstract-level, [nagata-2005-gs-adhesion]); a binder patent instead requires binder Tg at least 10 °C below the press temperature [us9447218] (different Tg reference; see the contradiction on [[stacking-and-lamination-mlcc]]).
+- Sheets that are too dense (void 2–5 %) or too porous (void 26–32 %) laminate poorly, while 6–25 % void laminated well (ceramic-substrate sheets, not MLCC, organic ratio co-varies, [us6395117]).
+- An adhesive layer containing the same polymer as the sheet binder improves sheet-transfer and reduces delamination (TDK patent, qualitative, [us7491283]).
+- A transferred adhesive layer 0.5 µm thick cracked the fired body after 30 layers were stacked, and a thick adhesive leaves spaces in the sintered body (TDK patent embodiment, 1 µm sheets, [us7517418]).
+- Attaching a side-margin sheet at 110 °C and 1.0 ton without an adhesive still gave separation defects, while an adhesive interlayer at ≤90 °C and ≤0.5 ton gave none (Samsung patent, no rates, [us10937595]).
+
+Not found in that note: lamination hold time → delamination, and transfer conditions → void or delamination rates after firing.
 
 ### 2. Hygrothermal / reflow delamination
 A **field-assembly** defect, not a build defect. Quantified in [[hygrothermal-reflow-delamination-mlcc]]:
@@ -49,11 +65,14 @@ Delamination is the canonical **defect-openness** problem ([[mlcc-failure-analys
 A delamination is a built-in stress concentrator and moisture trap: it can **stay latent**, then propagate into a crack under thermal cycling or bias, ending as an **IR drop or short**. It also reduces the active interface area (a capacitance / [[electrode-overlap-and-registration|overlap]] loss) and can disconnect electrodes from the [[termination-and-plating|termination]].
 
 ## See also
+- [[step-height-compensation]] — a blank-pattern layer overlapping the electrode slope by 5–55 µm gave no voids or delamination, while ≥ 60 µm overlap delaminated (TDK patent [us7295420], via [[gap-01-printing-electrode-thickness-research-notes]])
 - [[failure-modes-mlcc]] — delamination among the broader failure set
 - [[mlcc-failure-analysis-techniques]] — how it's detected
 - [[ni-batio3-cosintering-interface]] — the co-firing interface where intrinsic delamination nucleates
 - [[mlcc-acoustic-noise]] — same interfaces, vibration-driven fatigue path
+- [[stacking-and-lamination-mlcc]] — lamination conditions behind process delamination
 
 ## References
 - [[hygrothermal-reflow-delamination-mlcc]]
 - [[acoustic-microscopy-tight-delaminations-mlcc]]
+- [[gap-02-tape-lamination-cutting-research-notes]]

@@ -2,8 +2,9 @@
 title: Cu Electrode MLCC (Base-Metal Class I C0G)
 type: concept
 created: 2026-05-21
-updated: 2026-05-21
-sources: []
+updated: 2026-12-09
+sources:
+  - resources/manufacturing/gap-04-termination-plating.md
 tags:
   - paper
 status: complete
@@ -77,6 +78,12 @@ The Cu/dielectric system shows the same **lateral-suppression / thickness-enhanc
 
 Net: Cu-MLCC chips typically show ~10–13 % chip-scale linear shrinkage (vs 12 % for Ni-BME), and **fewer Rayleigh-Plateau electrode-break-up defects** because the cofiring profile is less stressed.
 
+## Not to be confused with: Cu external terminations on Ni-electrode parts
+
+Ni-electrode (Class II) MLCCs use Cu in the **external** termination, and that Cu diffuses into the Ni inner-electrode tabs during termination firing. This is a termination-process topic ([[cu-termination-paste-and-firing]]), not a Cu inner-electrode design. Verified 2026-12-09 ([[gap-04-termination-plating-research-notes]]):
+- Cu diffusing toward the inner electrodes during termination firing raises the short rate in thin-layer parts, because Cu's diffusion coefficient at 750 °C is about 100 times that of Ni (SEMCO patent on ≤0.41 µm dielectric and ≤0402 (0.4 × 0.2 mm) parts, [us11322302]).
+- Higher termination firing temperature drives Cu deeper into the Ni inner electrodes, from under 1 µm at 650 °C to 7 µm at 900 °C, and the 7 µm case cracked the body (Cu paste on Ni-electrode MLCC, 2.0 × 1.2 × 1.2 mm chips, Murata patent Table 3, [us9842698]).
+
 ## Implications for the simulator
 
 If the simulator targets both Ni-BME and Cu-BME:
@@ -96,6 +103,7 @@ The same SOVS framework predicts both, just with different material parameters.
 - [[metal-electrode-shrinkage-effect]] — parent concept.
 - [[ni-electrode-paste-formulation]] — analog for Ni.
 - [[bme-sintering-atmosphere]] — atmosphere control across both Ni and Cu.
+- [[cu-termination-paste-and-firing]] — Cu in the external termination and Cu–Ni interdiffusion (different topic).
 
 ## References
 

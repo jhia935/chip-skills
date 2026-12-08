@@ -2,12 +2,13 @@
 title: Sintering Kinetics & Mass Transport (BaTiO₃)
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
   - epfl-ceramics-sintering-microstructure.md
   - arxiv-electron-localization-cation-diffusion.md
+  - resources/manufacturing/gap-03-reoxidation-burnout-chamfering.md
 tags:
   - paper
 ---
@@ -46,6 +47,8 @@ Implication: **higher temperature favors volume diffusion** (because of the high
 - low T → faster coarsening without densification (surface diffusion dominates)
 This is why MLCC sintering profiles typically have **rapid heating through the 800–1100 °C range** to suppress surface-diffusion-driven coarsening, followed by a controlled hold at peak T (1100–1300 °C) for densification.
 
+Measured MLCC evidence (verified 2026-12-09): a faster sintering heating rate over 200–3000 °C/h reduces the temperature dependence of capacitance and the BaTiO₃ grain size (ultra-thin Ni–BaTiO₃ MLCC, abstract, [polotai-2008-jacers]). Electrode-continuity effects of heating rate are on [[sintering-profile-mlcc]].
+
 ## Densification rate equation
 The standard form:
 $$
@@ -67,3 +70,4 @@ Under [[bme-sintering-atmosphere|BME reducing atmosphere]], Ti⁴⁺ → Ti³⁺
 ## References
 - [[epfl-ceramics-sintering-microstructure]] (EPFL TP3, 2016)
 - [[arxiv-electron-localization-cation-diffusion]] (Yu et al., arXiv 2018)
+- [[gap-03-reoxidation-burnout-chamfering-research-notes]] — key [polotai-2008-jacers]

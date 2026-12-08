@@ -2,11 +2,12 @@
 title: MLCC Dimensional Tolerance (L / W / T)
 type: concept
 created: 2026-05-31
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - okuma-2021-mlcc-electrode-nanoct.md
   - avx-automotive-kam-kaf-dimensions.md
   - mil-spec-mlcc-requirements.md
+  - resources/manufacturing/gap-02-tape-lamination-cutting.md
 tags:
   - paper
 status: complete
@@ -63,6 +64,16 @@ So a vendor maximizing CV uses the **max of all three** tolerances. The chip-sim
 
 The diced L/W are *fired* dimensions; the *green* print pattern is larger and shrinks in-plane to the fired size (anisotropically — [[okuma-2021-mlcc-electrode-nanoct|Okuma 2021]]). Dimensional tolerance is a spec on the **fired** part; the green pattern and dicing must be designed so the fired chip lands within the tolerance band. See [[electrode-overlap-and-registration]].
 
+## Process sources of dimensional scatter (cause → effect)
+
+Lamination and cutting set how far the fired part scatters inside the tolerance band. No source gives these numbers for a BaTiO₃/Ni MLCC; source: [[gap-02-tape-lamination-cutting-research-notes]].
+
+- Density scatter from a mechanical lamination press makes high-density spots shrink less and low-density spots shrink more, which lowers dimensional accuracy (qualitative press-maker claim, [kojima-okada-2009-wip]).
+- Higher lamination pressure lowers fired x-y shrinkage by about 0.043–0.066 % per MPa over 18.4–22.9 MPa, so pressure variation becomes size variation (DuPont 951 LTCC tape, derived from [girardi-2008-ltcc-rsa]; see [[green-density-vs-shrinkage]]).
+- A lamination density gradient causes camber and feature distortion, and removing it cut camber from 100–150 µm to 40–50 µm (ceramic MLC substrate, 75 °C, ~29 MPa, [us5882455]).
+- In one pulsed-press embodiment, a mold thickness of 1/3 of the laminate's long side gave a laminate thickness spread of ~30 µm, against ~10 µm for 1/2 or 3/4 (MLCC patent, green laminate, [us5614053]).
+- Press-blade cutting of soft green blocks is less accurate than dicing because the block or chips move (Murata patent background, qualitative, [us6526958]); see [[green-chip-cutting-and-side-margin]].
+
 ## Cross-references
 
 - [[case-size-geometry]] — nominal dimensions, margins, the case table the simulator uses
@@ -78,4 +89,5 @@ The diced L/W are *fired* dimensions; the *green* print pattern is larger and sh
 ## References
 
 - [[okuma-2021-mlcc-electrode-nanoct]] — fired vs green / in-plane shrinkage
+- [[gap-02-tape-lamination-cutting-research-notes]] — lamination and cutting sources of scatter
 - EIA RS-198, [[iec-60384|IEC 60384-1]]/-21/-22, JIS C 5101 (dimensional-tolerance standards)

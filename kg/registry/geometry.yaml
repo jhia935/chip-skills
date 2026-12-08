@@ -29,6 +29,23 @@ nodes:
      label: Green cover thickness (per side), definition: "Green thickness of the electrode-free cover sheets on each side of the stack, before pressing and firing; the fired cover is about t_green·(1 − s_z) after press compaction.",
      aliases: [{term: 생 커버 두께, lang: ko, scope: wiki}, {term: 그린 커버, lang: ko, scope: wiki}], status: provisional}
 
+  # --- green -> fired inner-electrode thickness (added 2026-12-09, gap-01) ---
+  - {id: param.sintering.electrode_thickness_ratio, type: ParameterDef, role: output, unit: "1", described_by: metal-electrode-shrinkage-effect,
+     label: Fired / pre-fire inner-electrode thickness ratio, definition: "Fired Ni inner-electrode thickness divided by its pre-fire (dried or printed) thickness; the pre-fire stage differs between sources.",
+     aliases: [{term: 전극 소성 두께비, lang: ko, scope: wiki}, {term: dried → fired ratio, lang: en, scope: wiki}], status: provisional}
+  - {id: claim.sintering.electrode_ratio_murata, type: Claim, about: param.sintering.electrode_thickness_ratio, grade: patent_example,
+     value_text: "fired / dried 0.67–0.70 (dried 1.2 / 1.0 / 0.6 / 0.3 / 0.15 → fired 0.8 / 0.7 / 0.4 / 0.2 / 0.1 µm)", value: {min: 0.67, max: 0.70, unit: "1"},
+     context: "Ni-only paste (42 wt % Ni), 3 µm or 1 µm layers, 1000–1200 °C; possibly nominal paired values", sources: [us6295196],
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "Thicker dried Ni films give thicker fired electrodes at a near-constant fired/dried ratio of 0.67–0.70 within one patent"}}
+  - {id: claim.sintering.electrode_ratio_tdk, type: Claim, about: param.sintering.electrode_thickness_ratio, grade: patent_example,
+     value_text: "fired / printed 0.89–0.91 (0.50 / 0.45 / 1.10 → 0.45 / 0.40 / 1.00 µm)", value: {min: 0.89, max: 0.91, unit: "1"},
+     context: "Ni 0.1 µm + 10 wt % BT (0.03 µm), 0.55 → 0.5 µm dielectric", sources: [us10559423],
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "Thicker printed Ni patterns give thicker fired electrodes at a near-constant fired/printed ratio of 0.89–0.91 within one patent"}}
+  - {id: claim.sintering.electrode_ratio_yan, type: Claim, about: param.sintering.electrode_thickness_ratio, grade: derived,
+     value_text: "0.63–0.75 vs the 1.2 µm screen print (fired 0.76–0.90 µm during the 1150 °C dwell; from a figure axis range, not data points)", value: {min: 0.63, max: 0.75, unit: "1"},
+     context: "SEMCO 1206/0603, 2.5 µm sheets", sources: [yan-thesis-2013-mlcc-sintering-nanotomography],
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "0.63–0.75 vs 1.2 µm (derived from Fig. 3.14 axis range, not data points)"}}
+
 edges:
   # --- where the green dimensions are set ---
   - {from: substep.cutting.cutting_green_block, rel: has_param, to: param.cutting.green_chip_length, extracted_by: manual}
@@ -100,8 +117,29 @@ edges:
   - {from: param.electrode_printing.green_end_margin, rel: propagates_to, to: param.design.end_margin, sign: "+", formula: "em = em_green · (1 − s_xy)", extracted_by: manual,
      evidence: {page: mlcc-margin-cover-design-rules, quote: "Green (pre-sinter) margins are larger by ~1/(1−s_xy)"}}
 
+  # --- green -> fired inner-electrode thickness (added 2026-12-09, gap-01) ---
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.electrode_thickness_ratio, extracted_by: manual}
+  - {from: param.design.electrode_thickness_green, rel: propagates_to, to: param.design.electrode_thickness_fired, sign: "+", formula: "h_e,fired = r_e · h_e,green", extracted_by: manual,
+     note: "r_e is near-constant within a patent but differs between patents (0.67–0.70 vs 0.89–0.91); see the contradicts pairs on param.sintering.electrode_thickness_ratio",
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "Thicker dried Ni films give thicker fired electrodes at a near-constant fired/dried ratio of 0.67–0.70 within one patent"}}
+  - {from: param.sintering.electrode_thickness_ratio, rel: propagates_to, to: param.design.electrode_thickness_fired, sign: "+", formula: "h_e,fired = r_e · h_e,green", extracted_by: manual,
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "The fired Ni thickness is set by the printed thickness times a dried → fired ratio."}}
+  - {from: param.electrode_printing.ni_green_density, rel: propagates_to, to: param.sintering.electrode_thickness_ratio, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "Mitsui Ni powder patent [us6632524], dried film density 4.2–5.6 g/cm³; no ratio values given",
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "Higher dried-film density reduces the paste thickness needed for a given fired electrode and reduces the volume change during firing"}}
+  - {from: param.sintering.soak_time, rel: propagates_to, to: param.design.electrode_thickness_fired, sign: "±", extracted_by: manual, confidence: 0.6,
+     note: "non-monotonic: the electrode thins (densification) and thickens again after ~15 min at 1150 °C (SEMCO chips, 2 % H₂/Ar, [yan-2013])",
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "During a 1150 °C dwell the electrode first thins (densification) and then thickens again after about 15 min, so fired thickness is non-monotonic in dwell time"}}
+  - {from: claim.sintering.electrode_ratio_tdk, rel: contradicts, to: claim.sintering.electrode_ratio_murata, extracted_by: manual,
+     note: "sources differ in era, paste (10 wt % BT vs none), layer thickness and possibly the pre-fire stage; the wiki says do not pick one value"}
+  - {from: claim.sintering.electrode_ratio_yan, rel: contradicts, to: claim.sintering.electrode_ratio_tdk, extracted_by: manual,
+     note: "derived from a figure axis range against the screen-print thickness; different pre-fire stage"}
+
 gaps:
   - "Shrinkage scatter -> fired L/W/T out of tolerance (mlcc-dimensional-tolerance): a variance effect, not a monotone change of a parameter; no shrinkage-variation ParameterDef exists, so no edge to param.design.*_tolerance."
-  - "Green -> fired inner-electrode thickness: no page states the conversion for the Ni layer (it shrinks differently from the ceramic and breaks up); still open, see proc_print_stack.yaml gaps."
+  - "Resolved 2026-12-09 (partly): green -> fired inner-electrode thickness. metal-electrode-shrinkage-effect now gives measured pairs: fired/dried 0.67–0.70 [us6295196] and fired/printed 0.89–0.91 [us10559423] (plus a derived 0.63–0.75 for Yan). Encoded as param.sintering.electrode_thickness_ratio with three contradicting claims. Still open: what sets the ratio (paste Ni loading -> ratio not found; BT co-material and layer thickness are confounded between the two patents), and no wet -> dried pair for an MLCC Ni paste exists, so wet print thickness has no node."
+  - "SEMCO absorptive thinning (wet print 1.2 -> 0.6–0.8 µm, [us7338854]) is not a fired ratio (corrected in the gap-01 notes); kept only as a claim on the green thickness in proc_print_stack.yaml."
+  - "Within each gap-01 patent the electrode fired/pre-fire ratio roughly matches the dielectric fired/green ratio (0.67–0.70 vs 0.71; 0.89–0.91 vs 0.91). The wiki flags this as derived and possibly an artefact of nominal values, so no edge links the electrode ratio to param.sintering.thickness_shrinkage."
+  - "Lamination density scatter -> fired dimensional scatter (mlcc-dimensional-tolerance, gap-02): qualitative maker claim and LTCC data only; still no shrinkage-variation ParameterDef. The pressure -> x-y shrinkage slope (LTCC, derived) is in proc_print_stack.yaml as press_pressure -> param.sintering.inplane_shrinkage."
   - "The two side-margin routes are alternatives, not additive: green_side_margin applies to the printed route and side_margin_sheet_thickness to the attached route; the graph does not mark which route a part uses."
   - "Loop: param.design.chip_thickness -> active_layers (design budget, H fixed: N ≤ (H − 2·d_cover)/(d + d_e)) and active_layers -> green_stack_thickness -> chip_thickness (process: more layers, taller chip). Both are true in their own direction; query.py marks the repeat as (seen above)."

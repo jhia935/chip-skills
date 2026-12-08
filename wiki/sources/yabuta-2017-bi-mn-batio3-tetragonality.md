@@ -2,9 +2,10 @@
 title: "Yabuta et al. 2017 — Bi/Mn Double-Doping Stabilizing the Tetragonal Phase in BaTiO₃"
 type: source
 created: 2026-05-27
-updated: 2026-05-27
+updated: 2026-12-09
 sources:
   - yabuta-2017-bi-mn-batio3-tetragonality.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 status: complete
@@ -48,11 +49,11 @@ The Yabuta result frames Bi/Mn co-doping as an **anti-aging strategy**: stabiliz
 | | Deluca 2018 | Yabuta 2017 |
 |---|---|---|
 | Dopant | BiYbO₃ (Bi + Yb co-doping at A,B sites) | Bi + Mn |
-| Range | 0–0.02 mol% | 0.1–0.5 mol% Bi |
-| T_C effect | +10 K at 0.005 mol% | Recovers Mn-induced reduction |
+| Range | 0–2 mol% (x = 0–0.02; corrected 2026-12-09, was "0–0.02 mol%") | 0.1–0.5 mol% Bi |
+| T_C effect | +10 K at 0.5 mol% (corrected 2026-12-09, was "0.005 mol%"; see [[gap-05-dielectric-reliability-research-notes]]) | Recovers Mn-induced reduction |
 | Effect on c/a | Not the primary focus | Increases |
 | Effect on T-O transition | Drops 49 K | Drops |
-| Conclusion for X8R/X9R | Use trace Bi for T_C up-shift | Use Bi to balance Mn |
+| Conclusion for X8R/X9R | Use low-level Bi (≈ 0.5 mol%) for T_C up-shift | Use Bi to balance Mn |
 
 ## Entities Mentioned
 

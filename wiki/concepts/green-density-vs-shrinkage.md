@@ -2,9 +2,10 @@
 title: Green Density vs Sintering Shrinkage
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-09
 sources:
   - hagymasi-ltcc-ferrite-dielectric-cofiring.md
+  - resources/manufacturing/gap-02-tape-lamination-cutting.md
   - heunisch-2010-tape-cast-anisotropic-shrinkage.md
   - yan-thesis-2013-mlcc-sintering-nanotomography.md
 tags:
@@ -15,9 +16,15 @@ importance: high
 
 # Green Density vs Sintering Shrinkage
 
-For a powder compact that sinters to a given final density (typically ≥ 95 % theoretical), the **total linear shrinkage** required is fixed by **the gap between the green density and the final density**. Higher green density → less shrinkage required → less anisotropy, less stress, less risk of cracking.
+For a powder compact that sinters to a given final density (typically ≥ 95 % theoretical), the **total linear shrinkage** required is fixed by **the gap between the green density and the final density**. Higher green density → less shrinkage required → less anisotropy, less stress, less risk of cracking. For lamination, however, higher is not always better (see the caveat below).
 
-This is the single most important process knob in tape-cast ceramic dimensional control: **double the green density (or anywhere in between), and you halve the shrinkage**.
+This is the single most important process knob in tape-cast ceramic dimensional control: raising the green density lowers the required shrinkage, steeply and non-linearly (corrected 2026-12-09: earlier revision said "**double the green density (or anywhere in between), and you halve the shrinkage**").
+
+> [!warning] Correction (2026-12-09)
+> The earlier "double the green density → halve the shrinkage" rule does not follow from this page's own formula. With `1 − (ρ_g/ρ_f)^(1/3)` and `ρ_f = 0.99`, ρ_g = 0.45 gives 23.1 % and ρ_g = 0.90 gives 3.1 % linear shrinkage (derived; flagged in [[gap-02-tape-lamination-cutting-research-notes]], contradiction 9).
+
+> [!warning] Caveat: green density has a lamination optimum
+> Sheets that are too dense laminate badly as well as sheets that are too porous. Sheet void content of 2–5 % or 26–32 % gave poor lamination, while 6–25 % laminated well (ceramic-substrate sheets, not MLCC; the organic ratio co-varies with void content, and one row at 15 % was also poor, [us6395117] Table 1). The same patent attributes poor interlayer adhesion to too-high green density from dry-ground powder [us6395117].
 
 ## The volume relation
 
@@ -39,14 +46,17 @@ Assuming `ρ_f = 0.99` (fully dense), the linear shrinkage as a function of gree
 
 | ρ_g (relative) | ρ_g / ρ_f | Linear shrinkage |
 |---|---|---|
-| 0.45 | 0.455 | **23.0 %** |
-| 0.50 | 0.505 | 20.5 % |
+| 0.45 | 0.455 | **23.1 %** |
+| 0.50 | 0.505 | 20.4 % |
 | 0.55 | 0.556 | 17.8 % |
-| 0.60 | 0.606 | 15.0 % |
-| 0.65 | 0.657 | 12.0 % |
-| 0.70 | 0.707 | 8.9 % |
-| 0.75 | 0.758 | 5.4 % |
-| 0.80 | 0.808 | 2.0 % |
+| 0.60 | 0.606 | 15.4 % |
+| 0.65 | 0.657 | 13.1 % |
+| 0.70 | 0.707 | 10.9 % |
+| 0.75 | 0.758 | 8.8 % |
+| 0.80 | 0.808 | 6.9 % |
+
+> [!warning] Correction (2026-12-09)
+> Recomputed from the formula above with ρ_f = 0.99. The earlier table gave 23.0, 20.5, 15.0, 12.0, 8.9, 5.4 and 2.0 % for ρ_g = 0.45, 0.50, 0.60, 0.65, 0.70, 0.75 and 0.80; the rows from 0.60 up were increasingly too low (2.0 % instead of 6.9 % at 0.80).
 
 (For free isotropic sintering. Real-world numbers shift due to anisotropy, residual porosity, and binder + drying contributions.)
 
@@ -102,7 +112,23 @@ Higher lamination pressure raises green density. Hagymási reports:
 - Green tape density (no lamination): 2.17 g/cm³
 - Laminated density (after 80 °C, 25 MPa, 10 min): 2.25 g/cm³
 
-A ~4 % rise — modest but measurable. In industry, lamination pressure is usually picked to maximize green density without delaminating the layers or smearing the electrodes; values of 10–50 MPa are typical for MLCC.
+A ~4 % rise — modest but measurable. In industry, lamination pressure is usually picked to maximize green density without delaminating the layers or smearing the electrodes. Published MLCC examples span 4–20 MPa (elastomer press, [tw463189b]) to 10–200 MPa with a WIP example near 98 MPa (see [[stacking-and-lamination-mlcc]]), and an MLCC block compression study went to 100 MPa [naruse-tada-2012] (corrected 2026-12-09: earlier revision said "values of 10–50 MPa are typical for MLCC").
+
+> [!warning] Correction (2026-12-09)
+> The earlier sentence "values of 10–50 MPa are typical for MLCC" had no citation, and no source in [[gap-02-tape-lamination-cutting-research-notes]] supports it. [[stacking-and-lamination-mlcc]] gives 10–200 MPa (WIP example ~98 MPa); [tw463189b] uses 4–20 MPa; [naruse-tada-2012] tested MLCC blocks to 100 MPa.
+
+### Lamination pressure and density → fired shrinkage and camber
+
+Source: [[gap-02-tape-lamination-cutting-research-notes]]. No source gives these numbers for a BaTiO₃/Ni MLCC; the quantitative data are LTCC or ceramic substrate.
+
+- Higher lamination pressure lowers fired x-y shrinkage approximately linearly, by about 0.043–0.066 % per MPa over 18.4–22.9 MPa (DuPont 951 LTCC tape, isostatic 70 °C, 10 min, fired 850 °C; derived from the fitted models of [girardi-2008-ltcc-rsa]).
+- Over that 4.51 MPa pressure window the fitted x-y shrinkage change is −0.19 to −0.30 percentage points on a base of about 12–13 % (DuPont 951 LTCC, derived from [girardi-2008-ltcc-rsa]).
+- Lamination pressure and temperature together change LTCC shrinkage by up to about 1 % of linear dimension, and more pre-densification in lamination means less firing shrinkage (DuPont 951AX LTCC, abstract-level, [fournier-2006-ltcc-lam]).
+- Higher laminated green density gives less firing shrinkage (qualitative; ceramic substrate [us5882455], LTCC [fournier-2006-ltcc-lam], WIP maker review [kojima-okada-2009-wip]).
+- Density scatter from a mechanical press makes high-density spots shrink less and low-density spots shrink more, which lowers dimensional accuracy (qualitative maker claim, [kojima-okada-2009-wip]).
+- A lamination density gradient causes camber and feature distortion, and a conformable pad that removed it cut camber from 100–150 µm to 40–50 µm and positional error from >150 µm to <50 µm (ceramic MLC substrate, 75 °C, 4200 psi ≈ 29.0 MPa, [us5882455]).
+
+Not found: laminated density → z vs x-y shrinkage anisotropy with numbers, and any MLCC number linking lamination pressure or laminated density to fired shrinkage or camber.
 
 ## Implication for the simulator
 
@@ -113,8 +139,8 @@ s_\text{total} \approx s_\text{drying} + s_\text{burnout} + s_\text{sinter}
 $$
 
 For a typical BME MLCC dielectric tape with `ρ_g ≈ 0.60` and `ρ_f ≈ 0.97`:
-- Sinter contribution: `1 - (0.60/0.97)^(1/3)` = **14.5 %**
-- Plus 3 % drying + 2 % burnout: **~19 % total free linear shrinkage**
+- Sinter contribution: `1 - (0.60/0.97)^(1/3)` = **14.8 %** (corrected 2026-12-09 from 14.5 %)
+- Plus 3 % drying + 2 % burnout: **~20 % total free linear shrinkage**
 
 That number rises if `ρ_g` drops (high-binder paste or coarse powder) and falls if `ρ_g` rises (well-packed spherical powder, pre-calcined powder).
 
@@ -127,10 +153,12 @@ In practice, MLCC chip-level fired shrinkage is **~12–15 %** because of constr
 - [[binder-burnout-debinding]] — how binder content sets green density.
 - [[skorohod-olevsky-viscous-sintering]] — `ρ_g` is the initial condition for the FE model.
 - [[hagymasi-ltcc-ferrite-dielectric-cofiring]] — direct experimental case study.
+- [[stacking-and-lamination-mlcc]] — lamination conditions that set laminated density.
 
 ## References
 
 - [[hagymasi-ltcc-ferrite-dielectric-cofiring]] — quantitative DT (72 %) vs FT (53 %) green densities and measured shrinkages.
 - [[heunisch-2010-tape-cast-anisotropic-shrinkage]] — green density vs powder shape data (52–66 %).
 - [[yan-thesis-2013-mlcc-sintering-nanotomography]] — green density of Ni paste (55 vol% + organic 45 vol%).
+- [[gap-02-tape-lamination-cutting-research-notes]] — lamination pressure → shrinkage and camber (LTCC, substrate), lamination porosity optimum.
 - Rahaman, *Ceramic Processing and Sintering*, Ch. 7 ([[rahaman-ceramic-processing-sintering-textbook]]) — green-density / sintered-density relations.

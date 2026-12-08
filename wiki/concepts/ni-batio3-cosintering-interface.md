@@ -2,13 +2,14 @@
 title: Ni-BaTiO₃ Co-Sintering Interface
 type: concept
 created: 2026-05-19
-updated: 2026-05-20
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
   - yan-thesis-2013-mlcc-sintering-nanotomography.md
   - polotai-2007-cr-doping-ni-electrode-mlcc.md
   - sugimura-hirao-2009-batio3-additive-ni-electrode.md
+  - resources/manufacturing/gap-03-reoxidation-burnout-chamfering.md
 tags:
   - paper
 ---
@@ -24,6 +25,13 @@ At 1000–1100 °C under tension, a **thin (~10 nm) liquid (Ni, Ba, Ti) alloy fi
 - **Accelerates Ni grain coarsening + Rayleigh-instability driven break-up of the Ni layer**
 
 This liquid is the **single biggest driver of electrode discontinuity** in modern thin-layer MLCCs.
+
+Verified 2026-12-09:
+- Ni electrode continuity depends strongly and non-linearly on sintering temperature: the (Ni,Ba,Ti) liquid alloy initiates at 1000–1100 °C while the electrodes are under tension, and above 1100 °C under compression it allows some recovery (ultrathin Ni–BaTiO₃ MLCC, nonisothermal to 900–1300 °C, abstract, [polotai-2007-jacers]).
+- A faster sintering heating rate thins the interfacial (Ni,Ba,Ti) alloy layer and raises the effective electrode-interface Schottky barrier toward the 1.25 eV theoretical Ni–BaTiO₃ value (ultra-thin Ni–BaTiO₃ MLCC, abstract, electrode-interface barrier not grain-boundary barrier, [polotai-2008-jacers]).
+
+> [!note] Two different barriers
+> The electrode-interface (Ni/BaTiO₃ Schottky) barrier above is not the grain-boundary double Schottky barrier φ(0) of Liu's IR-degradation model ([[oxygen-vacancy-migration]]). Statements about one should not be transferred to the other.
 
 ## Discontinuity formation (Rayleigh-Plateau in reverse)
 Stress-induced instability promotes diffusion **from thinner Ni regions toward thicker ones** (uphill in thickness, downhill in chemical potential because thinner regions are under more tension). The thinning regions accelerate until they break — leaving holes. Holes coalesce, ligaments collapse, and a once-continuous electrode becomes a patchwork.
@@ -68,8 +76,11 @@ The four levers below operate **independently** — premium paste recipes use mu
    **Smaller inclusions → much stronger retardation per vol%.** Agglomerated nano-BT loses most of the benefit. Industry pastes hit 5–15 vol% nano-BT (10–30 nm), well-dispersed.
 
 2. **Bimodal Ni powder** size distribution: tighter shrinkage profile than monomodal.
-3. **Multiple-stage sintering** (Yan et al., "Multiple Stage Sintering to Control Ni Electrode Continuity in Ultra-Thin Ni–BaTiO₃ MLC"): a low-T hold ~1000 °C lets the (Ni, Ba, Ti) liquid drain off before reaching peak T, suppressing Rayleigh-Plateau break-up.
-4. **Fast heating** through the 1000–1100 °C window: kinetically suppresses the interfacial liquid film formation.
+3. **Multiple-stage sintering** (Yan et al., "Multiple Stage Sintering to Control Ni Electrode Continuity in Ultra-Thin Ni–BaTiO₃ MLC"): a low-T hold ~1000 °C lets the (Ni, Ba, Ti) liquid drain off before reaching peak T, suppressing Rayleigh-Plateau break-up. **← attribution and mechanism corrected; see callout.**
+4. **Fast heating** through the 1000–1100 °C window: kinetically suppresses the interfacial liquid film formation. A faster sintering heating rate over 200–3000 °C/h increases Ni electrode continuity (0805-type, 300 active layers, ultrathin Ni–BaTiO₃ MLCC, abstracts, no best rate named, [polotai-2007-jacers][polotai-2008-isaf]). Raising the sintering heating rate from 120 to 3600 °C/h (1250 °C peak) raised electrode line coverage from 78.3 to 93.0 % (X5R, 1.6 × 0.8 × 0.8 mm, 200 layers, fastest rate tested, [yoon-2012-teem]). See [[sintering-profile-mlcc]].
+
+> [!warning] Correction (2026-12-09): multiple-stage sintering
+> Item 3 attributes the multiple-stage sintering paper to "Yan et al.". The paper is Polotai, Yang, Dickey, Randall, "Utilization of Multiple-Stage Sintering to Control Ni Electrode Continuity in Ultrathin Ni–BaTiO₃ Multilayer Capacitors", *J. Am. Ceram. Soc.* 90(12):3811–3817 (2007) [polotai-2007-jacers] (confirmed via Crossref and PSU Pure; the Yan 2013 thesis itself credits it to Polotai). The mechanism given ("a low-T hold ~1000 °C lets the (Ni, Ba, Ti) liquid drain off") is not in the abstract. The abstract says the liquid alloy initiates at 1000–1100 °C while the electrodes are under tension and is the key cause of breaks, with some recovery above 1100 °C; holding at ~1000 °C would therefore seem counter-productive, but that is an inference, not a statement in the paper. The actual stage schedule was not readable (Wiley blocked). Source: [[gap-03-reoxidation-burnout-chamfering-research-notes]].
 5. **Sintering aids** in the dielectric (BaO-B₂O₃-SiO₂ glass): lowers dielectric sintering T to match Ni shrinkage curve.
 
 ## Synchrotron X-ray nano-CT observations
@@ -93,8 +104,10 @@ The four levers below operate **independently** — premium paste recipes use mu
 
 ## References (web)
 - ScienceDirect "Microstructure evolution during the co-sintering of Ni/BaTiO₃ multilayer ceramic capacitors modeled by discrete element simulations" (J. Eur. Ceram. Soc. 2014)
-- Yan et al. "Utilization of Multiple Stage Sintering to Control Ni Electrode Continuity in Ultra-Thin Ni–BaTiO₃ Multilayer Capacitors"
+- Polotai, Yang, Dickey, Randall, "Utilization of Multiple-Stage Sintering to Control Ni Electrode Continuity in Ultrathin Ni–BaTiO₃ Multilayer Capacitors", *J. Am. Ceram. Soc.* 90(12):3811–3817 (2007) [polotai-2007-jacers] (corrected 2026-12-09: earlier revision listed it as "Yan et al.")
 - ScienceDirect "Shrinkage behavior and interfacial diffusion in Ni-based internal electrodes with BaTiO₃ additive"
-- Penn State, "Stability of Ni electrodes and Ni-BaTiO₃ interface evolution in ultrathin BME MLCCs"
+- Polotai, Shay, Yang, Dickey, Randall (Penn State), "Stability of Ni electrodes and Ni-BaTiO₃ interface evolution in ultrathin BME MLCCs", IEEE ISAF 2008 [polotai-2008-isaf]
+- Polotai et al., *J. Am. Ceram. Soc.* 91(8):2540–2544 (2008) [polotai-2008-jacers]; Yoon et al., *Trans. EEM* 13(4):181–184 (2012) [yoon-2012-teem]
+- [[gap-03-reoxidation-burnout-chamfering-research-notes]]
 - ScienceDirect "Effect of NiO addition on the sintering and grain growth behaviour of BaTiO₃"
 - ScienceDirect "Microstructural evolution of electrodes in sintering of multi-layer ceramic capacitors (MLCC) observed by synchrotron X-ray nano-CT" (Acta Mater. 2021)

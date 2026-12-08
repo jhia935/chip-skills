@@ -2,13 +2,14 @@
 title: X7R (Class II Workhorse Dielectric)
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
   - psma-ceramic-capacitor-basics.md
   - escies-bme-mlcc-high-reliability.md
   - vishay-x7r-cap-drift-dc-bias.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 ---
@@ -33,7 +34,7 @@ The default Class II dielectric for **general-purpose decoupling, bypass, and bu
 ## Material engineering
 X7R formulations are not just "BaTiO₃" — they're engineered solid solutions of:
 - BaTiO₃ (the high-εr ferroelectric core)
-- Sr or Zr substitution at A or B sites to **shift T_C just outside the −55 to +125 °C window** (or smear it across the upper end)
+- A core Curie peak left near 120–125 °C, with the [[core-shell-batio3|core–shell]] structure smearing it across the upper end of the window (corrected 2026-12-09: earlier revision said "Sr or Zr substitution at A or B sites to shift T_C just outside the −55 to +125 °C window"; Sr and Zr lower T_C, about −3 and −8.5 to −9.2 °C per mol% [jili-2024][binhayeeniyi-2020], and no source read supports them as X7R T_C shifters; see [[gap-05-dielectric-reliability-research-notes]])
 - Rare-earth dopants (Y, Ho, Dy, Er) on A and/or B sites for [[core-shell-batio3|core-shell shell]] formation
 - Mg + Mn acceptors for V_O compensation and grain-growth control
 - Sometimes a small fraction of relaxor-like materials (BNT, BiScO₃) for additional Curie-peak broadening
@@ -61,10 +62,11 @@ The choice depends on whether the application tolerates the bigger negative drif
 Per [[electrical-integrity-dce11-200|Novak DesignCon 2011]], **same nominal 1 µF / 0603 / 16 V / X7R from different vendors** shows **0 % to −80 %** DC-bias drift at +20 V. Within-vendor "X7R" can also vary depending on internal sub-grade. The lesson: **specify by part number, not just by class code**, especially for safety-critical apps.
 
 ## Implications for the simulator
-- `f_T(T)` for X7R: piecewise sigmoid centered on the broadened Curie peak (~75–100 °C in modern X7R, shifted from bulk BaTiO₃'s 120 °C by Zr/Sr doping). The ±15 % envelope is the worst-case bound; actual curves can be ~±5 % for premium parts and full ±15 % for high-CV grades.
+- `f_T(T)` for X7R: piecewise sigmoid centered on the broadened Curie peak. The core peak stays near bulk BaTiO₃'s 120–125 °C; in an Mg-co-doped X5R-type Ni-MLCC the core peak stays at 125 °C for every Ho level while the shell peak moves from about −40 °C to 50–60 °C as Ho rises to 0.5 atom% [chazono-2004]. (Corrected 2026-12-09: earlier revision said "~75–100 °C in modern X7R, shifted from bulk BaTiO₃'s 120 °C by Zr/Sr doping"; see [[curie-temperature]].) The ±15 % envelope is the worst-case bound; actual curves can be ~±5 % for premium parts and full ±15 % for high-CV grades.
 - `f_VCC(E)`: sigmoid with **E₀ ≈ 5 V/µm, p ≈ 1.3** for typical X7R. Vendor / grade specific.
 - `A_age`: 1–2 %/decade typical; 1.5 % industry limit.
-- Reliability `E_k`: 1.6 eV commercial, 2.8 eV automotive grade ([[nasa-time-dependent-ir-2013-prb]]).
+- Reliability `E_k`: about 1.61–1.62 eV for a commercial 4.7 µF 16 V 0805 part and about 2.58 eV for an automotive 0.47 µF 50 V 0805 part from the same manufacturer [liu-prb-2013] ([[nasa-time-dependent-ir-2013-prb]]). (Corrected 2026-12-09: earlier revision said 2.8 eV automotive; 2.81 eV is only the paper's Fig. 4 fit line, while its Table VI prints 2.590 eV and the Table III data fit to 2.575 eV. The two parts also differ in dielectric thickness and grain size, so the gap is not a grade or chemistry effect by itself.)
+- Mechanical: X7R (BX) indentation fracture toughness averages 0.95–1.08 MPa·m^0.5 versus 1.46 for C0G (BP) [teverovsky-2016-mech], and mean bend to ΔC > 10 % is about 4 mm versus about 7 mm for C0G [knowles-5mm]; see [[dielectric-class-comparison]].
 
 ## Cross-references
 - [[eia-rs-198-dielectric-classes]]
@@ -83,4 +85,5 @@ Per [[electrical-integrity-dce11-200|Novak DesignCon 2011]], **same nominal 1 µ
 - [[vishay-x7r-cap-drift-dc-bias]]
 - [[epci-high-cv-mlcc-bias-aging]]
 - [[electrical-integrity-dce11-200]]
+- [[gap-05-dielectric-reliability-research-notes]] — T_C, E_k and toughness corrections (2026-12-09)
 - Murata FAQ: X7R vs X7S vs X7T

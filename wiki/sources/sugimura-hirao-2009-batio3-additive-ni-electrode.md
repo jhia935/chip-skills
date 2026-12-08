@@ -2,8 +2,9 @@
 title: "Sugimura & Hirao — BaTiO₃ Nanoparticle Additive Effect on Ni Electrode Quality (J. Ceram. Soc. Jpn. 2009)"
 type: source
 created: 2026-05-21
-updated: 2026-05-21
+updated: 2026-12-09
 sources:
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
   - resources/literature/sugimura-hirao-2009-batio3-additive-ni-electrode.md
 tags:
   - paper
@@ -60,8 +61,8 @@ Both point at the same conclusion: **small + well-dispersed + ~5–15 vol% is th
 | 0 | — | Ni shrinks uncontrolled → catastrophic break-up at 1200 °C |
 | 5 | 30 | Marginal retardation; some discontinuity |
 | **10** | **30** | **Industry sweet spot: > 75 % coverage** |
-| 15 | 30 | Diminishing returns on coverage; conductivity drops |
-| 20+ | 30 | Electrode percolation threshold approached; resistance rises |
+| 15 | 30 | Diminishing returns on coverage; conductivity drops (unsourced: the data show only a coverage drop; see [[gap-01-printing-electrode-thickness-research-notes]]) |
+| 20+ | 30 | Electrode percolation threshold approached; resistance rises (unsourced, as above) |
 | 10 | 50 or 100 | Insufficient retardation; need higher mass% |
 
 ## Concepts discussed

@@ -2,10 +2,11 @@
 title: Layer Thickness and Metal/Ceramic Ratio in BME MLCC
 type: concept
 created: 2026-05-21
-updated: 2026-05-21
+updated: 2026-12-09
 sources:
   - yan-thesis-2013-mlcc-sintering-nanotomography.md
   - sugimura-hirao-2009-batio3-additive-ni-electrode.md
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
 tags:
   - paper
 status: complete
@@ -71,6 +72,13 @@ Below ~ 3 particle layers, particle rearrangement is geometrically impossible (e
 
 This is the **fundamental limit on electrode thinning**: below ~ 3 × d_Ni, discontinuity is set by the printing/lamination heterogeneity, not by sintering physics. Modern industry holds `h_Ni / d_Ni ≥ 3–5` by combining smaller Ni powders (down to 80 nm) with the thinner electrodes.
 
+**Measured thickness → coverage (gap-01, verified 2026-12-09).** The DEM trend has experimental support in a thin-layer system:
+- Thinning fired Ni electrodes from 0.45 to 0.40 µm lowers coverage by 4–6 points at every heating rate tested, while 0.6–1.0 µm electrodes all reach 95 % at 100 °C/s (TDK patent example, Ni 0.1 µm with 10 wt % BT, 0.5 µm dielectric, [us10559423]).
+- Ni electrodes thicker than ~0.7 µm on ceramic layers of ~3 µm or less delaminate, and electrodes thinner than ~0.2 µm react with the ceramic and oxidize (Murata patent examples, Ni-only paste, [us6295196]).
+- Thicker fired electrodes lowered MTTF from 15 h (0.6 µm) to 8 h (1.0 µm) at 160 °C and 5 V/µm, and the patent prefers ≤ 0.6 µm (TDK patent example, 0.5 µm dielectric, [us10559423]).
+
+Full tables: [[electrode-coverage-and-continuity]].
+
 **Industry-side correction**: real MLCC pastes contain ~10 mass% nano-BT additive ([[sugimura-hirao-2009-batio3-additive-ni-electrode|Sugimura-Hirao 2009]]), so the effective `h_Ni / d_Ni` for *contacts* is even smaller because the BT particles substitute for Ni-Ni contacts. The thin-electrode regime is even harder than the pure-Ni DEM suggests.
 
 ## h_Ni / h_BT ratio (per-layer)
@@ -92,19 +100,23 @@ Modern thin-layer MLCC sits at `h_Ni / h_BT = 0.5–1.0` — close to the **maxi
 
 The electrode is not pure metal — it's a Ni-BT-pore composite. From [[yan-thesis-2013-mlcc-sintering-nanotomography|Yan]] paste recipe:
 
-| Component | Wet paste vol% | Dried & debound vol% (estimated) |
+| Component | Wet paste vol% | Dried & debound vol% (if no consolidation; estimate) |
 |---|---|---|
-| Ni powder (0.2 µm) | 55 | ≈ 55 |
-| Nano-BT additive (Ni:BT = 100:7 wt) | ≈ 3 vol% wet (≈ 7 vol% of solids) | ≈ 7 |
+| Ni + nano-BT solids together (Ni:BT = 100:7 wt) | **55** | ≈ 55 |
+| — of which Ni powder (0.2 µm) | ≈ 49.8 (derived) | ≈ 49.8 |
+| — of which nano-BT additive | ≈ 5.2 (≈ 9.4 vol% of solids; derived) | ≈ 5.2 |
 | Terpineol (solvent) | 41 | 0 (evaporates) |
 | Resin (binder) | 4 | 0 (burns out) |
-| Pore (after BBO) | 0 | ≈ 38 |
+| Pore (after BBO) | 0 | ≈ 45 |
 
-So the **green Ni electrode layer after BBO is ~55 vol% Ni + ~7 vol% BT + ~38 vol% pore**. The Ni mass fraction is even higher because Ni density (8.9 g/cm³) >> BaTiO₃ density (6.0 g/cm³):
+_Ni / BT split derived from the 100:7 weight ratio with Ni 8.908 and BT 6.020 g/cm³. The "dried & debound" column assumes the film does not consolidate on drying, which is an upper bound on porosity, not a measurement._
 
-- Mass fraction Ni / (Ni + BT) in solids ≈ `55 × 8.9 / (55 × 8.9 + 7 × 6.0)` = **92 wt%** Ni / 8 wt% BT.
+So the **green Ni electrode layer after BBO would be ~50 vol% Ni + ~5 vol% BT + ~45 vol% pore if nothing consolidated**. By mass, Ni / (Ni + BT) = 100 / 107 = **93.5 wt%** Ni / 6.5 wt% BT, directly from the 100:7 ratio.
 
 This is the Sugimura-Hirao industry sweet-spot recipe.
+
+> [!warning] Correction (2026-12-09)
+> The earlier revision read the [yan-2013] recipe as 55 vol% Ni **plus** BT: "Ni powder (0.2 µm) | 55 | ≈ 55", "Nano-BT additive (Ni:BT = 100:7 wt) | ≈ 3 vol% wet (≈ 7 vol% of solids) | ≈ 7", "Pore (after BBO) | 0 | ≈ 38", giving "~55 vol% Ni + ~7 vol% BT + ~38 vol% pore" and "≈ 92 wt% Ni / 8 wt% BT". That totals 103 vol% wet. [yan-2013] §3.1 gives 55 vol% "of Ni and nano-sized BT powder" combined, with 41 vol% terpineol and 4 vol% resin (gap-01 contradiction #3, verified 2026-12-09). Also, 7 wt% BT of Ni is ≈ 9.4 vol% of solids, not 7 vol% (derived).
 
 ### Effect of varying the in-paste Ni/BT ratio
 
@@ -114,10 +126,21 @@ The BT-additive volume fraction in the Ni paste is the primary lever for **shrin
 |---|---|
 | 0 | Pure Ni; catastrophic break-up; not used in production |
 | 5–10 | Industry sweet spot ([[sugimura-hirao-2009-batio3-additive-ni-electrode|Sugimura-Hirao 30 nm at 10 mass% → > 75 % coverage]]) |
-| 15–20 | Diminishing returns on shrinkage retardation; conductivity starts dropping |
-| > 25 | Below percolation threshold for Ni; resistance rises sharply |
+| 15–20 | Diminishing returns on shrinkage retardation; conductivity starts dropping (unsourced, see warning) |
+| > 25 | Below percolation threshold for Ni; resistance rises sharply (unsourced, see warning) |
 
-Going **above ~ 20 vol% BT in the metal layer** breaks the metal's electrical function. The effective metal/ceramic ratio inside the electrode is therefore bounded: **metal vol% in the dried green electrode ∈ [50, 65]**.
+Measured co-material data (gap-01, verified 2026-12-09):
+- Raising BT co-material from 10 to 25 wt % of Ni (12.9 → 27.0 vol % of solids, derived) lowered coverage from 95 to 69 %, raised dielectric-layer thickness scatter from σ 73 to 146 nm and lowered MTTF from 8 to 2 h (TDK patent, 1.0 µm electrodes, 0.5 µm dielectric, 100 °C/s, [us10559423] Table 4).
+
+| BT co-material (wt % of Ni) | ≈ vol % of solids (derived) | Coverage (%) | Dielectric σ (nm) | MTTF (h) |
+|---|---|---|---|---|
+| 10 | 12.9 | 95 | 73 | 8 |
+| 15 | 18.2 | 93 | 86 | 6 |
+| 20 | 22.8 | 87 | 97 | 5 |
+| 25 (comparative) | 27.0 | 69 | 146 | 2 |
+
+> [!warning] Correction (2026-12-09)
+> The 15–20 and > 25 vol% rows above say "conductivity starts dropping" and "below percolation threshold for Ni; resistance rises sharply". The [sugimura-2009] abstract mentions neither conductivity nor resistance, and [us10559423] Table 4 supports a **coverage** drop only (gap-01 contradiction #5, verified 2026-12-09). The earlier conclusion — "Going above ~ 20 vol% BT in the metal layer breaks the metal's electrical function. The effective metal/ceramic ratio inside the electrode is therefore bounded: metal vol% in the dried green electrode ∈ [50, 65]" — rested on these rows and on the misread 55 vol% Ni recipe above, so it is unsupported. For reference, dried Ni films without BT reached 4.2–5.6 g/cm³ in one patent (Mitsui, 0.55–0.88 µm Ni, [us6632524]), about 0.47–0.63 of Ni density ignoring binder mass (derived).
 
 ### Effect of varying the green density of the Ni layer
 
@@ -156,6 +179,14 @@ Consequences:
 - **Total stack shrinkage budget**: ~ 50 % of the volume now belongs to Ni, which has a different (and earlier) shrinkage curve. The chip-scale shrinkage is no longer dominated by the BT — it's a Ni / BT average weighted by volume.
 - **Stack stiffness during cooldown**: high Ni vol fraction means the stack stiffness is much closer to bulk Ni than to bulk BT. TEC mismatch stresses are accordingly modified.
 - **Conductive cross-section** scales with `h_Ni × A_coverage`; ESR/ESL design rides on this.
+
+### Electrode thickness, connectivity and ESR (gap-01, verified 2026-12-09)
+- Thinner Ni application (0.65 vs 0.85 µm) raised ESR by 8–39 % in all seven designs tested, 61–150 mΩ overall (derived from Murata multi-terminal patent [us7319582] Table 1, 2.0 × 1.25 × 0.55 mm, 0.047 µF; ESR frequency not stated; the patent states no thickness–ESR rule).
+- Pores in thin electrodes at the electrode–termination junction reduce contact, and the patent says the poorer connectivity may raise ESR (Murata patent [us11735368], no ESR numbers).
+- Longer Ni grains in the center electrodes suppress ESR (Taiyo Yuden patent [us11239031], grain lengths 0.36–0.92 µm, pass/fail with NG ≥ 50 mΩ at 1 MHz); the patent's preference for center electrodes ≥ 1.2× thicker than surface electrodes is design intent, not tested in its examples.
+- Higher mesh ruling raises the sheet resistance of printed films along with a smaller cross-section (Ag thick film, not MLCC, [jewell-2015] §3.2.2).
+
+Not established: a measured Ni inner-electrode sheet resistance (Ω/sq) vs thickness or coverage in an MLCC, and `R_s = ρ/t` for the fired Ni layer is an inference, not a stated MLCC result.
 
 ## Modern thin-layer regime (state-of-the-art)
 
@@ -201,9 +232,12 @@ The simulator's [[skorohod-olevsky-viscous-sintering|SOVS]] solver takes `h_BT`,
 - [[skorohod-olevsky-viscous-sintering]] — the FE framework that ingests all these parameters.
 - [[case-size-geometry]] — chip-scale `H_max` budget that limits how thin the whole stack can go.
 - [[core-shell-batio3]] — sets the d_grain floor that limits how thin `h_BT` can go.
+- [[electrode-coverage-and-continuity]] — measured thickness / co-material → coverage → capacitance.
+- [[esr-esl-srf]] — ESR context.
 
 ## References
 
 - [[yan-thesis-2013-mlcc-sintering-nanotomography]] — Ch. 1.1.4 thickness evolution; Ch. 7.5 green density effect; Ch. 7.7 electrode thickness effect.
 - [[sugimura-hirao-2009-batio3-additive-ni-electrode]] — BT additive sweet spot at 30 nm / 10 mass%.
+- [[gap-01-printing-electrode-thickness-research-notes]] — recipe correction, thickness → coverage, co-material → coverage, thickness → ESR.
 - Industry roadmaps from [[murata]], [[samsung-electro-mechanics]], [[tdk]] for 2020s-era thicknesses and layer counts.

@@ -2,9 +2,10 @@
 title: "Research notes: MLCC rating standards and measurement conditions (IEC 60384 / JIS C 5101 / EIA-198)"
 type: source
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - resources/design-rules/dr-01-standards-and-measurement.md
+  - resources/design-rules/gap-06-measurement-methods.md
 tags:
   - survey
 status: complete
@@ -42,6 +43,10 @@ A survey of the standards that define MLCC ratings and of the measurement condit
 - De-aging temperature and reference time differ across IEC, Samsung, Würth, Murata and KEMET. For X5R (UCT 85 °C) the IEC default sits below the Curie point, so it may not fully de-age (inference).
 - Class 2 ≤ 100 pF frequency: Hioki says 1 MHz; an IEC 60384-22:2011 change note (snippet) says 1 MHz was reduced to 1 kHz.
 - DWV duration: IEC 1 min (qualification) / 1 s (lot) vs vendor 1-5 s.
+
+## Follow-up (2026-12-09)
+
+[[gap-06-measurement-methods-research-notes]] adds KEMET's 2001 de-aging recipe (150 °C ½ h or 125 °C 2 h, measure after ≥ 10 h) [kemet-appnotes-2001], which widens the de-aging conflict above, and records the post-de-age delay spread (≥ 10 h to 48 ± 4 h) as a contradiction. It also confirms that the terminal-strength force is size-dependent in AEC-Q200 Rev E and that 17.7 N is not an MLCC value in any source read.
 
 ## Gaps
 

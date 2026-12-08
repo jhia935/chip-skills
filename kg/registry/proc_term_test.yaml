@@ -4,6 +4,8 @@
 # mlcc-measurement-conditions, dissipation-factor, ac-voltage-coefficient-mlcc, three-capacitance-definitions,
 # ac-dc-capacitance-mapping, mlcc-process-substeps-and-equipment (§12-16), plus linked rows on
 # mlcc-manufacturing-process, humidity-reliability-mlcc, mlcc-failure-analysis-techniques, accelerated-life-testing-mlcc.
+# 2026-12-09: gap-04 (cu-termination-paste-and-firing, barrel-plating-mlcc, soft-termination-mlcc, esr-esl-srf) and gap-06
+# (production-test-and-screening-mlcc, mlcc-measurement-conditions, aging-class-2, mlcc-process-monitoring-methods) verified notes.
 # Reused ids (defined elsewhere): step.termination_plating, step.test_sort, substep.termination_plating.*,
 # substep.test_sort.*, meas.test.capacitance, meas.test.ir, meas.plating.thickness_xrf, mitig.soft_termination,
 # prop.capacitance, prop.insulation_resistance, prop.breakdown_voltage, fail.ir_degradation, fail.delamination,
@@ -268,6 +270,7 @@ nodes:
      sources: [us7083744], evidence: {page: termination-and-plating, quote: "700–770 °C N₂ [us7083744]"}}
   - {id: claim.termination_plating.firing_temperature_max750, type: Claim, about: param.termination_plating.firing_temperature, grade: patent_example,
      value_text: "≤ 750 °C to avoid connection defects with inner electrodes", value: {max: 750, unit: °C},
+     context: "scoped 2026-12-09 to the [us8941971] paste with a fine-particle (≤ 0.3 µm) Cu fraction; not a general ceiling",
      sources: [us8941971], evidence: {page: termination-and-plating, quote: "≤750 °C to avoid connection defects with inner electrodes [us8941971]"}}
   - {id: claim.termination_plating.firing_temperature_vendor, type: Claim, about: param.termination_plating.firing_temperature, grade: vendor_spec,
      value_text: "~800 °C", value: {nominal: 800, unit: °C},
@@ -281,9 +284,18 @@ nodes:
   - {id: claim.termination_plating.glass_cu_ratio, type: Claim, about: param.termination_plating.glass_cu_ratio, grade: patent_example,
      value_text: "fired glass/Cu 0.4–2.0", value: {min: 0.4, max: 2.0, unit: "1"},
      sources: [us8941971], evidence: {page: termination-and-plating, quote: "| Fired glass/Cu ratio | 0.4–2.0; glass area 35–80% at mid-thickness |"}}
-  - {id: claim.termination_plating.glass_cu_ir_failures, type: Claim, about: param.termination_plating.glass_cu_ratio, grade: patent_example,
+  - {id: claim.termination_plating.glass_cu_ir_failures, type: Claim, about: param.termination_plating.glass_cu_ratio, grade: superseded,
      value_text: "glass/Cu 2.1 → 726 IR failures per 10,000; 0.3 → 2 per 10,000",
+     note: "wiki corrected 2026-12-09: 726/10,000 and 2/10,000 are chip-bonding defects, not IR failures (IR column 0/40 at 2.1, 2/40 at 0.3); see claim.termination_plating.glass_cu_defects_high and _low",
      sources: [us8941971], evidence: {page: termination-and-plating, quote: "In one test, glass/Cu = 2.1 produced 726 IR failures per 10,000, against 2 per 10,000 at 0.3"}}
+  - {id: claim.termination_plating.glass_cu_defects_high, type: Claim, about: param.termination_plating.glass_cu_ratio, grade: patent_example,
+     value_text: "glass/Cu 2.1 (above the 0.4–2.0 window): 8/100 connectivity, 6/200 plating, 726/10,000 chip-bonding defects; high-temperature IR 0/40; none across 0.4–2.0",
+     value: {nominal: 2.1, unit: "1"}, context: "Cu termination on 2012 chips, patent Table 1",
+     sources: [us8941971, us20130135788], evidence: {page: cu-termination-paste-and-firing, quote: "A fired glass/Cu ratio above the 0.4–2.0 window increases connectivity, plating and chip-bonding defects, reaching 8/100, 6/200 and 726/10,000 at a ratio of 2.1 against zero across 0.4–2.0"}}
+  - {id: claim.termination_plating.glass_cu_defects_low, type: Claim, about: param.termination_plating.glass_cu_ratio, grade: patent_example,
+     value_text: "glass/Cu 0.3 (below the window): 2/10,000 chip-bonding and 2/40 high-temperature IR defects",
+     value: {nominal: 0.3, unit: "1"}, context: "Cu termination on 2012 chips, patent Table 1",
+     sources: [us8941971], evidence: {page: cu-termination-paste-and-firing, quote: "A fired glass/Cu ratio of 0.3, below the window, gave 2/10,000 chip-bonding defects and 2/40 high-temperature IR defects"}}
   - {id: claim.termination_plating.glass_area, type: Claim, about: param.termination_plating.glass_area_fraction, grade: patent_example,
      value_text: "35–80 % at mid-thickness", value: {min: 35, max: 80, unit: "%"},
      sources: [us8941971], evidence: {page: termination-and-plating, quote: "glass area 35–80% at mid-thickness"}}
@@ -322,9 +334,13 @@ nodes:
   - {id: claim.plating.ni_thickness_failed_lot, type: Claim, about: param.plating.ni_thickness, grade: peer_reviewed,
      value_text: "field-failed lot 6–10 µm Ni vs 4–6 µm in a good lot", value: {min: 6, max: 10, unit: µm}, context: CDR35 field-failure lot,
      sources: [teverovsky-cdr35-2017], evidence: {page: termination-and-plating, quote: "The field-failed CDR35 lot had 6–10 µm Ni, against 4–6 µm in a good lot."}}
-  - {id: claim.plating.ni_thickness_observed_range, type: Claim, about: param.plating.ni_thickness, grade: derived,
+  - {id: claim.plating.ni_thickness_observed_range, type: Claim, about: param.plating.ni_thickness, grade: superseded,
      value_text: "observed range 2–10 µm; no production optimum; thick end implicated in cracking", value: {min: 2, max: 10, unit: µm},
-     sources: [wiki], evidence: {page: termination-and-plating, quote: "Treat 2–10 µm as the observed range, with the thick end implicated in cracking."}}
+     note: "wiki corrected 2026-12-09: lower bound widened from 2 µm to about 1.3 µm by the Vishay 50 µin minimum; see claim.plating.ni_thickness_observed_range_2026",
+     sources: [wiki], evidence: {page: termination-and-plating, quote: "(2026-12-09: the earlier lower bound of 2 µm is widened by the Vishay minimum.)"}}
+  - {id: claim.plating.ni_thickness_observed_range_2026, type: Claim, about: param.plating.ni_thickness, grade: derived,
+     value_text: "observed range about 1.3–10 µm; no production optimum; thick end implicated in cracking", value: {min: 1.3, max: 10, unit: µm},
+     sources: [wiki, vishay-tn0029, teverovsky-cdr35-2017], evidence: {page: termination-and-plating, quote: "Treat about 1.3–10 µm as the observed range, with the thick end implicated in cracking."}}
   - {id: claim.plating.sn_thickness, type: Claim, about: param.plating.sn_thickness, grade: textbook,
      value_text: "matte Sn 5–10 µm", value: {min: 5, max: 10, unit: µm},
      sources: [psma-ceramic-capacitor-basics, kemet-mlcc-design-and-characteristics], evidence: {page: termination-and-plating, quote: "Sn finish (5–10 µm matte, electrolytic)"}}
@@ -456,8 +472,8 @@ nodes:
      value_text: "tolerance referred to 1000 h of ageing (IEC 60384-22 Annex B)", value: {nominal: 1000, unit: h},
      sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "1 000 h of ageing (Annex B)"}}
   - {id: claim.test.aging_ref_kemet, type: Claim, about: param.test.aging_reference_time, grade: vendor_spec,
-     value_text: "48 h or 1000 h, by part (KEMET)", value: {min: 48, max: 1000, unit: h},
-     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| KEMET | — | — | 48 h or 1 000 h, by part |"}}
+     value_text: "48 h or 1000 h, by part (KEMET current datasheets)", value: {min: 48, max: 1000, unit: h},
+     sources: [dr-01], evidence: {page: mlcc-measurement-conditions, quote: "| KEMET (current datasheets) | — | — | 48 h or 1 000 h, by part |"}}
 
   # ------------------------------------------------------------------ claims: IR, DWV
   - {id: claim.test.ir_condition_iec, type: Claim, about: meas.test.ir, grade: standard,
@@ -745,6 +761,386 @@ nodes:
      value_text: "4,000 / 10,000 per reel", value: {min: 4000, max: 10000, unit: "1"},
      sources: [johanson-tape-reel], evidence: {page: production-test-and-screening-mlcc, quote: "| 0805 | 4,000 / 10,000 |"}}
 
+  # ------------------------------------------------------------------ 2026-12-09 gap-04: Cu paste, termination firing, soft termination, barrel plating
+  - {id: param.termination_plating.cu_particle_size, type: ParameterDef, role: material, unit: µm, described_by: cu-termination-paste-and-firing,
+     label: Cu powder particle size of termination paste, definition: "Particle size of the Cu powder in the thick-film termination paste (patent-reported size; single size or fine/coarse mix).",
+     aliases: [{term: Cu 분말 입경, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.solids_content, type: ParameterDef, role: material, unit: wt%, described_by: cu-termination-paste-and-firing,
+     label: Total inorganic solids of termination paste, definition: "Cu + glass mass fraction of the termination paste (balance organic vehicle).",
+     aliases: [{term: 외부전극 페이스트 고형분, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.frit_na2o_content, type: ParameterDef, role: material, unit: "%", described_by: cu-termination-paste-and-firing,
+     label: Na2O content of the termination frit, definition: "Na2O fraction of the glass frit in the Cu termination paste.",
+     aliases: [{term: 프릿 Na2O 함량, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.frit_baosro_content, type: ParameterDef, role: material, unit: "%", described_by: cu-termination-paste-and-firing,
+     label: BaO+SrO content of the termination frit, definition: "BaO + SrO fraction of the termination glass; sets the glass's acid resistance in the plating bath.",
+     aliases: [{term: 프릿 BaO+SrO 함량, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.cu_ni_diffusion_depth, type: ParameterDef, role: output, unit: µm, described_by: cu-termination-paste-and-firing,
+     label: Cu diffusion depth into Ni inner electrodes, definition: "Depth to which Cu from the termination diffuses into the Ni inner-electrode tabs during termination firing (internal-side Cu–Ni diffusion layer).",
+     aliases: [{term: Cu-Ni 상호확산 깊이, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.external_cu_ni_diffusion_ratio, type: ParameterDef, role: output, unit: "%", described_by: cu-termination-paste-and-firing,
+     label: External-side Cu–Ni diffusion ratio, definition: "Fraction of the external (termination) side occupied by the Cu–Ni diffusion layer, as defined in [us9892854].",
+     aliases: [{term: 외부측 Cu-Ni 확산 비율, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.ni_diffusion_ratio_base, type: ParameterDef, role: output, unit: "%", described_by: cu-termination-paste-and-firing,
+     label: Ni diffusion ratio into the Cu base layer, definition: "Ratio of Ni diffused from the inner electrodes into the fired Cu base layer (centre / outermost), as defined in [us10510496].",
+     aliases: [{term: Cu 하지층 Ni 확산 비율, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.firing_water_addition, type: ParameterDef, role: setpoint, unit: L/min, described_by: cu-termination-paste-and-firing,
+     label: Water added late in the termination-firing hold, definition: "Water (vapour) feed into the firing atmosphere late in the peak-temperature hold (patent gives cc/min).",
+     aliases: [{term: 소성 후반 수분 첨가량, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.resin_filler_content, type: ParameterDef, role: material, unit: vol%, described_by: soft-termination-mlcc,
+     label: Conductive-filler content of the resin layer, definition: "Metal filler (Cu, Ag, Ni or alloy) volume fraction of the conductive-resin (soft-termination) layer.",
+     aliases: [{term: 도전성 수지 필러 함량, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.stack_thickness_ratio, type: ParameterDef, role: design, unit: "1", described_by: soft-termination-mlcc,
+     label: Base-plus-resin thickness relative to chip length, definition: "(ta + tb) / L × 50 with ta base-electrode and tb resin thickness in µm and chip length L in mm, as defined in [us11107633].",
+     aliases: [{term: 하지+수지 두께 대 칩 길이 비, lang: ko, scope: wiki}]}
+  - {id: param.termination_plating.resin_band_corner_ratio, type: ParameterDef, role: design, unit: "1", described_by: soft-termination-mlcc,
+     label: Resin band length to corner radius ratio, definition: "Band length of the conductive-resin layer divided by the chip corner radius, as defined in [us10529491].",
+     aliases: [{term: 수지 밴드 길이 대 코너 반경 비, lang: ko, scope: wiki}]}
+  - {id: param.plating.sn_bath_ph, type: ParameterDef, role: setpoint, unit: "1", described_by: barrel-plating-mlcc,
+     label: Sn plating-bath pH, definition: "pH of the barrel Sn electroplating bath (dimensionless).",
+     aliases: [{term: Sn 도금액 pH, lang: ko, scope: wiki}]}
+  - {id: param.plating.sn_bath_sulfate_ratio, type: ParameterDef, role: setpoint, unit: "1", described_by: barrel-plating-mlcc,
+     label: Sulfate-to-Sn molar ratio of the Sn bath (B/A), definition: "Molar ratio of sulfate (B) to Sn (A) in the barrel Sn bath, as defined in [us7765661].",
+     aliases: [{term: Sn 도금액 황산염/Sn 몰비, lang: ko, scope: wiki}]}
+  - {id: param.plating.ni_current_density, type: ParameterDef, role: setpoint, unit: A/dm², described_by: barrel-plating-mlcc,
+     label: Barrel Ni plating current density, definition: "Nominal current density of the barrel Ni plating step (reference area not stated in sources).",
+     aliases: [{term: Ni 도금 전류밀도, lang: ko, scope: wiki}]}
+  - {id: param.plating.sn_current_density, type: ParameterDef, role: setpoint, unit: A/dm², described_by: barrel-plating-mlcc,
+     label: Barrel Sn plating current density, definition: "Nominal current density of the barrel Sn plating step (reference area not stated in sources).",
+     aliases: [{term: Sn 도금 전류밀도, lang: ko, scope: wiki}]}
+
+  - {id: fail.termination_plating.chip_bonding_defect, type: FailureMode, label: Chip-bonding defect (termination firing), described_by: cu-termination-paste-and-firing,
+     aliases: [{term: 칩 접착 불량, lang: ko, scope: wiki}]}
+  - {id: fail.termination_plating.cu_oxidation, type: FailureMode, label: Oxidized Cu termination film, described_by: cu-termination-paste-and-firing,
+     aliases: [{term: Cu 외부전극 산화, lang: ko, scope: wiki}]}
+  - {id: fail.termination_plating.blistering, type: FailureMode, label: Glassing / blistering of the Cu termination, described_by: cu-termination-paste-and-firing,
+     aliases: [{term: 외부전극 블리스터, lang: ko, scope: wiki}]}
+  - {id: fail.termination_plating.diffusion_crack, type: FailureMode, label: Body crack from Cu–Ni interdiffusion, described_by: cu-termination-paste-and-firing,
+     aliases: [{term: Cu-Ni 확산 크랙, lang: ko, scope: wiki}]}
+  - {id: fail.termination_plating.poor_adhesion, type: FailureMode, label: Weak termination-to-body adhesion, described_by: cu-termination-paste-and-firing,
+     aliases: [{term: 외부전극 고착력 저하, lang: ko, scope: wiki}]}
+  - {id: fail.termination_plating.glass_erosion, type: FailureMode, label: Termination glass eroded in the plating bath, described_by: cu-termination-paste-and-firing,
+     aliases: [{term: 외부전극 유리 침식, lang: ko, scope: wiki}]}
+  - {id: fail.plating.chip_sticking, type: FailureMode, label: Chips stuck together in barrel Sn plating, described_by: barrel-plating-mlcc,
+     aliases: [{term: 도금 중 칩 부착, lang: ko, scope: wiki}]}
+  - {id: fail.plating.ceramic_erosion, type: FailureMode, label: Ba elution / ceramic erosion in the Sn bath, described_by: barrel-plating-mlcc,
+     aliases: [{term: 도금액 세라믹 침식, lang: ko, scope: wiki}]}
+
+  - {id: mitig.termination_plating.sn_bi_additive, type: Mitigation, label: Sn or Bi in or on the Cu base electrode (plating-hydrogen countermeasure), described_by: barrel-plating-mlcc,
+     aliases: [{term: Sn/Bi 첨가 외부전극, lang: ko, scope: wiki}]}
+  - {id: mitig.plating.hydrogen_release_hold, type: Mitigation, label: Low-temperature post-plating hold forming NiSn4 (hydrogen release), described_by: barrel-plating-mlcc,
+     aliases: [{term: 도금 후 저온 유지 탈수소, lang: ko, scope: wiki}]}
+
+  - {id: meas.test.moisture_load_ir, type: MeasurementItem, unit: MΩ, method: "IR before and after a pressure-cooker / humidity bias load (PCBT)",
+     described_by: barrel-plating-mlcc,
+     label: Moisture-load IR (PCBT), definition: "IR change after a biased high-humidity load; used in patents to detect plating-solution and plating-hydrogen ingress.",
+     condition: {temperature: "125 °C", humidity: "95 % RH", voltage: "3.2 V", duration: "72 h", criterion: "ΔlogIR ≥ 0.5 [us9633793] or log IR < 7.5 [us10510496]"},
+     aliases: [{term: 내습 부하 IR, lang: ko, scope: wiki}, {term: PCBT, lang: en, scope: wiki}]}
+  - {id: meas.plating.wetting_balance, type: MeasurementItem, unit: N, method: "wetting balance (IEC 60068-2-69, bath or globule)",
+     described_by: mlcc-process-monitoring-methods,
+     label: Solderability by wetting balance, definition: "Wetting force versus time of a termination dipped into solder; a qualification / incoming test, not a pass-fail screen.",
+     condition: {preconditioning: "Sn finishes: steam E (120 °C / 85 % RH, 4 h) or dry bake F (155 °C, 4 h)", standard: "IEC 60068-2-69 (Annex C normative for ≤ 0201)"},
+     aliases: [{term: 웨팅 밸런스, lang: ko, scope: wiki}, {term: wetting balance, lang: en, scope: wiki}]}
+
+  # claims: Cu paste
+  - {id: claim.termination_plating.frit_min_adhesion, type: Claim, about: param.termination_plating.frit_content, grade: patent_example,
+     value_text: "frit below 5 wt% lowers termination adhesion; raising frit from below ~5 wt% raises density and plating-solution blocking", value: {min: 5, unit: wt%},
+     context: "Cu/borosilicate paste, N2-fired below 800 °C",
+     sources: [us7147804, us7083744], evidence: {page: cu-termination-paste-and-firing, quote: "Frit content below 5 wt% lowers termination adhesion to the chip"}}
+  - {id: claim.termination_plating.frit_max_glass_rise, type: Claim, about: param.termination_plating.frit_content, grade: patent_example,
+     value_text: "frit over 20 wt% → glass rise, lower plating adhesion, non-plating", value: {max: 20, unit: wt%},
+     sources: [us7147804, us7083744, us8941971], evidence: {page: cu-termination-paste-and-firing, quote: "Frit content above the window (over 20 wt% in [us7147804]) makes glass rise to the fired-film surface"}}
+  - {id: claim.termination_plating.frit_softening_max, type: Claim, about: param.termination_plating.frit_softening_point, grade: patent_example,
+     value_text: "softening point above 650 °C (DTA) lowers termination density; window 500–650 °C", value: {max: 650, unit: °C},
+     sources: [us7147804, us7083744], evidence: {page: cu-termination-paste-and-firing, quote: "above 650 °C by DTA in [us7147804]; window 500–650 °C in [us7083744]"}}
+  - {id: claim.termination_plating.frit_softening_min_ag, type: Claim, about: param.termination_plating.frit_softening_point, grade: patent_example,
+     value_text: "dilatometric softening point below ~400 °C → glass bleed-out (air-fired Ag paste)", value: {min: 400, unit: °C}, context: air-fired Ag termination paste,
+     sources: [us5363271], evidence: {page: cu-termination-paste-and-firing, quote: "air-fired Ag paste, dilatometric softening point below about 400 °C"}}
+  - {id: claim.termination_plating.oxide_additive_optimum, type: Claim, about: param.termination_plating.oxide_additive_content, grade: patent_example,
+     value_text: "0.7–2 wt% SnO2, V2O5 or MoO3 suppresses glass rise at 775 °C; > 10 wt% raises fired-film resistivity", value: {min: 0.7, max: 2, unit: wt%},
+     sources: [us7083744], evidence: {page: cu-termination-paste-and-firing, quote: "Adding about 0.7–2 wt% of a metal oxide (SnO₂, V₂O₅ or MoO₃) to Cu termination paste suppresses glass rise at 775 °C firing"}}
+  - {id: claim.termination_plating.frit_baosro, type: Claim, about: param.termination_plating.frit_baosro_content, grade: patent_example,
+     value_text: "BaO+SrO below 30 % gives very poor acid resistance", value: {min: 30, unit: "%"},
+     sources: [us7147804], evidence: {page: cu-termination-paste-and-firing, quote: "BaO+SrO below 30 % in the glass gives very poor acid resistance"}}
+  - {id: claim.termination_plating.frit_na2o, type: Claim, about: param.termination_plating.frit_na2o_content, grade: patent_example,
+     value_text: "Na2O above 7 % increases glass flow and blistering", value: {max: 7, unit: "%"},
+     sources: [us7147804], evidence: {page: cu-termination-paste-and-firing, quote: "Na₂O above 7 % in the frit increases glass flow and blistering of the Cu termination"}}
+  - {id: claim.termination_plating.peel_ferro, type: Claim, about: fail.termination_plating.poor_adhesion, grade: patent_example,
+     value_text: "acceptance: peel strength above 1.5 lb (6.7 N, derived) on 1206; no frit → peel-strength relation found", value: {min: 6.7, unit: N},
+     sources: [us6982864], evidence: {page: cu-termination-paste-and-firing, quote: "one acceptance criterion is a peel strength above 1.5 lb (6.7 N, derived) on 1206"}}
+  - {id: claim.termination_plating.cu_particle_window, type: Claim, about: param.termination_plating.cu_particle_size, grade: patent_example,
+     value_text: "optimum 1.0–3.8 µm (800 °C firing, 2.0 × 1.2 × 1.2 mm chips)", value: {min: 1.0, max: 3.8, unit: µm},
+     sources: [us9842698], evidence: {page: cu-termination-paste-and-firing, quote: "Cu powder size therefore has an optimum window of 1.0–3.8 µm in this Murata embodiment"}}
+  - {id: claim.termination_plating.cu_particle_fine, type: Claim, about: param.termination_plating.cu_particle_size, grade: patent_example,
+     value_text: "0.6 µm powder → 8 µm Cu diffusion and body cracks", value: {nominal: 0.6, unit: µm},
+     sources: [us9842698], evidence: {page: cu-termination-paste-and-firing, quote: "0.6 µm powder produced 8 µm diffusion and body cracks"}}
+  - {id: claim.termination_plating.cu_particle_coarse, type: Claim, about: param.termination_plating.cu_particle_size, grade: patent_example,
+     value_text: "4.6 µm powder → only 2 µm diffusion and inadequate contact", value: {nominal: 4.6, unit: µm},
+     sources: [us9842698], evidence: {page: cu-termination-paste-and-firing, quote: "4.6 µm powder gave only 2 µm diffusion and inadequate contact"}}
+  - {id: claim.termination_plating.cu_particle_mix, type: Claim, about: param.termination_plating.cu_particle_size, grade: patent_example,
+     value_text: "all-coarse (≥ 1.0 µm): 12/100 connectivity defects; all-fine (≤ 0.3 µm): 3/200 plating, 368/10,000 chip-bonding; 90/10–10/90 mixes: none",
+     sources: [us8941971], evidence: {page: cu-termination-paste-and-firing, quote: "In a Cu particle-mix test, all-coarse (≥1.0 µm) powder gave 12/100 connectivity defects and all-fine (≤0.3 µm) powder gave 3/200 plating and 368/10,000 chip-bonding defects"}}
+  - {id: claim.termination_plating.solids_window, type: Claim, about: param.termination_plating.solids_content, grade: patent_example,
+     value_text: "55–85 wt% (pref. 65–76): below 55 no dense film, above 85 viscosity out of range", value: {min: 55, max: 85, unit: wt%},
+     sources: [us7147804], evidence: {page: cu-termination-paste-and-firing, quote: "Total inorganic solids (Cu + glass) below 55 wt% prevent a dense termination from forming, and above 85 wt% the paste viscosity is out of range"}}
+  - {id: claim.termination_plating.glass_area_low_ir, type: Claim, about: param.termination_plating.glass_area_fraction, grade: patent_example,
+     value_text: "glass area 20 % → 8/40, 25–30 % → 2/40 high-temperature IR failures; none across 35–80 %", value: {max: 35, unit: "%"},
+     sources: [us8941971], evidence: {page: cu-termination-paste-and-firing, quote: "Glass area at the termination mid-thickness below 35 % increases high-temperature IR (air-tightness) failures, 8/40 at 20 % and 2/40 at 25–30 %"}}
+  - {id: claim.termination_plating.glass_area_high_contact, type: Claim, about: param.termination_plating.glass_area_fraction, grade: patent_example,
+     value_text: "glass area 90 % → 184/2000 plating and 136/200 capacitance-contact defects", value: {nominal: 90, unit: "%"},
+     sources: [us8941971], evidence: {page: cu-termination-paste-and-firing, quote: "while above 80 % it increases plating and capacitance-contact defects, 184/2000 and 136/200 at 90 %, with none across 35–80 %"}}
+
+  # claims: termination firing
+  - {id: claim.termination_plating.firing_temperature_us9842698, type: Claim, about: param.termination_plating.firing_temperature, grade: patent_example,
+     value_text: "optimum 700–850 °C (650 °C contact failure, 900 °C cracks)", value: {min: 700, max: 850, unit: °C}, context: "3.8 µm Cu powder, N2, 2.0 × 1.2 × 1.2 mm chips",
+     sources: [us9842698], evidence: {page: cu-termination-paste-and-firing, quote: "Termination firing therefore has an optimum window of 700–850 °C in [us9842698] and 700–900 °C in [us9892854][us10510496]"}}
+  - {id: claim.termination_plating.firing_temperature_us9892854, type: Claim, about: param.termination_plating.firing_temperature, grade: patent_example,
+     value_text: "700–900 °C", value: {min: 700, max: 900, unit: °C},
+     sources: [us9892854, us10510496], evidence: {page: termination-and-plating, quote: "700–900 °C [us9892854][us10510496]"}}
+  - {id: claim.termination_plating.firing_temperature_ferro, type: Claim, about: param.termination_plating.firing_temperature, grade: patent_example,
+     value_text: "Ferro Cu inks: example windows 790–825 °C, 10–30 °C wide; lower edge at ~90 % densification, upper edge at glassing / blistering", value: {min: 790, max: 825, unit: °C},
+     sources: [us6982864], evidence: {page: termination-and-plating, quote: "790–825 °C windows for Ferro inks [us6982864]"}}
+  - {id: claim.termination_plating.diffusion_vs_firing, type: Claim, about: param.termination_plating.cu_ni_diffusion_depth, grade: patent_example,
+     value_text: "< 1 µm at 650 °C; 1, 2, 3, 5, 7 µm at 700, 750, 800, 850, 900 °C", value: {min: 1, max: 7, unit: µm}, context: "3.8 µm Cu powder, N2, 2.0 × 1.2 × 1.2 mm chips",
+     sources: [us9842698], evidence: {page: cu-termination-paste-and-firing, quote: "from under 1 µm at 650 °C to 1, 2, 3, 5 and 7 µm at 700, 750, 800, 850 and 900 °C"}}
+  - {id: claim.termination_plating.diffusion_window, type: Claim, about: param.termination_plating.cu_ni_diffusion_depth, grade: patent_example,
+     value_text: "internal-side diffusion layer window 0.5–5 µm; 7 µm → cracks in 7/20 areas; 0.2 µm → 4/20 zero-Ω discharge defects", value: {min: 0.5, max: 5, unit: µm},
+     sources: [us9892854], evidence: {page: cu-termination-paste-and-firing, quote: "with an internal-side Cu–Ni diffusion-layer window of 0.5–5 µm in [us9892854]"}}
+  - {id: claim.termination_plating.cu_diffusion_coefficient, type: Claim, about: param.termination_plating.cu_ni_diffusion_depth, grade: patent_example,
+     value_text: "Cu diffusion coefficient at 750 °C about 100 × that of Ni; raises short rate in thin-layer parts", context: "≤ 0.41 µm dielectric, ≤ 0402 (0.4 × 0.2 mm) parts",
+     sources: [us11322302], evidence: {page: cu-termination-paste-and-firing, quote: "because Cu's diffusion coefficient at 750 °C is about 100 times that of Ni"}}
+  - {id: claim.termination_plating.external_diffusion_ratio, type: Claim, about: param.termination_plating.external_cu_ni_diffusion_ratio, grade: patent_example,
+     value_text: "≤ 33.3 %: 0/20 high-temperature-load failures; 44.6 % → 14/20, 50 % → 10/20 (no mechanism stated)", value: {max: 33.3, unit: "%"},
+     sources: [us9892854], evidence: {page: cu-termination-paste-and-firing, quote: "14/20 at 44.6 % and 10/20 at 50 % against 0/20 at 2.5–33.3 %"}}
+  - {id: claim.termination_plating.firing_o2_low_ir, type: Claim, about: param.termination_plating.firing_o2, grade: patent_example,
+     value_text: "< 10 ppm O2: X7R IR 9–28 GΩ vs 110–130 GΩ at controlled O2 (different lots; not a clean atmosphere effect)", value: {max: 10, unit: ppm},
+     sources: [us4517155], evidence: {page: cu-termination-paste-and-firing, quote: "lowered X7R IR to 9–28 GΩ against 110–130 GΩ for controlled-O₂ firing"}}
+  - {id: claim.termination_plating.firing_o2_window_pref, type: Claim, about: param.termination_plating.firing_o2, grade: patent_example,
+     value_text: "30–180 ppm (pref. 40–80) O2 in N2", value: {min: 40, max: 80, unit: ppm},
+     sources: [us4517155], evidence: {page: cu-termination-paste-and-firing, quote: "the stated O₂ window is 30–180 ppm (pref. 40–80) in N₂"}}
+  - {id: claim.termination_plating.dry_temperature_max, type: Claim, about: param.termination_plating.dry_temperature, grade: patent_example,
+     value_text: "drying above ~120 °C oxidizes the Cu film and darkens the parts", value: {max: 120, unit: °C},
+     sources: [us4517155], evidence: {page: cu-termination-paste-and-firing, quote: "Drying Cu termination paste above about 120 °C oxidizes the Cu film and darkens the parts"}}
+  - {id: claim.termination_plating.water_addition, type: Claim, about: param.termination_plating.firing_water_addition, grade: patent_example,
+     value_text: "water 1–6 cc/min late in the hold", value: {min: 0.001, max: 0.006, unit: L/min}, context: small Cu powder,
+     sources: [us10510496], evidence: {page: cu-termination-paste-and-firing, quote: "small Cu powder, water 1–6 cc/min, patent Table 1"}}
+  - {id: claim.termination_plating.ni_diffusion_ratio_water, type: Claim, about: param.termination_plating.ni_diffusion_ratio_base, grade: patent_example,
+     value_text: "64/66 % (centre/outermost), poor moisture resistance without water; 38/28 %, excellent with high water", value: {min: 28, max: 66, unit: "%"},
+     sources: [us10510496], evidence: {page: cu-termination-paste-and-firing, quote: 'from 64/66 % Ni diffusion ratio (centre/outermost) and "poor" moisture resistance with no water to 38/28 % and "excellent" with high water'}}
+
+  # claims: soft termination
+  - {id: claim.termination_plating.resin_esr_threshold, type: Claim, about: param.termination_plating.resin_thickness, grade: patent_example,
+     value_text: "resin ≥ 80 µm failed the 28.5 mΩ ESR limit for every base thickness (20, 50, 80 µm); 20–50 µm on ≥ 20 µm base passed", value: {min: 80, unit: µm},
+     context: "3.3 × 2.5 mm chip", sources: [us11107633],
+     evidence: {page: soft-termination-mlcc, quote: "resin thickness of 80 µm or more failed the 28.5 mΩ ESR limit for every base-electrode thickness tested (20, 50, 80 µm) on a 3.3 × 2.5 mm chip"}}
+  - {id: claim.termination_plating.resin_thickness_us11107633, type: Claim, about: param.termination_plating.resin_thickness, grade: patent_example,
+     value_text: "< 80 µm (pref. ≤ 70; claims 40–55)", value: {max: 80, unit: µm},
+     sources: [us11107633], evidence: {page: soft-termination-mlcc, quote: "| Resin layer tb | < 80 µm (pref. ≤ 70; claims 40–55) | [us11107633] |"}}
+  - {id: claim.termination_plating.resin_thickness_us11763988, type: Claim, about: param.termination_plating.resin_thickness, grade: patent_example,
+     value_text: "50–150 µm centre; 15–60 µm other directions", value: {min: 15, max: 150, unit: µm},
+     sources: [us11763988], evidence: {page: soft-termination-mlcc, quote: "| Resin layer | 50–150 µm centre; 15–60 µm other directions | [us11763988] |"}}
+  - {id: claim.termination_plating.polymer_termination_vishay, type: Claim, about: param.termination_plating.resin_thickness, grade: vendor_spec,
+     value_text: "polymer termination (fired Ag + polymer) ≥ 0.003 in = 76.2 µm (derived)", value: {min: 76.2, unit: µm},
+     sources: [vishay-tn0029], evidence: {page: soft-termination-mlcc, quote: "| Polymer termination (fired Ag + polymer) | ≥ 0.003 in = 76.2 µm (derived) | [vishay-tn0029] |"}}
+  - {id: claim.termination_plating.resin_filler, type: Claim, about: param.termination_plating.resin_filler_content, grade: patent_example,
+     value_text: "35–75 vol% (pref. 40–60), 0.5–20 µm filler", value: {min: 35, max: 75, unit: vol%},
+     sources: [us11763988], evidence: {page: soft-termination-mlcc, quote: "| Filler | 35–75 vol% (pref. 40–60), 0.5–20 µm | [us11763988] |"}}
+  - {id: claim.termination_plating.resin_cure_murata, type: Claim, about: param.termination_plating.resin_cure_temperature, grade: patent_example,
+     value_text: "conductive-resin heat treatment ~250–550 °C (Murata)", value: {min: 250, max: 550, unit: °C},
+     sources: [us11763988], evidence: {page: soft-termination-mlcc, quote: "Murata heat-treats its conductive-resin layer at about 250–550 °C [us11763988]"}}
+  - {id: claim.termination_plating.stack_ratio_min, type: Claim, about: param.termination_plating.stack_thickness_ratio, grade: patent_example,
+     value_text: "(ta+tb)/L×50 below 1 may be too thin to absorb stress; ≥ 35 µm sum passed on 1.5 × 0.78 mm; 20/20 µm failed on 3.3 × 2.5 mm", value: {min: 1, unit: "1"},
+     context: "flex test with 6 mm to the pressure point", sources: [us11107633],
+     evidence: {page: soft-termination-mlcc, quote: "below (ta+tb)/L×50 = 1 (L in mm, thicknesses in µm) the stack may be too thin to absorb stress"}}
+  - {id: claim.termination_plating.resin_band_corner_window, type: Claim, about: param.termination_plating.resin_band_corner_ratio, grade: patent_example,
+     value_text: "window 4–22: 30–60 failed flex, 2.0–3.3 failed reliability", value: {min: 4, max: 22, unit: "1"}, context: 3.2 mm chip,
+     sources: [us10529491], evidence: {page: soft-termination-mlcc, quote: "The resin band length to corner radius ratio has an optimum window of 4–22: ratios of 30–60 failed flex and 2.0–3.3 failed reliability"}}
+  - {id: claim.termination_plating.soft_full_coverage_esr, type: Claim, about: mitig.soft_termination, grade: vendor_spec,
+     value_text: "full resin coverage of the electrodes leads to higher ESR and losses (TDK)",
+     sources: [tdk-cn-2018], evidence: {page: soft-termination-mlcc, quote: "Coating the electrodes completely with resin leads to higher ESR and losses"}}
+  - {id: claim.termination_plating.esl_lead_spacing, type: Claim, about: prop.esl, grade: patent_example,
+     value_text: "three-terminal 1608: lead spacing 500.7 → 599.3 µm raised ESL 46.3 → 57.0 pH; transfer to two-terminal band length not shown",
+     context: three-terminal 1608 MLCC, sources: [us9583267],
+     evidence: {page: esr-esl-srf, quote: "Larger lead-portion spacing on a three-terminal 1608 MLCC raises ESL, from 46.3 pH at 500.7 µm to 57.0 pH at 599.3 µm"}}
+
+  # claims: barrel plating
+  - {id: claim.plating.sn_bath_ph_window, type: Claim, about: param.plating.sn_bath_ph, grade: patent_example,
+     value_text: "6.1–10.5 (pref. 6.1–7.5)", value: {min: 6.1, max: 10.5, unit: "1"},
+     sources: [us7765661], evidence: {page: barrel-plating-mlcc, quote: "| Sn bath pH | 6.1–10.5 (pref. 6.1–7.5) | [us7765661] |"}}
+  - {id: claim.plating.sn_bath_ph_defects, type: Claim, about: param.plating.sn_bath_ph, grade: patent_example,
+     value_text: "solderability defects 26–31/1000 at pH 6.0 and 102–220/1000 at pH 5.0 vs mostly 0/1000 at 6.1–10.5", value: {max: 6.1, unit: "1"},
+     context: "barrel Sn at 0.05 A/dm², 230 °C 2 s dip in Sn-3Ag-0.5Cu", sources: [us7765661],
+     evidence: {page: barrel-plating-mlcc, quote: "to 26–31/1000 at pH 6.0 and 102–220/1000 at pH 5.0"}}
+  - {id: claim.plating.sn_bath_ph_high, type: Claim, about: param.plating.sn_bath_ph, grade: patent_example,
+     value_text: "above 10.5 tin ions precipitate in the bath", value: {max: 10.5, unit: "1"},
+     sources: [us7765661], evidence: {page: barrel-plating-mlcc, quote: "Raising Sn-bath pH above 10.5 precipitates tin ions in the bath"}}
+  - {id: claim.plating.sulfate_ratio_sticking, type: Claim, about: param.plating.sn_bath_sulfate_ratio, grade: patent_example,
+     value_text: "B/A ≥ 1 → 15–77/1000 stuck chips", value: {max: 1, unit: "1"},
+     sources: [us7765661], evidence: {page: barrel-plating-mlcc, quote: "A sulfate-to-Sn molar ratio (B/A) of one or more makes chips stick together during barrel Sn plating, with 15–77/1000 stuck chips"}}
+  - {id: claim.plating.low_sulfate_ba_elution, type: Claim, about: fail.plating.ceramic_erosion, grade: patent_example,
+     value_text: "0.003 mol/L sulfate → 100 ppm Ba elution and 5/100 high-temperature failures",
+     sources: [us7765661], evidence: {page: barrel-plating-mlcc, quote: "Too little sulfate in the Sn bath (0.003 mol/L) increased Ba elution from the ceramic to 100 ppm and gave 5/100 high-temperature failures"}}
+  - {id: claim.plating.ni_current_density, type: Claim, about: param.plating.ni_current_density, grade: patent_example,
+     value_text: "0.2 A/dm² (Cu-terminated MLCC example)", value: {nominal: 0.2, unit: A/dm²},
+     sources: [us7765661], evidence: {page: barrel-plating-mlcc, quote: "| Barrel current density, Ni / Sn | 0.2 / 0.05 A/dm² (Cu-terminated MLCC example) | [us7765661] |"}}
+  - {id: claim.plating.sn_current_density, type: Claim, about: param.plating.sn_current_density, grade: patent_example,
+     value_text: "0.05 A/dm² (Cu-terminated MLCC example)", value: {nominal: 0.05, unit: A/dm²},
+     sources: [us7765661], evidence: {page: barrel-plating-mlcc, quote: "| Barrel current density, Ni / Sn | 0.2 / 0.05 A/dm² (Cu-terminated MLCC example) | [us7765661] |"}}
+  - {id: claim.plating.ni_min_vishay, type: Claim, about: param.plating.ni_thickness, grade: vendor_spec,
+     value_text: "Ni minimum 50 µin = 1.27 µm (derived)", value: {min: 1.27, unit: µm},
+     sources: [vishay-tn0029], evidence: {page: barrel-plating-mlcc, quote: "| Ni plate minimum | 50 µin = 1.27 µm (derived) | [vishay-tn0029] |"}}
+  - {id: claim.plating.ni_first_film_ty, type: Claim, about: param.plating.ni_thickness, grade: patent_example,
+     value_text: "first Ni film 1.0–10.0 µm (pref. 1.0–4.5); ≥ 1.0 µm blocks hydrogen diffusion (rationale, no data)", value: {min: 1.0, max: 10.0, unit: µm},
+     sources: [us12424387], evidence: {page: barrel-plating-mlcc, quote: "| First Ni film | 1.0–10.0 µm (pref. 1.0–4.5) | [us12424387] |"}}
+  - {id: claim.plating.ni_patent_examples, type: Claim, about: param.plating.ni_thickness, grade: patent_example,
+     value_text: "Ni 3 µm; 3.5 µm; 2–7 µm in patent examples", value: {min: 2, max: 7, unit: µm},
+     sources: [us9633793, us10510496, us11515093], evidence: {page: barrel-plating-mlcc, quote: "| Ni / Sn in patent examples | 3 / 3 µm; 3.5 / 3.5 µm; Ni 2–7 µm | [us9633793]; [us10510496]; [us11515093] |"}}
+  - {id: claim.plating.sn_thickness_patent, type: Claim, about: param.plating.sn_thickness, grade: patent_example,
+     value_text: "Sn 2.37–3.5 µm in patent examples (2.5–3.0, ~3.5, 3, 2.37–2.56 µm)", value: {min: 2.37, max: 3.5, unit: µm},
+     sources: [us7765661, us10510496, us9633793, us6558524], evidence: {page: termination-and-plating, quote: "Patent examples use thinner Sn: 2.5–3.0 µm [us7765661], ~3.5 µm [us10510496], 3 µm [us9633793], and 2.37–2.56 µm [us6558524]"}}
+  - {id: claim.plating.sn_min_vishay, type: Claim, about: param.plating.sn_thickness, grade: vendor_spec,
+     value_text: "Sn minimum 100 µin = 2.54 µm (derived)", value: {min: 2.54, unit: µm},
+     sources: [vishay-tn0029], evidence: {page: barrel-plating-mlcc, quote: "| Sn plate minimum | 100 µin = 2.54 µm (derived) | [vishay-tn0029] |"}}
+  - {id: claim.plating.sn_thickness_observed, type: Claim, about: param.plating.sn_thickness, grade: derived,
+     value_text: "observed range at least 2.4–10 µm; no production norm", value: {min: 2.4, max: 10, unit: µm},
+     sources: [wiki], evidence: {page: termination-and-plating, quote: "The observed range is at least 2.4–10 µm; no source gives a production norm."}}
+  - {id: claim.plating.hydrogen_sn_bi, type: Claim, about: mitig.termination_plating.sn_bi_additive, grade: patent_example,
+     value_text: "Sn or Bi in Cu paste: 0/20 moisture-load IR failures vs 6/20 none, 3/20 Ag, 14/20 Pd; Sn/Bi film on fired electrode 0/20, between plating layers 1–2/20",
+     context: "PCBT 125 °C / 95 % RH, 3.2 V, 72 h, 1.0 × 0.5 × 0.5 mm 10 µF 6.3 V", sources: [us9633793],
+     evidence: {page: barrel-plating-mlcc, quote: "adding Sn or Bi to the Cu termination paste cut moisture-load IR failures to 0/20 against 6/20 with no additive, 3/20 with Ag and 14/20 with Pd"}}
+  - {id: claim.plating.hydrogen_release_hold, type: Claim, about: mitig.plating.hydrogen_release_hold, grade: patent_example,
+     value_text: "hold at ≤ ~120 °C for 10–120 h forms NiSn4 that releases occluded H; ≥ ~130 °C forms Ni3Sn4 instead", value: {max: 120, unit: °C},
+     sources: [us11810726], evidence: {page: barrel-plating-mlcc, quote: "Holding Ni/Sn-plated parts at or below about 120 °C for 10–120 h forms a NiSn₄-containing intermetallic"}}
+  - {id: claim.plating.whisker_ni_coupon, type: Claim, about: fail.tin_whisker, grade: peer_reviewed,
+     value_text: "~1.3 µm Ni underlayer did not prevent > 200 µm whiskers (−55/+85 °C × 1000 + 60 °C/85 % RH 2 months); Ni confounded with thinner Sn",
+     context: "Olin 194 Cu-alloy coupons, not MLCCs", sources: [panashchenko-ectc-2009],
+     evidence: {page: barrel-plating-mlcc, quote: "A thin Ni underlayer (~1.3 µm) under matte Sn did not prevent long whiskers"}}
+  - {id: claim.plating.whisker_sn_thickness_coupon, type: Claim, about: fail.tin_whisker, grade: peer_reviewed,
+     value_text: "thinner Sn (4.5 vs 6.7–9.5 µm): whisker density < 200 vs 2000–4000 /mm² but longer whiskers",
+     context: "Cu-alloy coupons, not MLCCs; only two thin samples, both on Ni", sources: [panashchenko-ectc-2009],
+     evidence: {page: barrel-plating-mlcc, quote: "Thinner Sn (4.5 vs 6.7–9.5 µm) gave lower whisker density (<200 vs 2000–4000 per mm²) but longer whiskers"}}
+
+  # claims: termination / plating detection
+  - {id: claim.test.solderability_dip, type: Claim, about: test.solderability, grade: patent_example,
+     value_text: "230 °C, 2 s dip in Sn-3Ag-0.5Cu", sources: [us7765661],
+     evidence: {page: termination-and-plating, quote: "Solderability of Sn-plated terminations was screened by a 230 °C, 2 s dip in Sn-3Ag-0.5Cu"}}
+  - {id: claim.test.moisture_load_ir_pcbt, type: Claim, about: meas.test.moisture_load_ir, grade: patent_example,
+     value_text: "PCBT 125 °C / 95 % RH, 3.2 V, 72 h, fail at ΔlogIR ≥ 0.5; or 125 °C / 95 % RH, 3.2 V, fail at log IR < 7.5", sources: [us9633793, us10510496],
+     evidence: {page: termination-and-plating, quote: "e.g. PCBT 125 °C/95 % RH, 3.2 V, 72 h with a ΔlogIR ≥ 0.5 failure criterion [us9633793], or 125 °C/95 % RH, 3.2 V with log IR < 7.5 as failure [us10510496]"}}
+
+  # ------------------------------------------------------------------ 2026-12-09 gap-06: sort / screening methods
+  - {id: param.test.c_sort_limit_offset, type: ParameterDef, role: setpoint, unit: "%", described_by: production-test-and-screening-mlcc,
+     label: Capacitance sort-limit offset for aging, definition: "Shift of the Class 2 capacitance sort limits from the nominal tolerance so that parts sorted before the reference age reach tolerance at that age (e.g. ±10 % sorted at +13/−7 %).",
+     aliases: [{term: 용량 선별 한계 오프셋, lang: ko, scope: wiki}]}
+  - {id: meas.test.ir_handler_precharge, type: MeasurementItem, unit: MΩ, method: "pre-charge station + unpowered open stations + IR measurement station on the sort handler",
+     described_by: production-test-and-screening-mlcc, part_of: substep.test_sort.electrical_test_binning,
+     label: Handler IR with pre-charge (fast sort IR), definition: "Production IR reading that replaces the ~60 s standard charge wait with a short pre-charge and open stations; over-charging makes IR read high.",
+     condition: {cycle: "60 ms charge + 60 ms = 120 ms, or 2 × 30 ms charges = 90 ms per part (1998 patent)"},
+     aliases: [{term: 선별기 IR 사전충전 측정, lang: ko, scope: wiki}]}
+  - {id: meas.test.hot_ir_after_burn_in, type: MeasurementItem, unit: MΩ, method: "short burn-in, then IR at elevated temperature with the same polarity; reject distribution outliers",
+     described_by: production-test-and-screening-mlcc, part_of: substep.test_sort.electrical_test_binning,
+     label: Short burn-in followed by hot IR (sort patent), definition: "Burn-in at ≥ 2 × U_R at the maximum working temperature for minutes, then IR at ≥ U_R and ≥ 70 °C with the same polarity.",
+     condition: {burn_in: "≥ 2 × U_R, max working T (example 105 °C, 30 V on 10 V part, 5 min; 1-10 min)", ir: "≥ U_R, ≥ 70 °C (example 85 °C, 10 V, 1 min)", polarity: same},
+     aliases: [{term: 단시간 번인 후 고온 IR, lang: ko, scope: wiki}]}
+  - {id: meas.test.leakage_humidity_rt, type: MeasurementItem, unit: nA, method: "leakage current after exposure to 50 % RH at room temperature (proposed)",
+     described_by: production-test-and-screening-mlcc,
+     label: Leakage after room-temperature humidity exposure (crack-revealing), definition: "Leakage growth of parts held at 50 % RH and room temperature; cracked parts showed more than two decades of growth after ~1 h (Teverovsky proposal).",
+     condition: {humidity: "50 % RH", temperature: room, duration: "~1 h"},
+     aliases: [{term: 상온 습도 누설 시험, lang: ko, scope: wiki}]}
+
+  - {id: claim.test.ir_handler_timing, type: Claim, about: meas.test.ir_handler_precharge, grade: patent_example,
+     value_text: "60 ms charge + 60 ms = 120 ms per part, or 2 × 30 ms charges = 90 ms (replaces ~60 s JIS C 5102 wait)", value: {min: 0.09, max: 0.12, unit: s},
+     sources: [us6384609], evidence: {page: production-test-and-screening-mlcc, quote: "e.g. 60 ms charge + 60 ms equipment time = 120 ms per part, or 2 × 30 ms charges = 90 ms"}}
+  - {id: claim.test.ir_overcharge_high, type: Claim, about: meas.test.ir_handler_precharge, grade: patent_example,
+     value_text: "over-charging produces a reverse current that makes IR read higher than actual, so a bad part can be judged good", sources: [us6384609],
+     evidence: {page: production-test-and-screening-mlcc, quote: 'over-charging produces a reverse current that makes IR read "higher than in actual", i.e. a bad part can be judged good'}}
+  - {id: claim.test.ir_predict_short, type: Claim, about: meas.test.ir_handler_precharge, grade: patent_example,
+     value_text: "IR predicted from 1–10 ms charge current with 5–80 ms evaluation, extrapolated to ~60 s", sources: [us6448525],
+     evidence: {page: production-test-and-screening-mlcc, quote: "A related handler patent predicts IR from the charge current at 1-10 ms with 5-80 ms evaluation, extrapolated to about 60 s"}}
+  - {id: claim.test.flash_handler, type: Claim, about: meas.test.flash, grade: patent_example,
+     value_text: "about 2–2.5 × U_R for 40–50 ms (handler patent)", value: {min: 0.04, max: 0.05, unit: s},
+     sources: [us5842579], evidence: {page: production-test-and-screening-mlcc, quote: "A flash (DWV) example in a handler patent is about 2-2.5 × U_R applied for 40-50 ms"}}
+  - {id: claim.test.hot_ir_result, type: Claim, about: meas.test.hot_ir_after_burn_in, grade: patent_example,
+     value_text: "125 °C / 20 V / 2000 h life: 3/47, 4/49, 0/45, 1/47 failures for processes 1–4; only burn-in + 85 °C IR, same polarity, had zero",
+     context: "4.7 µF 10 V 3.2 × 1.6 × 1.6 mm lot with dielectric cavities, 50 per group", sources: [us6476617],
+     evidence: {page: production-test-and-screening-mlcc, quote: "a 125 °C / 20 V / 2000 h life test gave 3/47, 4/49, 0/45 and 1/47 failures for processes 1-4, and only process 3 (burn-in plus 85 °C IR, same polarity) had zero failures"}}
+  - {id: claim.test.bi_yousefian, type: Claim, about: test.burn_in, grade: peer_reviewed,
+     value_text: "burn-in at MIL-PRF-32535A conditions (125 °C, 2 × U_R 168 h or 4 × U_R 21 h) ineffective at detecting infant mortality and created a weak population",
+     context: "one part type (BME X7R 1206 1 µF 50 V), HALT on 17 parts", sources: [yousefian-jms-2022],
+     evidence: {page: production-test-and-screening-mlcc, quote: "Yousefian and Randall (2022) found that burn-in at MIL-PRF-32535A conditions (125 °C, 2 × U_R for 168 h or 4 × U_R for 21 h) was"}}
+  - {id: claim.test.crack_ir_absorption, type: Claim, about: param.test.ir_crack_detection_rate, grade: peer_reviewed,
+     value_text: "crack leakage is below absorption currents; virgin and cracked parts differ only after ~100 s of polarization", value: {min: 100, unit: s},
+     sources: [teverovsky-imaps-2013], evidence: {page: production-test-and-screening-mlcc, quote: 'virgin and cracked parts differed "only after ~ 100 seconds of polarization"'}}
+  - {id: claim.test.crack_hot_ir, type: Claim, about: param.test.ir_crack_detection_rate, grade: peer_reviewed,
+     value_text: "IR at 85, 125 and 165 °C closely correlated between virgin and fractured parts; hot IR does not reveal cracks",
+     sources: [teverovsky-imaps-2013], evidence: {page: production-test-and-screening-mlcc, quote: "IR measured at 85, 125 and 165 °C on virgin and fractured parts was also closely correlated, so raising the IR test temperature does not reveal cracks"}}
+  - {id: claim.test.crack_vbr, type: Claim, about: param.test.dwv_defect_detection_rate, grade: peer_reviewed,
+     value_text: "cracks lowered VBR ~23 % (thermal shock), 69 % (mechanical), 42 % (cross-section) but VBR stayed well above 2 V_R, so most cracked parts pass DWV",
+     sources: [teverovsky-imaps-2013], evidence: {page: production-test-and-screening-mlcc, quote: "Cracks lowered VBR by about 23 % (thermal shock), 69 % (mechanical fracture) and 42 % (cross-section)"}}
+  - {id: claim.test.crack_c_df, type: Claim, about: fail.crack, grade: peer_reviewed,
+     value_text: "fracture: DF +~15 % within limits (15 part types); Vickers indentation: C +2–7 %, DF +20–30 %, reversible with log-time decay",
+     sources: [teverovsky-imaps-2013], evidence: {page: production-test-and-screening-mlcc, quote: "After fracturing 15 part types, DF rose by about 15 % on average while parts stayed within limits"}}
+  - {id: claim.test.long_electrification_1h, type: Claim, about: meas.test.ir_long_electrification, grade: peer_reviewed,
+     value_text: "1 h electrification at U_R cuts absorption current ~60× vs 1 min; proposed crack-revealing VBR test at 0.5 × (VBRavg − 2σ)", value: {nominal: 3600, unit: s},
+     sources: [teverovsky-imaps-2013], evidence: {page: production-test-and-screening-mlcc, quote: "a 1 h electrification at U_R (which cuts absorption current about 60× versus 1 min)"}}
+  - {id: claim.test.leakage_humidity_rt, type: Claim, about: meas.test.leakage_humidity_rt, grade: peer_reviewed,
+     value_text: "cracked parts: > 2 decades leakage growth after ~1 h at 50 % RH, room temperature", sources: [teverovsky-imaps-2013],
+     evidence: {page: production-test-and-screening-mlcc, quote: "exposure to 50 % RH at room temperature, where cracked parts showed more than two decades of leakage growth after about 1 h"}}
+  - {id: claim.test.breakdown_multiple_tev, type: Claim, about: prop.breakdown_voltage, grade: peer_reviewed,
+     value_text: "VBR > 15 × V_R; 17–45 × V_R for V_R = 50 V parts", value: {min: 15, max: 45, unit: "1"}, context: multiple of rated voltage,
+     sources: [teverovsky-carts-2014], evidence: {page: production-test-and-screening-mlcc, quote: "Teverovsky's 2014 deck gives VBR > 15 × V_R and 17-45 × V_R for V_R = 50 V parts"}}
+  - {id: claim.test.sort_offset_tdk, type: Claim, about: param.test.c_sort_limit_offset, grade: vendor_spec,
+     value_text: "±10 % part sorted at +13/−7 % for a 3 %/decade material; in tolerance at 1000 h after TOLH", value: {nominal: 3, unit: "%"},
+     sources: [tdk-maloy-2016], evidence: {page: production-test-and-screening-mlcc, quote: "for example a ±10 % part may be sorted at +13/−7 % if the aging rate is 3 % per decade"}}
+  - {id: claim.test.sort_offset_kemet, type: Claim, about: param.test.c_sort_limit_offset, grade: vendor_spec,
+     value_text: "factory test limits set from the aging rate so C is in tolerance after 1000 h or 100 days (2400 h)", sources: [kemet-appnotes-2001],
+     evidence: {page: production-test-and-screening-mlcc, quote: "KEMET (2001 catalog) states that manufacturers use the aging rate to set factory test limits so that capacitance is within tolerance after either 1000 h or 100 days (2400 h)"}}
+  - {id: claim.test.aging_ref_tdk, type: Claim, about: param.test.aging_reference_time, grade: vendor_spec,
+     value_text: "1000 h after time of last heat (TOLH)", value: {nominal: 1000, unit: h},
+     sources: [tdk-maloy-2016], evidence: {page: aging-class-2, quote: "refers tolerance to 1000 h after TOLH"}}
+  - {id: claim.test.aging_ref_kemet_2001, type: Claim, about: param.test.aging_reference_time, grade: vendor_spec,
+     value_text: "1000 h or 100 days (KEMET 2001 catalog)", value: {min: 1000, max: 2400, unit: h},
+     sources: [kemet-appnotes-2001], evidence: {page: mlcc-measurement-conditions, quote: "| KEMET (2001 catalog) | 150 °C ½ h or 125 °C 2 h | ≥ 10 h | 1 000 h or 100 days |"}}
+  - {id: claim.test.deaging_kemet_2001, type: Claim, about: param.test.deaging_temperature, grade: vendor_spec,
+     value_text: "150 °C for ½ h or 125 °C for 2 h (KEMET 2001)", value: {min: 125, max: 150, unit: °C},
+     sources: [kemet-appnotes-2001], evidence: {page: mlcc-measurement-conditions, quote: "| KEMET (2001 catalog) | 150 °C ½ h or 125 °C 2 h | ≥ 10 h | 1 000 h or 100 days |"}}
+  - {id: claim.test.deaging_time_kemet_2001, type: Claim, about: param.test.deaging_time, grade: vendor_spec,
+     value_text: "½ h at 150 °C or 2 h at 125 °C (KEMET 2001)", value: {min: 0.5, max: 2, unit: h},
+     sources: [kemet-appnotes-2001], evidence: {page: mlcc-measurement-conditions, quote: "| KEMET (2001 catalog) | 150 °C ½ h or 125 °C 2 h | ≥ 10 h | 1 000 h or 100 days |"}}
+  - {id: claim.test.rest_kemet_2001, type: Claim, about: param.test.deaging_rest_time, grade: vendor_spec,
+     value_text: "measure at least 10 h after de-aging (KEMET 2001)", value: {min: 10, unit: h},
+     sources: [kemet-appnotes-2001], evidence: {page: mlcc-measurement-conditions, quote: "| KEMET (2001 catalog) | 150 °C ½ h or 125 °C 2 h | ≥ 10 h | 1 000 h or 100 days |"}}
+  - {id: claim.test.deaging_tdk, type: Claim, about: param.test.deaging_temperature, grade: vendor_spec,
+     value_text: "150 °C for 1 h; record time of last heat (TOLH)", value: {nominal: 150, unit: °C},
+     sources: [tdk-maloy-2016], evidence: {page: aging-class-2, quote: "TDK recommends de-aging at 150 °C for 1 h and recording the time of last heat (TOLH)"}}
+  - {id: claim.test.ac_level_10mv, type: Claim, about: param.test.ac_level, grade: vendor_spec,
+     value_text: "GRM155B30J225 (2.2 µF) reads 1.66 µF at 10 mVrms, ~24.5 % below nominal", value: {nominal: 0.01, unit: Vrms},
+     sources: [murata-faq-0041], evidence: {page: mlcc-measurement-conditions, quote: "GRM155B30J225 (2.2 µF nominal) reads 1.66 µF at 10 mVrms, about 24.5 % below nominal"}}
+  - {id: claim.test.terminal_strength_gcm_0805, type: Claim, about: test.terminal_strength, grade: vendor_spec,
+     value_text: "18 N held 60 s (0805, Murata GCM, AEC-Q200)", value: {nominal: 18, unit: N}, context: 0805,
+     sources: [murata-gcm21a5-spec], evidence: {page: production-test-and-screening-mlcc, quote: "Murata's AEC-Q200-compliant GCM reference sheets specify an applied force of 18 N held 60 s for an 0805 part and 2 N held 60 s for an 0402 part"}}
+  - {id: claim.test.terminal_strength_gcm_0402, type: Claim, about: test.terminal_strength, grade: vendor_spec,
+     value_text: "2 N held 60 s (0402, Murata GCM, AEC-Q200)", value: {nominal: 2, unit: N}, context: 0402,
+     sources: [murata-gcm1555-spec], evidence: {page: production-test-and-screening-mlcc, quote: "Murata's AEC-Q200-compliant GCM reference sheets specify an applied force of 18 N held 60 s for an 0805 part and 2 N held 60 s for an 0402 part"}}
+  - {id: claim.test.terminal_strength_17n7, type: Claim, about: test.terminal_strength, grade: superseded,
+     value_text: "17.7 N (1.8 kg) / 60 s side force", value: {nominal: 17.7, unit: N},
+     note: "not an MLCC value: appears in Vishay's inductor qualification plan and an unread AEC-Q200-006 snippet (wiki 2026-12-09); kept only so it is not re-entered as the MLCC requirement",
+     sources: [vishay-34085], evidence: {page: production-test-and-screening-mlcc, quote: "A 17.7 N (1.8 kg) / 60 s side force appears in Vishay's inductor qualification plan"}}
+  - {id: claim.test.terminal_strength_aec_sampling, type: Claim, about: test.terminal_strength, grade: standard,
+     value_text: "AEC-Q200 Rev E test 22: 30 / 10 / 4 parts per lot, 1 lot (part) or 3 lots (family), accept on 0; force size-dependent and user-defined", sources: [aec-q200-rev-e],
+     evidence: {page: production-test-and-screening-mlcc, quote: "with Table C listing 30 / 10 / 4 parts per lot, 1 lot for an individual part or 3 lots for a family, accept on 0"}}
+  - {id: claim.test.visual_aql, type: Claim, about: meas.test.visual_aoi, grade: vendor_spec,
+     value_text: "external visual at 20×, sampling MIL-STD-105 Level II, AQL 0.65; evaluation subjective", sources: [knowles-blog-p12],
+     evidence: {page: production-test-and-screening-mlcc, quote: 'Knowles performs external visual inspection at 20× with sampling "in accordance with MIL STD 105, Level II, 0.65"'}}
+  - {id: claim.test.eia469_internal, type: Claim, about: test.cross_section_sem, grade: standard,
+     value_text: "EIA-469: active-area delamination defect if > greater of 20 % electrode length or 0.254 mm; void defect if > 50 % dielectric thickness; any electrode-linking crack", value: {min: 0.254, unit: mm},
+     sources: [knowles-blog-p12], evidence: {page: production-test-and-screening-mlcc, quote: 'delamination in the active area is a defect if longer than the greater of 20 % of the electrode length or 0.010" (0.254 mm)'}}
+  - {id: claim.plating.wetting_balance_not_pass_fail, type: Claim, about: meas.plating.wetting_balance, grade: standard,
+     value_text: "wetting-balance data are not intended as absolute quantitative data for pass-fail", sources: [iec-60068-2-69-pv],
+     evidence: {page: mlcc-process-monitoring-methods, quote: 'whose data are "not intended to be used as absolute quantitative data for pass–fail purposes"'}}
+  - {id: claim.plating.wetting_balance_preconditioning, type: Claim, about: meas.plating.wetting_balance, grade: standard,
+     value_text: "Sn-plated MLCC terminations: only condition E (120 °C / 85 % RH vapour, 4 h) and F (155 °C dry, 4 h)", sources: [iec-60068-2-69-pv],
+     evidence: {page: mlcc-process-monitoring-methods, quote: "so for Sn-plated MLCC terminations only condition E (120 °C / 85 % RH pressurised vapour, 4 h) and F (155 °C dry bake, 4 h) apply"}}
+
   # --- mechanisms first declared under shared_nodes (consolidated 2026-12-08) ---
   - {id: mech.sn_compressive_stress, type: Mechanism, label: Compressive stress in pure Sn finish (whisker driver), described_by: termination-and-plating,
      aliases: [{term: Sn 압축 응력, lang: ko, scope: wiki}]}
@@ -837,11 +1233,12 @@ edges:
   - {from: param.test.meter_source_impedance, rel: propagates_to, to: param.test.ac_level, sign: "-", extracted_by: manual,
      formula: "V_part = V_set · |Z_C| / |Z_C + Z_source|", note: "only with automatic level control off",
      evidence: {page: mlcc-measurement-conditions, quote: "A 10 µF part is 16 Ω at 1 kHz; behind a 20 Ω source it sees ≈ 0.62 V instead of 1 V"}}
-  - {from: param.test.ac_level, rel: affects, to: prop.capacitance, sign: "+", extracted_by: manual,
-     note: "Class 2 reading, up to ~0.5–1 Vrms; C falls again at higher AC (ac-voltage-coefficient-mlcc)",
-     evidence: {page: mlcc-measurement-conditions, quote: "Because Class 2 capacitance rises with AC level"}}
-  - {from: param.test.ac_level, rel: affects, to: prop.dissipation_factor, sign: "+", extracted_by: manual, note: Class 2,
-     evidence: {page: dissipation-factor, quote: "DF rises with AC drive amplitude in Class II"}}
+  - {from: param.test.ac_level, rel: affects, to: prop.capacitance, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "Class 2, low-to-moderate drive only: per KEMET 2001 (generic X7R/Z5U at 1 kHz; Vac not stated as rms or peak) C and DF rise only up to ~10-20 Vac, then both fall (claim.electrical.df_ac_turnover, claim.electrical.fac_kemet_turnover in rel_electrical.yaml)",
+     evidence: {page: dissipation-factor, quote: "AC voltages up to 10-20 Vac increase both capacitance and DF, and at higher AC voltages both begin to decrease"}}
+  - {from: param.test.ac_level, rel: affects, to: prop.dissipation_factor, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "Class 2, low-to-moderate drive only (wiki corrected 2026-12-09): per KEMET 2001 (generic X7R/Z5U at 1 kHz; Vac not stated as rms or peak) C and DF rise only up to ~10-20 Vac, then both fall (claim.electrical.df_ac_turnover in rel_electrical.yaml)",
+     evidence: {page: dissipation-factor, quote: "AC voltages up to 10-20 Vac increase both capacitance and DF, and at higher AC voltages both begin to decrease"}}
   - {from: param.test.deaging_rest_time, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
      note: "Class 2; logarithmic decay from the last heat above T_C", formula: "C(t) ∝ 1 − k·log10(t)",
      evidence: {page: mlcc-measurement-conditions, quote: "Class 2 capacitance decays logarithmically after the last heat above the Curie point"}}
@@ -851,8 +1248,8 @@ edges:
      evidence: {page: mlcc-manufacturing-process, quote: "| Termination | poor coverage | open termination, dropped chips |"}}
   - {from: fail.termination_plating.poor_coverage, rel: can_induce, to: fail.open, extracted_by: manual,
      evidence: {page: termination-and-plating, quote: "Cu paste not fully wetting the dielectric/electrode tab — open circuit"}}
-  - {from: param.termination_plating.firing_temperature, rel: affects, to: fail.termination_plating.connection_defect, sign: "+", extracted_by: manual,
-     note: "above ~750 °C for the [us8941971] paste",
+  - {from: param.termination_plating.firing_temperature, rel: affects, to: fail.termination_plating.connection_defect, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "non-monotonic; '+' holds above ~750 °C only for the [us8941971] fine-particle (≤ 0.3 µm) Cu paste (wiki scope note 2026-12-09). In [us9842698] too-low firing (650 °C, < 1 µm Cu–Ni diffusion) also gives contact failure; windows 700–850 / 700–900 °C. See the cu_ni_diffusion_depth edges",
      evidence: {page: termination-and-plating, quote: "≤750 °C to avoid connection defects with inner electrodes"}}
   - {from: param.termination_plating.frit_content, rel: affects, to: fail.termination_plating.porous_film, sign: "-", extracted_by: manual,
      evidence: {page: termination-and-plating, quote: "Too little frit gives a porous film that lets plating solution in and degrades IR."}}
@@ -867,9 +1264,15 @@ edges:
   - {from: param.termination_plating.glass_area_fraction, rel: can_induce, to: fail.plating.plating_defect, extracted_by: manual,
      note: "90 % vs a 35–80 % window",
      evidence: {page: termination-and-plating, quote: "Glass area of 90% gave 184 plating defects per 2000 parts"}}
-  - {from: param.termination_plating.glass_cu_ratio, rel: affects, to: fail.ir_degradation, sign: "+", extracted_by: manual, confidence: 0.7,
-     note: "two-point comparison (2.1 vs 0.3); window 0.4–2.0. Too little frit also degrades IR via porosity",
-     evidence: {page: termination-and-plating, quote: "In one test, glass/Cu = 2.1 produced 726 IR failures per 10,000, against 2 per 10,000 at 0.3"}}
+  - {from: param.termination_plating.glass_cu_ratio, rel: affects, to: fail.plating.plating_defect, sign: "+", extracted_by: manual,
+     note: "above the 0.4–2.0 window (6/200 at 2.1); zero inside the window",
+     evidence: {page: cu-termination-paste-and-firing, quote: "A fired glass/Cu ratio above the 0.4–2.0 window increases connectivity, plating and chip-bonding defects"}}
+  - {from: param.termination_plating.glass_cu_ratio, rel: affects, to: fail.termination_plating.connection_defect, sign: "+", extracted_by: manual,
+     note: "connectivity defects 8/100 at 2.1; zero inside the 0.4–2.0 window",
+     evidence: {page: cu-termination-paste-and-firing, quote: "A fired glass/Cu ratio above the 0.4–2.0 window increases connectivity, plating and chip-bonding defects"}}
+  - {from: param.termination_plating.glass_cu_ratio, rel: affects, to: fail.termination_plating.chip_bonding_defect, sign: "+", extracted_by: manual,
+     note: "726/10,000 at 2.1; zero inside the 0.4–2.0 window, 2/10,000 at 0.3",
+     evidence: {page: cu-termination-paste-and-firing, quote: "A fired glass/Cu ratio above the 0.4–2.0 window increases connectivity, plating and chip-bonding defects"}}
   - {from: param.termination_plating.cu_thickness, rel: affects, to: fail.plating.solution_ingress, sign: "-", extracted_by: manual,
      evidence: {page: termination-and-plating, quote: "Thin or porous termination, especially at corners where the dipped film is thinnest → IR degradation"}}
   - {from: fail.plating.solution_ingress, rel: can_induce, to: fail.ir_degradation, extracted_by: manual,
@@ -890,7 +1293,7 @@ edges:
   - {from: fail.plating.hydrogen_uptake, rel: can_induce, to: fail.delamination, extracted_by: manual, note: PME parts,
      evidence: {page: termination-and-plating, quote: "In PME parts H reduces PdO → delamination"}}
   - {from: param.plating.ni_thickness, rel: affects, to: fail.plating.termination_delamination, sign: "+", extracted_by: manual,
-     evidence: {page: termination-and-plating, quote: "Treat 2–10 µm as the observed range, with the thick end implicated in cracking."}}
+     evidence: {page: termination-and-plating, quote: "Treat about 1.3–10 µm as the observed range, with the thick end implicated in cracking."}}
   - {from: param.plating.ni_thickness, rel: affects, to: fail.solder_leaching, sign: "-", extracted_by: manual,
      evidence: {page: termination-and-plating, quote: "Excessive reflow heating → Cu termination dissolves into solder; Ni barrier insufficient or porous"}}
   - {from: step.termination_plating, rel: can_induce, to: fail.poor_solderability, extracted_by: manual,
@@ -935,7 +1338,7 @@ edges:
   - {from: claim.plating.ni_thickness_training, rel: contradicts, to: claim.plating.ni_thickness_patent, extracted_by: manual,
      note: "unresolved; no source gives a production optimum (termination-and-plating callout)"}
   - {from: claim.plating.ni_thickness_training, rel: contradicts, to: claim.plating.ni_thickness_failed_lot, extracted_by: manual,
-     note: "unresolved; 2–10 µm observed range"}
+     note: "unresolved; observed range about 1.3–10 µm (lower bound widened 2026-12-09)"}
   - {from: claim.plating.whisker_immunity_vendor, rel: contradicts, to: claim.plating.whisker_observed, extracted_by: manual,
      note: "unresolved; no post-2004 data in the corpus"}
   - {from: claim.test.ac_level_lowv_iec, rel: contradicts, to: claim.test.ac_level_lowv_vendor, extracted_by: manual,
@@ -987,8 +1390,6 @@ edges:
      evidence: {page: humidity-reliability-mlcc, quote: "Cu-glass with ≤ 60 vol % Cu 0/17 failures vs 16/17 for the comparative example"}}
   - {from: param.termination_plating.band_width, rel: can_induce, to: fail.tombstoning, extracted_by: manual, note: oversized bands,
      evidence: {page: termination-and-plating, quote: "Oversized bands → pick-up and tombstone defects"}}
-  - {from: param.termination_plating.band_width, rel: affects, to: prop.esl, sign: "±", extracted_by: manual, note: "direction not stated",
-     evidence: {page: termination-and-plating, quote: "Affects ESL and solderability margin."}}
   - {from: mitig.soft_termination, rel: affects, to: prop.ac_voltage_coefficient, sign: "-", extracted_by: manual,
      note: "removes the strain-coupled (piezo / electrostrictive) contribution to f_AC",
      evidence: {page: soft-termination-mlcc, quote: "soft-term parts have flatter f_AC(V_AC) curves"}}
@@ -1003,7 +1404,7 @@ edges:
   - {from: mech.cte_mismatch_stress, rel: causes, to: fail.plating.termination_delamination, extracted_by: manual,
      evidence: {page: termination-and-plating, quote: "NASA links thick Ni to termination delamination via the CTE mismatch (Ni 13.4 vs ceramic ~9.6 ppm/K) and plating hydrogen"}}
   - {from: param.plating.sn_thickness, rel: affects, to: fail.tin_whisker, sign: "-", extracted_by: manual, confidence: 0.5,
-     note: "manufacturer immunity claim (5–10 µm Sn); contradicted by NASA whisker observations (claim.plating.whisker_observed)",
+     note: "manufacturer immunity claim (5–10 µm Sn); contradicted by NASA whisker observations (claim.plating.whisker_observed). On Cu-alloy coupons (not MLCC) thinner Sn gave lower whisker density but longer whiskers (claim.plating.whisker_sn_thickness_coupon), so the sign depends on the whisker metric",
      evidence: {page: humidity-reliability-mlcc, quote: "Immunity claims rest on Sn grains > 5 µm, 5-10 µm Sn, Ni ≥ 2 µm and annealing."}}
   - {from: param.plating.pb_content, rel: affects, to: fail.tin_whisker, sign: "-", extracted_by: manual, confidence: 0.7,
      note: "SnPb finish mitigates whiskers; MIL specs require ≥ 3–4 % Pb and prohibit pure Sn",
@@ -1063,24 +1464,226 @@ edges:
   - {from: claim.test.cover_seal_machine, rel: contradicts, to: claim.test.cover_seal_tape_ds, extracted_by: manual,
      note: "machine set point vs tape datasheet range (snippet); not like-for-like (set point vs seal-bar or tape spec)"}
 
+  # ---------------------------------------------------------------- 2026-12-09 gap-04: placement
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.cu_particle_size, extracted_by: manual}
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.solids_content, extracted_by: manual}
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.frit_na2o_content, extracted_by: manual}
+  - {from: substep.termination_plating.cu_paste_dip, rel: has_param, to: param.termination_plating.frit_baosro_content, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.cu_ni_diffusion_depth, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.external_cu_ni_diffusion_ratio, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.ni_diffusion_ratio_base, extracted_by: manual}
+  - {from: substep.termination_plating.termination_firing, rel: has_param, to: param.termination_plating.firing_water_addition, extracted_by: manual}
+  - {from: substep.termination_plating.conductive_resin_layer, rel: has_param, to: param.termination_plating.resin_filler_content, extracted_by: manual}
+  - {from: substep.termination_plating.conductive_resin_layer, rel: has_param, to: param.termination_plating.stack_thickness_ratio, extracted_by: manual}
+  - {from: substep.termination_plating.conductive_resin_layer, rel: has_param, to: param.termination_plating.resin_band_corner_ratio, extracted_by: manual}
+  - {from: substep.termination_plating.ni_sn_plating, rel: has_param, to: param.plating.sn_bath_ph, extracted_by: manual}
+  - {from: substep.termination_plating.ni_sn_plating, rel: has_param, to: param.plating.sn_bath_sulfate_ratio, extracted_by: manual}
+  - {from: substep.termination_plating.ni_sn_plating, rel: has_param, to: param.plating.ni_current_density, extracted_by: manual}
+  - {from: substep.termination_plating.ni_sn_plating, rel: has_param, to: param.plating.sn_current_density, extracted_by: manual}
+
+  # ---------------------------------------------------------------- 2026-12-09 gap-04: paste formulation -> fired film
+  - {from: param.termination_plating.frit_content, rel: affects, to: fail.termination_plating.poor_adhesion, sign: "-", extracted_by: manual, confidence: 0.7,
+     note: "below ~5 wt% (Cu/borosilicate paste); window: in an air-fired Ag paste, frit above the optimum also lowers adhesion via frit–dielectric interface stress [us5363271]",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Frit content below 5 wt% lowers termination adhesion to the chip"}}
+  - {from: param.termination_plating.frit_softening_point, rel: affects, to: fail.termination_plating.porous_film, sign: "+", extracted_by: manual,
+     note: "above the window (> 650 °C DTA [us7147804]; window 500–650 °C [us7083744]) density drops",
+     evidence: {page: cu-termination-paste-and-firing, quote: "A frit softening point above the window (above 650 °C by DTA in [us7147804]; window 500–650 °C in [us7083744]) lowers termination density"}}
+  - {from: param.termination_plating.frit_softening_point, rel: affects, to: fail.termination_plating.glass_rise, sign: "-", extracted_by: manual, confidence: 0.6,
+     note: "below the window glass bleeds out and the surface becomes unplateable; air-fired Ag paste (< ~400 °C dilatometric), not Cu",
+     evidence: {page: cu-termination-paste-and-firing, quote: "A frit softening point below the window increases glass bleed-out onto the fired termination surface, making it non-conductive and unplateable"}}
+  - {from: param.termination_plating.frit_softening_point, rel: affects, to: fail.termination_plating.connection_defect, sign: "-", extracted_by: manual,
+     note: "below the window glass flows before Cu bonds to the inner electrodes (Cu paste on Ni-electrode MLCC)",
+     evidence: {page: cu-termination-paste-and-firing, quote: "A frit softening point below the window lets the glass flow before the Cu bonds with the inner-electrode conductor, which lowers inner-electrode contact"}}
+  - {from: param.termination_plating.oxide_additive_content, rel: propagates_to, to: param.termination_plating.termination_resistance, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "threshold: > 10 wt% raises fired-film resistivity; 0.7–2 wt% suppresses glass rise at 775 °C",
+     evidence: {page: cu-termination-paste-and-firing, quote: "while more than 10 wt% raises fired-film resistivity"}}
+  - {from: param.termination_plating.frit_baosro_content, rel: affects, to: fail.termination_plating.glass_erosion, sign: "-", extracted_by: manual,
+     note: "BaO+SrO < 30 % gives very poor acid resistance",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Lower glass acid resistance increases erosion of the termination glass during plating, and BaO+SrO below 30 % in the glass gives very poor acid resistance"}}
+  - {from: param.termination_plating.frit_na2o_content, rel: affects, to: fail.termination_plating.blistering, sign: "+", extracted_by: manual, note: "above ~7 %",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Na₂O above 7 % in the frit increases glass flow and blistering of the Cu termination"}}
+  - {from: param.termination_plating.cu_particle_size, rel: propagates_to, to: param.termination_plating.cu_ni_diffusion_depth, sign: "-", extracted_by: manual,
+     note: "800 °C firing, 2.0 × 1.2 × 1.2 mm chips; mechanism framed as believed in [us9842698]",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Finer Cu powder increases Cu diffusion into the Ni inner electrodes, and 0.6 µm powder produced 8 µm diffusion and body cracks"}}
+  - {from: param.termination_plating.cu_particle_size, rel: affects, to: fail.termination_plating.connection_defect, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "optimum 1.0–3.8 µm [us9842698]; too fine gives diffusion cracks instead (via cu_ni_diffusion_depth)",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Coarser Cu powder lowers termination-to-inner-electrode contact and capacitance"}}
+  - {from: param.termination_plating.cu_particle_size, rel: affects, to: fail.termination_plating.porous_film, sign: "+", extracted_by: manual, note: "particles that are too large",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Cu metal particles that are too large lower termination density"}}
+  - {from: param.termination_plating.solids_content, rel: affects, to: fail.termination_plating.porous_film, sign: "-", extracted_by: manual,
+     note: "below 55 wt%; above 85 wt% the paste viscosity is out of range (window 55–85, pref. 65–76)",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Total inorganic solids (Cu + glass) below 55 wt% prevent a dense termination from forming"}}
+  - {from: param.termination_plating.glass_area_fraction, rel: affects, to: fail.ir_degradation, sign: "-", extracted_by: manual,
+     note: "below the 35–80 % window (air-tightness); high-temperature IR failures 8/40 at 20 %",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Glass area at the termination mid-thickness below 35 % increases high-temperature IR (air-tightness) failures"}}
+  - {from: param.termination_plating.glass_area_fraction, rel: affects, to: fail.termination_plating.connection_defect, sign: "+", extracted_by: manual,
+     note: "above the 35–80 % window; 136/200 capacitance-contact defects at 90 %",
+     evidence: {page: cu-termination-paste-and-firing, quote: "while above 80 % it increases plating and capacitance-contact defects"}}
+
+  # ---------------------------------------------------------------- 2026-12-09 gap-04: termination firing
+  - {from: param.termination_plating.firing_temperature, rel: propagates_to, to: param.termination_plating.cu_ni_diffusion_depth, sign: "+", extracted_by: manual,
+     note: "< 1 µm at 650 °C to 7 µm at 900 °C (3.8 µm Cu powder, N2)",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Higher termination firing temperature drives Cu deeper into the Ni inner electrodes"}}
+  - {from: param.termination_plating.cu_ni_diffusion_depth, rel: affects, to: fail.termination_plating.diffusion_crack, sign: "+", extracted_by: manual,
+     note: "threshold: 7 µm cracked (900 °C [us9842698]; 7/20 areas [us9892854]); none at 0.5–5 µm",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Cu–Ni interdiffusion beyond a threshold expands the inner electrodes and cracks the body"}}
+  - {from: param.termination_plating.cu_ni_diffusion_depth, rel: affects, to: fail.termination_plating.connection_defect, sign: "-", extracted_by: manual,
+     note: "too little diffusion: < 1 µm at 650 °C failed capacitance; 0.2 µm gave 4/20 zero-Ω discharge defects; window 0.5–5 µm",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Too little Cu–Ni interdiffusion gives contact failure"}}
+  - {from: param.termination_plating.cu_ni_diffusion_depth, rel: affects, to: fail.short_circuit, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "thin-layer parts only (≤ 0.41 µm dielectric, ≤ 0402); Cu diffusion coefficient ~100 × Ni at 750 °C",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Cu diffusing toward the inner electrodes during termination firing raises the short rate in thin-layer parts"}}
+  - {from: param.termination_plating.external_cu_ni_diffusion_ratio, rel: affects, to: fail.ir_degradation, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "high-temperature-load failures above ~33 %; the patent states no mechanism",
+     evidence: {page: cu-termination-paste-and-firing, quote: "An external-side Cu–Ni diffusion ratio above about 33 % increases high-temperature-load failures"}}
+  - {from: param.termination_plating.firing_temperature, rel: affects, to: fail.termination_plating.porous_film, sign: "-", extracted_by: manual,
+     note: "lower window edge where densification reaches ~90 % (Ferro Cu inks)",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Raising firing temperature increases Cu termination densification"}}
+  - {from: param.termination_plating.firing_temperature, rel: affects, to: fail.termination_plating.blistering, sign: "+", extracted_by: manual,
+     note: "above the window; sets the upper edge of a 10–30 °C-wide window (Ferro Cu inks)",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Firing above the window increases glassing and blistering of the Cu termination"}}
+  - {from: param.termination_plating.firing_o2, rel: affects, to: fail.termination_plating.cu_oxidation, sign: "+", extracted_by: manual,
+     note: "above the 30–180 ppm window (burnout and firing)",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Too much O₂ during burnout and firing oxidizes the Cu, raising termination resistivity and lowering solderability"}}
+  - {from: param.termination_plating.firing_o2, rel: propagates_to, to: param.termination_plating.termination_resistance, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "via Cu oxidation above the O2 window; resistivity, not a measured series resistance",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Too much O₂ during burnout and firing oxidizes the Cu, raising termination resistivity and lowering solderability"}}
+  - {from: param.termination_plating.firing_o2, rel: affects, to: prop.insulation_resistance, sign: "+", extracted_by: manual, confidence: 0.5,
+     note: "only below ~10 ppm (dielectric or glass reduced); compared tables are different lots, so not a clean atmosphere effect [us4517155]",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Firing Cu termination in N₂ with under 10 ppm O₂ reduced the dielectric or glass and lowered X7R IR"}}
+  - {from: fail.termination_plating.cu_oxidation, rel: can_induce, to: fail.poor_solderability, extracted_by: manual,
+     evidence: {page: cu-termination-paste-and-firing, quote: "Too much O₂ during burnout and firing oxidizes the Cu, raising termination resistivity and lowering solderability"}}
+  - {from: param.termination_plating.dry_temperature, rel: affects, to: fail.termination_plating.cu_oxidation, sign: "+", extracted_by: manual, note: "above ~120 °C",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Drying Cu termination paste above about 120 °C oxidizes the Cu film and darkens the parts"}}
+  - {from: param.termination_plating.firing_water_addition, rel: propagates_to, to: param.termination_plating.ni_diffusion_ratio_base, sign: "-", extracted_by: manual,
+     note: "water added late in the peak hold (1–6 cc/min, small Cu powder)",
+     evidence: {page: cu-termination-paste-and-firing, quote: "Adding water to the atmosphere late in the peak-temperature hold lowers Ni diffusion from the inner electrodes into the Cu base layer and improves moisture-load IR"}}
+  - {from: param.termination_plating.ni_diffusion_ratio_base, rel: affects, to: fail.humidity_ir_drop, sign: "+", extracted_by: manual,
+     note: "gives plating hydrogen a path into the body (125 °C / 95 % RH, 3.2 V)",
+     evidence: {page: barrel-plating-mlcc, quote: "More Ni diffused from the inner electrodes into the Cu base layer gives plating hydrogen a path into the body and lowers moisture-load IR"}}
+  - {from: fail.termination_plating.diffusion_crack, rel: broader, to: fail.crack, extracted_by: manual}
+
+  # ---------------------------------------------------------------- 2026-12-09 gap-04: soft termination
+  - {from: param.termination_plating.resin_thickness, rel: affects, to: prop.esr, sign: "+", extracted_by: manual,
+     note: "threshold: ≥ 80 µm failed a 28.5 mΩ limit on a 3.3 × 2.5 mm chip; 20–50 µm passed",
+     evidence: {page: soft-termination-mlcc, quote: "A thicker conductive-resin layer raises ESR with a threshold"}}
+  - {from: param.termination_plating.stack_thickness_ratio, rel: affects, to: fail.flex_crack, sign: "-", extracted_by: manual,
+     note: "(ta+tb)/L×50 below 1 may be too thin to absorb stress (SEMCO patent, 6 mm flex)",
+     evidence: {page: soft-termination-mlcc, quote: "A thicker base-electrode-plus-resin stack relative to chip length improves flex capability"}}
+  - {from: param.termination_plating.resin_band_corner_ratio, rel: affects, to: fail.flex_crack, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "window 4–22: 30–60 failed flex, while 2.0–3.3 failed reliability instead (3.2 mm chip)",
+     evidence: {page: soft-termination-mlcc, quote: "The resin band length to corner radius ratio has an optimum window of 4–22: ratios of 30–60 failed flex and 2.0–3.3 failed reliability"}}
+
+  # ---------------------------------------------------------------- 2026-12-09 gap-04: barrel plating and hydrogen
+  - {from: param.plating.sn_bath_ph, rel: affects, to: fail.poor_solderability, sign: "-", extracted_by: manual,
+     note: "threshold: below 6.1; above 10.5 tin precipitates in the bath (window 6.1–10.5)",
+     evidence: {page: barrel-plating-mlcc, quote: "Lowering Sn plating-bath pH below 6.1 increases solderability defects of the tin-plated termination"}}
+  - {from: param.plating.sn_bath_sulfate_ratio, rel: affects, to: fail.plating.chip_sticking, sign: "+", extracted_by: manual, note: "B/A ≥ 1",
+     evidence: {page: barrel-plating-mlcc, quote: "A sulfate-to-Sn molar ratio (B/A) of one or more makes chips stick together during barrel Sn plating"}}
+  - {from: substep.termination_plating.ni_sn_plating, rel: can_induce, to: fail.plating.ceramic_erosion, extracted_by: manual,
+     note: "too little sulfate, or sulfamic / alkanesulfonate Sn baths",
+     evidence: {page: barrel-plating-mlcc, quote: "Too little sulfate in the Sn bath (0.003 mol/L) increased Ba elution from the ceramic to 100 ppm and gave 5/100 high-temperature failures"}}
+  - {from: fail.plating.hydrogen_uptake, rel: can_induce, to: fail.humidity_ir_drop, extracted_by: manual,
+     evidence: {page: barrel-plating-mlcc, quote: "Hydrogen formed at the cathode during Ni/Sn plating can be held in the electrodes and later move into the dielectric, lowering IR in humid, biased tests"}}
+  - {from: param.plating.ni_thickness, rel: affects, to: fail.plating.hydrogen_uptake, sign: "+", extracted_by: manual, confidence: 0.5,
+     note: "window 1.0–10.0 µm: thicker first Ni generates more H, but < 1.0 µm does not block H diffusion; patent rationale, no data [us12424387]",
+     evidence: {page: barrel-plating-mlcc, quote: "A thicker first Ni film increases the hydrogen generated during electrolytic Ni plating, while a film of at least 1.0 µm blocks hydrogen diffusion"}}
+  - {from: param.termination_plating.cu_thickness, rel: affects, to: fail.humidity_ir_drop, sign: "-", extracted_by: manual,
+     note: "locally thinner base layer lets plating hydrogen reach the outer ceramic layers (Murata patent description)",
+     evidence: {page: barrel-plating-mlcc, quote: "A locally thinner Cu base layer lets plating hydrogen reach the outermost ceramic layers more easily and lowers moisture-load IR"}}
+  - {from: fail.plating.hydrogen_uptake, rel: mitigated_by, to: mitig.termination_plating.sn_bi_additive, extracted_by: manual,
+     evidence: {page: barrel-plating-mlcc, quote: "adding Sn or Bi to the Cu termination paste cut moisture-load IR failures to 0/20 against 6/20 with no additive"}}
+  - {from: fail.plating.hydrogen_uptake, rel: mitigated_by, to: mitig.plating.hydrogen_release_hold, extracted_by: manual,
+     note: "patent description (≤ ~120 °C, 10–120 h); no IR data quoted",
+     evidence: {page: barrel-plating-mlcc, quote: "releases hydrogen occluded in the Ni plating"}}
+
+  # ---------------------------------------------------------------- 2026-12-09 gap-04: detection
+  - {from: fail.plating.plating_defect, rel: detected_by, to: test.solderability, extracted_by: manual, note: "solder-pot immersion, strip Sn, inspect Ni",
+     evidence: {page: termination-and-plating, quote: "Non-plating caused by glass exuded onto the termination surface can be detected by immersing parts in a solder pot, then stripping the Sn and inspecting the Ni, or by XRF"}}
+  - {from: fail.plating.plating_defect, rel: detected_by, to: meas.plating.thickness_xrf, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Non-plating caused by glass exuded onto the termination surface can be detected by immersing parts in a solder pot, then stripping the Sn and inspecting the Ni, or by XRF"}}
+  - {from: fail.termination_plating.connection_defect, rel: detected_by, to: meas.test.capacitance, extracted_by: manual, note: "capacitance loss; also zero-Ω discharge defects",
+     evidence: {page: termination-and-plating, quote: "Contact failure between the termination and the inner electrodes shows up as capacitance loss and as zero-Ω discharge defects"}}
+  - {from: fail.plating.solution_ingress, rel: detected_by, to: meas.test.moisture_load_ir, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Plating-solution and hydrogen ingress shows up in moisture-load IR tests"}}
+  - {from: fail.plating.hydrogen_uptake, rel: detected_by, to: meas.test.moisture_load_ir, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Plating-solution and hydrogen ingress shows up in moisture-load IR tests"}}
+  - {from: fail.poor_solderability, rel: detected_by, to: meas.plating.wetting_balance, extracted_by: manual, note: "qualification / incoming test; data not for pass-fail",
+     evidence: {page: mlcc-process-monitoring-methods, quote: "Solderability by wetting balance (IEC 60068-2-69, bath or globule method) is a qualification / incoming test"}}
+  - {from: prop.insulation_resistance, rel: measured_by, to: meas.test.moisture_load_ir, extracted_by: manual}
+  - {from: meas.test.moisture_load_ir, rel: uses_equipment, to: equip.test.smu, extracted_by: manual}
+  - {from: meas.plating.wetting_balance, rel: uses_equipment, to: equip.plating.solder_pot, extracted_by: manual}
+
+  # ---------------------------------------------------------------- 2026-12-09 gap-06: sort and screening
+  - {from: substep.test_sort.electrical_test_binning, rel: has_param, to: param.test.c_sort_limit_offset, extracted_by: manual}
+  - {from: param.reliability.aging_rate, rel: propagates_to, to: param.test.c_sort_limit_offset, sign: "+", extracted_by: manual,
+     note: "TDK: ±10 % sorted at +13/−7 % for 3 %/decade; offset also depends on age at sort (TOLH), which is not stated",
+     evidence: {page: aging-class-2, quote: "Class 2 parts are sorted at an age shorter than the 1000 h reference, so vendors shift the sort limits by the aging rate"}}
+  - {from: param.test.c_frequency, rel: affects, to: prop.dissipation_factor, sign: "+", extracted_by: manual, confidence: 0.5,
+     note: "qualitative, one vendor blog [knowles-blog-p9]; stronger in ferroelectric formulations; no quantitative Class 2 DF-f curve found",
+     evidence: {page: mlcc-measurement-conditions, quote: "raising the measurement frequency decreases measured capacitance and can raise dielectric loss, more so in ferroelectric formulations"}}
+  - {from: fail.internal_void, rel: detected_by, to: meas.test.hot_ir_after_burn_in, extracted_by: manual,
+     note: "dielectric cavities; one patent example, 50 parts per group [us6476617]",
+     evidence: {page: production-test-and-screening-mlcc, quote: "Burn-in plus hot IR in [us6476617] removed parts with dielectric cavities"}}
+  - {from: fail.crack, rel: detected_by, to: meas.test.leakage_humidity_rt, extracted_by: manual, note: "proposed screen (Teverovsky), not a production method",
+     evidence: {page: production-test-and-screening-mlcc, quote: "exposure to 50 % RH at room temperature, where cracked parts showed more than two decades of leakage growth after about 1 h"}}
+  - {from: prop.insulation_resistance, rel: measured_by, to: meas.test.ir_handler_precharge, extracted_by: manual}
+  - {from: prop.insulation_resistance, rel: measured_by, to: meas.test.hot_ir_after_burn_in, extracted_by: manual}
+  - {from: meas.test.ir_handler_precharge, rel: uses_equipment, to: equip.test.rotary_handler, extracted_by: manual}
+  - {from: meas.test.hot_ir_after_burn_in, rel: uses_equipment, to: equip.test.smu, extracted_by: manual}
+  - {from: meas.test.leakage_humidity_rt, rel: uses_equipment, to: equip.test.smu, extracted_by: manual}
+
+  # ---------------------------------------------------------------- 2026-12-09 contradictions
+  - {from: claim.termination_plating.glass_cu_ir_failures, rel: contradicts, to: claim.termination_plating.glass_cu_defects_high, extracted_by: manual,
+     note: "resolved 2026-12-09: 726/10,000 is the chip-bonding column of [us8941971] Table 1 (IR column 0/40); old claim superseded"}
+  - {from: claim.plating.ni_thickness_observed_range, rel: contradicts, to: claim.plating.ni_thickness_observed_range_2026, extracted_by: manual,
+     note: "resolved 2026-12-09: lower bound widened from 2 to ~1.3 µm by the Vishay 1.27 µm minimum; old claim superseded"}
+  - {from: claim.plating.ni_thickness_training, rel: contradicts, to: claim.plating.ni_min_vishay, extracted_by: manual,
+     note: "unresolved; Ni contradiction box extended 2026-12-09 (1.27 µm min, 1.0–4.5 µm pref., 3.5 µm, 2–7 µm); no production optimum"}
+  - {from: claim.plating.sn_thickness, rel: contradicts, to: claim.plating.sn_thickness_patent, extracted_by: manual,
+     note: "unresolved: 5–10 µm (NASA-quoted manufacturer claim) vs 2.4–3.5 µm patent examples and 2.54 µm Vishay minimum; no production norm"}
+  - {from: claim.plating.whisker_immunity_vendor, rel: contradicts, to: claim.plating.whisker_ni_coupon, extracted_by: manual,
+     note: "unresolved; coupons, not MLCC, and Ni confounded with thinner Sn; do not cite for 'Ni raises whisker density'"}
+  - {from: claim.termination_plating.resin_cure, rel: contradicts, to: claim.termination_plating.resin_cure_murata, extracted_by: manual,
+     note: "unresolved: SEMCO 150–200 °C (< 300 °C) vs Murata 250–550 °C; resin chemistries probably differ"}
+  - {from: claim.test.rest_kemet_2001, rel: contradicts, to: claim.test.rest_iec, extracted_by: manual,
+     note: "unresolved: delay after de-aging ≥ 10 h (KEMET 2001) vs 24 ± 1 h (IEC), 24 ± 2 h (Würth/DigiKey), 48 ± 4 h (Samsung); readings not directly comparable"}
+  - {from: claim.test.bi_yousefian, rel: contradicts, to: claim.test.bi_nepp, extracted_by: manual,
+     note: "unresolved: burn-in presented as a screen vs found ineffective and harmful for one BME X7R part type"}
+  - {from: claim.test.terminal_strength_17n7, rel: contradicts, to: claim.test.terminal_strength_gcm_0805, extracted_by: manual,
+     note: "unresolved in the wiki (AEC-Q200-006 not read); 17.7 N comes from an inductor plan, not an MLCC source"}
+
 gaps:
-  - "Plating current density and plating time (barrel Ni / Sn): no values in the corpus (research notes: 'no current barrel-plating parameters'). Unit A/dm² now exists; not modelled until a source gives values or a relation."
-  - "Conductive-resin (soft) layer thickness and cure temperature: no value for the thickness and no stated effect of either on flex capability, ESR or humidity (research notes: 'no flex-termination thickness')."
-  - "Band width in µm: only one array-part value (TDK CKCL22 BW 0.45 / 1.00 mm); no single-chip values (research notes: 'No band-width values in µm'). Direction of band width -> ESL not stated (edge carries ±)."
+  - "Plating current density and plating time (barrel Ni / Sn): Resolved 2026-12-09 for values: param.plating.ni_current_density / sn_current_density carry the [us7765661] example (0.2 / 0.05 A/dm²). Still open: current density, time or bath temperature -> hydrogen uptake, thickness uniformity or plating creep (barrel-plating-mlcc open questions); Faraday charge -> thickness is INFERRED only and not encoded."
+  - "Conductive-resin (soft) layer: Resolved 2026-12-09 for thickness: values (us11107633, us11763988, vishay-tn0029), resin_thickness -> ESR threshold (≥ 80 µm) and stack_thickness_ratio -> flex encoded. Still open: cure temperature/time -> flex, ESR or adhesion; Ag or Cu filler loading -> flex, ESR or humidity; resin thickness or filler -> moisture uptake. 'Lower contact probability between filler particles raises ESR' [us11763988] is not mapped to filler content, so no resin_filler_content -> ESR edge."
+  - "Band width -> ESL: Resolved 2026-12-09 by removing the '±' band_width -> prop.esl edge. [us11264176] credits lower LICC inductance to a short distance between external electrodes, not to band width; band length -> ESL for a two-terminal MLCC was searched and not found; three-terminal lead spacing -> ESL [us9583267] is kept as claim.termination_plating.esl_lead_spacing only (transfer inferred). Band length -> flex cracks [us10529491], band -> board adhesion and band gap -> mounting shorts [us9583267] are board-level effects left to rel_mech_env.yaml (it already holds band_width -> weak_solder_adhesion / tombstoning)."
   - "Band-width uniformity ratio (half-moon creep): the wiki gives the Si/F-coating result but no stated link from the ratio to a defect, so band_width_ratio stays isolated; the Si/F coating is linked to fail.termination_plating.band_width_defect instead."
-  - "Measurement frequency: sign given for C (εr drops at high f, permittivity page) but not for DF ('very different DF at different test frequencies'); no param.test.c_frequency -> prop.dissipation_factor edge."
+  - "Measurement frequency -> DF: Resolved 2026-12-09 at low confidence: mlcc-measurement-conditions now states (one vendor blog, qualitative) that higher frequency can raise dielectric loss; edge added with confidence 0.5. Quantitative Class 2 DF-f curves still not found."
   - "De-aging: temperature edges are threshold effects at T_C (encoded with confidence 0.7). De-aging time (1 h everywhere) and aging reference time (24 h / 48 h / 1000 h) have no stated monotone effect; the reference time only shifts which reading counts as nominal ('incoming inspection 24 h after a 150 °C bake can read above nominal')."
   - "Burn-in: high-voltage BI 'can create failure modes absent at use voltage' (accelerated-life-testing-mlcc) is a qualitative risk with no target FailureMode; bi_fallout, bi_equivalent_use_time, dwv_defect_detection_rate and ir_crack_detection_rate are screen outputs with no stated downstream effect (sinks by nature). PDA is an acceptance threshold on bi_fallout, not a cause."
   - "Pass limits (df_limit, ir_limit, ir_rc_limit, bi_pda) and fixed test conditions (dwv_time, ir_voltage_ratio) have no causal edges: they are acceptance thresholds. The wiki says raising IR test voltage or temperature 'does not help' crack detection (a null effect, not encodable as a sign)."
   - "Capacitance check / DF poorly detect cracks (only ~15 % DF shift); short-time IR detects cracks poorly; recorded as claims, not detected_by edges."
   - "Visual / AOI inspection presumably catches band-width defects and termination voids (it checks dimensions and shape), not stated. AOI defect classes and escape rates have no source."
   - "Termination void / poor coverage presumably detected by the capacitance (open) check at sort; not stated."
-  - "Glass/Cu ratio is set by frit content and firing (frit_content -> glass_cu_ratio), and Cu volume fraction by Cu content (cu_content -> cu_volume_fraction), but the wiki states neither relation. Cu powder content, frit softening point, drying / burnout temperature, firing time and firing O2 have values but no stated effect, so they stay isolated."
+  - "Glass/Cu ratio is set by frit content and firing (frit_content -> glass_cu_ratio), and Cu volume fraction by Cu content (cu_content -> cu_volume_fraction), but the wiki states neither relation. 2026-12-09: frit softening point, drying temperature and firing O2 now have stated effects (encoded); Cu content, burnout temperature and firing time still have none (firing dwell -> any property is an open question on cu-termination-paste-and-firing)."
   - "Measurement of termination-paste composition, firing profile (thermocouple / O2 analyser), plating Pb content, BI / de-aging oven temperature and the LCR AC level is not described in the wiki; those parameters have no measured_by edge. Cu volume fraction and glass/Cu ratio are presumably read on the same cross-section as glass area, but the wiki does not say so."
-  - "Inline sort reads each chip at an unknown point on its aging curve (after termination firing / plating bake); how factories reconcile this with the de-aged spec value is an open question on production-test-and-screening-mlcc."
+  - "Inline sort vs de-aged value: Resolved 2026-12-09: TDK and KEMET offset the sort limits by the aging rate (param.test.c_sort_limit_offset, aging_rate -> offset). Still open: what fixes TOLH at sort (termination firing, plating or a bake) and whether a de-age bake precedes sort; the ~100 h sort age is arithmetic only (DERIVED), not encoded."
   - "Three capacitance definitions: LCR meters report C_local (dQ/dV); C_total and C_large are not measured at sort. No separate measurement items were created; meas.test.capacitance* definitions note the small-signal reading."
-  - "Production IR soak and flash dwell per part, PAT for automotive lines, peel-test sampling frequency and peel-force limits: no vendor source (open questions on production-test-and-screening-mlcc, mlcc-process-equipment-research-notes)."
+  - "Production IR soak and flash dwell per part: partly resolved 2026-12-09 with 1998-2002 handler patent examples (meas.test.ir_handler_precharge, claim.test.flash_handler); current machines still unknown. Peel/terminal-strength force: Murata GCM 18 N (0805) / 2 N (0402) for 60 s encoded; 17.7 N kept only as a superseded non-MLCC claim. Still open: AEC-Q200-006 text, production termination-adhesion sampling, PAT on MLCC lines (AEC-Q001 snippet only), AOI escape rates."
   - "Space-grade flow adds hot-solder dip, second sort, Group A and periodic QCI [murata-space-2019]; not modelled as separate tests."
   - "Plating hydrogen: 'Flux is highest at corners' and 'In PME parts H reduces PdO' suggest a mechanism node (H reduction of PdO) and a corner-radius link; left as the existing can_induce edges."
   - "Flex (soft) termination 'reduces ESL slightly (resin layer is poorer conductor)' on termination-and-plating: the stated reason does not support the direction (a poorer conductor raises R, not lowers L); not encoded. Resolved 2026-12-08: the wiki now says flex termination raises ESR slightly."
   - "Reel diameter (5, 7, 13 inch) not encoded: no inch unit in schema; kept in claim.test.tape_type value_text."
+  - "Removed 2026-12-09: param.termination_plating.glass_cu_ratio -affects(+)-> fail.ir_degradation. Its quote ('726 IR failures per 10,000') was a mislabel; the counts are chip-bonding defects and the high-temperature IR column reads 0/40 at 2.1 and 2/40 at 0.3, so glass/Cu ↑ -> IR failures is not supported. Replaced by glass_cu_ratio -> plating_defect / connection_defect / chip_bonding_defect (+) above the 0.4–2.0 window."
+  - "Within-source inconsistency kept out: [us8941971] text says ratio 2.1 also failed high-temperature IR but the cell reads 0/40; [us9892854] main-body thickness text vs Table 1; [us9583267] smaller vs larger gap ≥ 126.9 µm; [us12424387] '4.5 µm or greater' (likely 'or less')."
+  - "Open (cu-termination-paste-and-firing): firing ramp or cooling -> chip thermal-stress cracking; firing atmosphere -> blistering; softening point -> plating-solution ingress as data; B2O3/SiO2 > ~0.7–1.0 -> Cu densification is 'believed' only [us6982864] (not encoded); mooning / peaking of dipped paste vs rheology [kumar-apec-2002] not accessible."
+  - "Ag-paste frit relations [us5363271] (frit above optimum -> interface stress, cracking, lower adhesion, plating ingress; low softening point -> bleed-out) are air-fired Ag, not Cu: only the softening-point bleed-out edge is encoded (confidence 0.6); the frit-excess interface-crack path is kept in the frit_content -> poor_adhesion note."
+  - "Low sulfate in the Sn bath (0.003 mol/L -> 100 ppm Ba elution, 5/100 high-temperature failures) is kept as a claim on fail.plating.ceramic_erosion with a can_induce from the plating substep; a sulfate-concentration ParameterDef needs unit mol/L, which the schema lacks. The ceramic_erosion -> high-temperature failure link has no named target failure mode."
+  - "Plating hydrogen: Ni film thickness window (1.0–10.0 µm) -> H uptake is patent rationale with no data (edge confidence 0.5). Sn/Bi film between plating layers (1/20, 2/20) is in claim.plating.hydrogen_sn_bi. The NiSn4 hold [us11810726] has no IR data. Barrel current density / time / bath T -> H uptake not found."
+  - "Plating spread onto the body vs body-surface IR and SiO2 coating [us7813104] is a ZnO varistor result; transfer to BaTiO3 MLCC is inferred, so not encoded. Resin discontinuity over a large corner as a humidity / plating-liquid path [us10529491] is stated in general terms and not tied to samples; not encoded (corner radius is a chamfering parameter owned by proc_front/geometry)."
+  - "Tin whiskers: only coupon data (panashchenko-ectc-2009, not MLCC) added as claims; the abstract's 'Ni underlayer raises whisker density' is contradicted by the paper's own tables and is not encoded. Sn thickness or post-plate anneal -> whiskers on MLCCs after 2002 and Ni thickness -> leaching resistance (as data) remain open; the existing ni_thickness -> solder_leaching edge rests on the qualitative defect table only."
+  - "Soft termination ESL: TDK's lower-ESL claim for bottom-only resin [digikey-tdk-cnc] names no baseline; soft vs standard ESL measured, termination thickness -> ESL or joint strength, and a ~60 % ESR reduction for TDK CNA (snippet) are open. KEMET's 'no ESR increase' [prymak-carts-2009] is before/after life, not soft vs standard; not encoded as a soft-termination ESR claim."
+  - "Board-level and environmental effects of soft termination (Cu-epoxy/Cu delamination after 85/85 + reflow [mukhtar-jt-2026], shear-strength decay in −55/+165 °C cycling [prymak-carts-2009], resin adhesion-layer peel-off counts [us12444538], TDK / KEMET flex onsets) belong to rel_mech_env.yaml."
+  - "gap-06 items not encoded here: kiln PO2 / dew-point sensing, chip shrinkage, c/a, grain size, TSDC, connectivity (process-monitoring / FA, other files); VNA 2-port ESR, fixture residuals and RF Q (electrical characterisation); X7R aging-rate spread (dielectric / reliability); XRF plating-thickness conditions and wetting-balance acceptance values for MLCCs (not found). IR at 125 °C / 10 % of 25 °C value belongs to insulation-resistance (rel_electrical)."
+  - "Crack screens: Teverovsky's crack-revealing VBR test at 0.5 × (VBRavg − 2σ) and 1 h electrification are proposals, kept as claims on existing nodes; burn-in plus hot IR [us6476617] (cavities) and hot IR not revealing cracks [teverovsky-imaps-2013] address different defects, so no contradiction edge."
+  - "Termination void / thin corner detection by AOI or 100 % capacitance check: searched, not found (termination-and-plating); only termination-to-electrode contact failure -> capacitance loss is encoded."

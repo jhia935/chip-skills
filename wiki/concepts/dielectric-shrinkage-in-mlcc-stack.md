@@ -2,11 +2,12 @@
 title: BaTiO₃ Dielectric Layer Shrinkage in the BME MLCC Stack
 type: concept
 created: 2026-05-21
-updated: 2026-05-21
+updated: 2026-12-09
 sources:
   - yan-thesis-2013-mlcc-sintering-nanotomography.md
   - hagymasi-ltcc-ferrite-dielectric-cofiring.md
   - shi-2023-jecs-sovs-bilayer-modeling.md
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
 tags:
   - paper
 status: complete
@@ -141,7 +142,10 @@ This is one of the engineering trade-offs in modern thin-layer MLCC: shrinking `
 
 In a real MLCC the electrode covers ~ 80–90 % of the chip in-plane area (a margin is left for the termination side). The remaining ~ 10–20 % of the BT layer in the margin region sees **only side-on constraint** from neighboring layers — its lateral shrinkage is much closer to the free-sintering value.
 
-This is observable in fired MLCCs: the **margin region** ([[case-size-geometry|end margin]]) bows slightly inward because the BT shrinks more freely there than in the central electrode-covered region. Vendors compensate by designing the green sheet with a slightly thicker margin region.
+This is observable in fired MLCCs: the **margin region** ([[case-size-geometry|end margin]]) bows slightly inward because the BT shrinks more freely there than in the central electrode-covered region. Vendors are said to compensate with a thicker margin region in the green sheet, but no source supports this (see warning).
+
+> [!warning] Correction (2026-12-09)
+> The earlier revision stated as fact: "Vendors compensate by designing the green sheet with a slightly thicker margin region." The gap-01 search found no source for this (gap-01 contradiction #6, verified 2026-12-09 that the wiki says it; the absence of a source was not re-searched). The step-compensation sources read instead use blank-pattern printing [us7641727], [us7295420], step-absorbing layers in the cover layers [us8879237] or a high-viscosity cover [us9001493]; see [[step-height-compensation]]. The margin bowing itself is also listed as unsourced in the gap-01 notes.
 
 ### `h_Ni / h_BT` ratio (Jean-Chang)
 
@@ -196,10 +200,12 @@ The [[skorohod-olevsky-viscous-sintering|SOVS]] framework with anisotropic `φ`,
 - [[skorohod-olevsky-viscous-sintering]] — quantitative continuum framework.
 - [[green-tape-shrinkage-anisotropy]] — free-tape anisotropy (the input, before constraint kicks in).
 - [[case-size-geometry]] — margin region and `H_max` budgeting.
+- [[step-height-compensation]] — how the electrode/margin step is actually compensated in patents.
 
 ## References
 
 - [[yan-thesis-2013-mlcc-sintering-nanotomography]] — Chapters 4, 5, 7. The most thorough single source for all five effects on this page.
+- [[gap-01-printing-electrode-thickness-research-notes]] — no source found for "thicker green margin" compensation.
 - Bouvard, Martin et al., "Microstructure evolution during the co-sintering of Ni/BaTiO₃ MLCC modeled by DEM", *J. Eur. Ceram. Soc.* 34 (2014) — the published distillation of Yan thesis Ch. 6-7.
 - Olevsky, "Sintering of Multilayered Porous Structures: Part I — Constitutive Models", *J. Am. Ceram. Soc.* 96 (2013) 2295–2304 — analytical continuum framework.
 - Tzeng & Jean, "Stress Development during Constrained Sintering of Alumina/Glass/Alumina Sandwich Structure", *J. Am. Ceram. Soc.* 85 (2002) 335–340 — the canonical trilayer benchmark.

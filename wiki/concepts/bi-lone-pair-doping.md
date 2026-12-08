@@ -2,8 +2,9 @@
 title: Bi³⁺ Lone-Pair Doping in BaTiO₃
 type: concept
 created: 2026-05-27
-updated: 2026-11-10
+updated: 2026-12-09
 sources:
+  - resources/literature/gap-05-dielectric-reliability.md
   - deluca-2018-biybo3-batio3-doping.md
   - yabuta-2017-bi-mn-batio3-tetragonality.md
   - x9r-batio3-bimg-nanbo3-2022.md
@@ -15,7 +16,7 @@ importance: medium
 
 # Bi³⁺ Lone-Pair Doping in BaTiO₃
 
-A class of dopants based on the **stereochemically active 6s² lone pair** of Bi³⁺. When Bi³⁺ substitutes at the A-site of BaTiO₃ (replacing Ba²⁺), the lone-pair electrons **hybridize with surrounding O 2p orbitals** and create strong **local lattice distortion**, even at trace concentrations.
+A class of dopants based on the **stereochemically active 6s² lone pair** of Bi³⁺. When Bi³⁺ substitutes at the A-site of BaTiO₃ (replacing Ba²⁺), the lone-pair electrons **hybridize with surrounding O 2p orbitals** and create strong **local lattice distortion**, even at low concentrations (≈ 0.5 mol% BiYbO₃ raises T_C by about 10 K [deluca-2018]).
 
 This is the modern lead-free workhorse mechanism for **upward T_C shifts** in [[x8r-x8l-x9r-high-temperature-dielectrics|X8R/X9R]] formulations — analogous to the Pb²⁺ lone-pair effect but without the environmental restrictions.
 
@@ -25,24 +26,24 @@ Bi³⁺ has the electronic configuration `[Xe] 6s²` — two electrons in the 6s
 
 1. Pushes adjacent O atoms off symmetric positions (local distortion)
 2. Polarizes the local environment **without requiring a macroscopic field**
-3. Acts at the **per-atom level** — trace concentrations produce significant effect
+3. Acts at the **per-atom level** — low concentrations (≈ 0.5 mol% BiYbO₃) produce a significant effect
 
 Pb²⁺ (`[Xe] 4f¹⁴ 5d¹⁰ 6s²`) has the same lone-pair mechanism, which is why **PbTiO₃ has T_C = 490 °C** vs BaTiO₃'s 125 °C — the entire ~370 K difference is the lone-pair stabilization of the tetragonal phase.
 
 ## Quantitative effect
 
-[[deluca-2018-biybo3-batio3-doping|Deluca et al. 2018]] measured BiYbO₃ doping:
-- 0.005 mol% BiYbO₃ → T_C **+10 K**
-- Effect saturates by 0.01 mol%
-- Tetragonal-to-orthorhombic transition drops by ~50 K (the tetragonal phase is dramatically widened)
+[[deluca-2018-biybo3-batio3-doping|Deluca et al. 2018]] measured BiYbO₃ doping (Ba₁₋ₓBiₓTi₁₋ₓYbₓO₃, x = 0.005–0.02, i.e. 0.5–2 mol%):
+- BiYbO₃ addition raises T_C of BaTiO₃ by about 10 K at x = 0.005 (0.5 mol%), about +20 K per mol% on the first step (124 → 134 °C at 10 kHz, bulk ceramics, [deluca-2018]).
+- Further BiYbO₃ from 0.5 to 2 mol% lowers T_C slightly, by about 2.0 K per mol% (134 → 131 °C, bulk ceramics, [deluca-2018]).
+- BiYbO₃ addition lowers the tetragonal–orthorhombic transition of BaTiO₃ from about 12 °C to about −18 °C at 0.5 mol% and about −37 °C at 1 mol% (bulk ceramics, [deluca-2018]).
+
+(Corrected 2026-12-09: earlier revision said "0.005 mol% BiYbO₃ → T_C +10 K" and "Effect saturates by 0.01 mol%". The paper's x is a mole fraction; its Fig. 7 caption calls x = 0.01 "1 mol% doped BiYbO3". See [[gap-05-dielectric-reliability-research-notes]].)
 
 [[yabuta-2017-bi-mn-batio3-tetragonality|Yabuta et al. 2017]] used Bi + Mn co-doping at 0.1–0.5 mol%:
 - Tetragonality (c/a) increases with Bi content
 - Mn-induced T_C reduction is recovered by 0.5 mol% Bi
 
-The two papers represent two distinct doping regimes:
-- **Trace (< 0.05 mol%)**: lone-pair effect dominates; high T_C-shift leverage
-- **Standard (0.1–0.5 mol%)**: Bi acts more like a conventional dopant; lone-pair effect saturates
+The two papers cover overlapping doping levels (Deluca 0.5–2 mol% BiYbO₃; Yabuta 0.1–0.5 mol% Bi with Mn), not a "trace vs standard" split. (Corrected 2026-12-09: earlier revision described Deluca as a "trace (< 0.05 mol%)" regime with "high T_C-shift leverage", which rested on the unit misreading above.)
 
 ## Multi-cation Bi-based shifters
 
@@ -60,7 +61,7 @@ In practice Bi³⁺ is rarely used alone — it needs a charge-balance counter-i
 
 | | Bi³⁺ lone-pair | CaZrO₃ stress | Pb²⁺ lone-pair |
 |---|---|---|---|
-| Leverage | Very high (10 K at 0.005 mol%) | Moderate (3-6 K via shell) | Very high (~4 K/mol%) |
+| Leverage | High (10 K at 0.5 mol%, ≈ +20 K/mol% first step; corrected 2026-12-09, was "10 K at 0.005 mol%") | Moderate (3-6 K via shell) | ~4 K/mol% (not verified) |
 | Environmental restriction | None | None | RoHS-restricted |
 | Sintering challenge | Bi volatile above ~1100 °C; needs PO₂ control | Standard | Pb volatile |
 | Range of T_C effect | Up to +30 K above undoped BT | Up to +20 K above undoped BT | Up to +370 K (PbTiO₃) |
@@ -80,7 +81,7 @@ Bi volatility above ~1100 °C means **Bi-shifted X8R/X9R compositions need lower
 - [[polar-nanoregions-pnr]] — Bi/Na compositions can also produce PNR microstructure
 - [[x8r-x8l-x9r-high-temperature-dielectrics]] — primary application
 - [[bme-sintering-atmosphere]] — process implications of Bi volatility
-- [[deluca-2018-biybo3-batio3-doping]] — trace-doping data
+- [[deluca-2018-biybo3-batio3-doping]] — low-level (0.5–2 mol%) BiYbO₃ data
 - [[yabuta-2017-bi-mn-batio3-tetragonality]] — standard-doping data
 
 ## References
@@ -88,3 +89,4 @@ Bi volatility above ~1100 °C means **Bi-shifted X8R/X9R compositions need lower
 - [[deluca-2018-biybo3-batio3-doping]]
 - [[yabuta-2017-bi-mn-batio3-tetragonality]]
 - [[x9r-batio3-bimg-nanbo3-2022]]
+- [[gap-05-dielectric-reliability-research-notes]] — BiYbO₃ unit check (2026-12-09)

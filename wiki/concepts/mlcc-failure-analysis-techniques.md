@@ -2,7 +2,7 @@
 title: MLCC Failure Analysis Techniques
 type: concept
 created: 2026-06-24
-updated: 2026-12-08
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
@@ -10,6 +10,7 @@ sources:
   - resources/literature/x-ray-crack-detection-mlcc.md
   - resources/literature/acoustic-ml-crack-detection-mlcc.md
   - resources/literature/nasa-cracking-low-voltage-mlcc.md
+  - resources/design-rules/gap-06-measurement-methods.md
 tags:
   - paper
 ---
@@ -58,6 +59,23 @@ Bias the part and image hot spots to **localize a leakage/short site** before se
 - **Rayleigh-wave imaging on the sectioned face** — recovers **tightly closed delaminations** that optical/SEM miss post-section ([[acoustic-microscopy-tight-delaminations-mlcc]]); used to *verify* C-SAM calls.
 - DPA correlates well with non-destructive evaluation **in most cases** — the documented exception is tightly closed delaminations.
 
+- **EIA-469 internal criteria** (as summarised by Knowles): delamination in the active area is a defect if longer than the greater of 20 % of the electrode length or 0.254 mm, a void is a defect if it reduces dielectric thickness by more than 50 %, and any crack linking two electrodes or an electrode to the surface is a defect ([knowles-blog-p12]).
+
+## Microstructure metrology on fired chips (development / DPA)
+
+These methods characterise construction rather than locate a failure, but they use the same sections.
+
+- **Grain size (Murata):** a mid-length cross-section is heat-treated (example 1000 °C, chosen so grains do not grow) to reveal boundaries, imaged by SEM at ×10,000 at ½W, ½T, and 200 grains are measured as the maximum length parallel to the inner electrode ([us9373445]).
+- **Grains per layer (Murata):** the number of grains crossed by 20 lines across the layer is counted on 5 layers in each of 5 samples ([us9373445]).
+- **Grain size and layer thickness (Taiyo Yuden):** on an ion-milled section, 5 SEM fields × 20 grains are measured as the mean of the parallel and perpendicular dimensions, and dielectric thickness is measured at 20 points about 3 µm apart in each of 5 fields (100 points) ([us10056192]).
+- Grain-size values from different patents use different definitions (maximum length parallel to the electrode in [us9373445], mean of two axes in [us10056192]), so they are not directly comparable without conversion (inference in the gap-06 note from the stated definitions).
+- **Electrode connectivity (Samsung):** connectivity S = B/A, the summed length of real electrode segments divided by the total length including pores, is taken from an optical image of an L-T section at the centre of the width; ≥ 85 % is preferred because the capacitance target may be missed below it, while lower connectivity also reduces thermal-shock cracking ([us9245689]).
+- **1D vs 2D discontinuity:** electrode discontinuity can be measured as Σ gap length / L on a section (1D) or as uncovered area / A₀ from FIB nanotomography (2D), and a single L-T section samples only one line through a 2D sheet ([yan-thesis-2013] eqs. 3.11 and 4.4).
+- **Dopant (Ni) distribution (Taiyo Yuden):** TEM-EDS (JEOL JEM-2100F + JED-2300T, 1.5 nm probe) on a ~0.05 µm lamella prepared by polishing and ion milling measures Ni/(Ba+Ti) at five sub-regions within 50 nm of each electrode and at 10 grain-boundary points versus grain interiors, with "uniform" defined as within ±20 % of the mean; the EDS detection limit is not given ([us10056192]).
+- **Oxygen-vacancy relaxation by TSDC:** in a lab study on BME X7R 1206 1 µF 50 V parts poled at 200 °C under 150 V (170 kV/cm) for 40 min, a heating-rate series gave activation energies of 1.49 ± 0.08 eV (transgranular vacancy migration) and 0.63 ± 0.05 eV (intragranular), while peak deconvolution "introduced significant error" ([yousefian-apl-2023]).
+- TSDC and the related electrical methods appear only in research and failure-analysis studies in the sources read; no production use was found ([yousefian-apl-2023], [yousefian-jms-2022]).
+- Tetragonality (c/a) of the dielectric inside a chip is measured by XRD; see [[tetragonality-c-a-ratio]].
+
 ## The standard FA sequence
 
 1. **Electrical** capture of the failure signature (IR/short, V–I); surface-clean to bin internal vs external.
@@ -72,9 +90,12 @@ The recurring caution across the literature: **identical end states (low IR / sh
 - [[nasa-cracking-low-voltage-mlcc]] — Teverovsky's crack-revealing chapter (optical/electrical)
 - [[us-8713770-kemet-flex-crack-voids]] — flex cracks & voids in a patent FA context
 - [[nasa-gsfc-liu-construction-database-2011]] — DPA construction metrology
+- [[mlcc-process-monitoring-methods]] — in-process measurements (firing atmosphere, shrinkage, solderability)
+- [[production-test-and-screening-mlcc]] — which production screens miss cracks
 
 ## References
 - [[acoustic-microscopy-tight-delaminations-mlcc]]
 - [[x-ray-crack-detection-mlcc]]
 - [[acoustic-ml-crack-detection-mlcc]]
 - [[nasa-cracking-low-voltage-mlcc]]
+- [[gap-06-measurement-methods-research-notes]]

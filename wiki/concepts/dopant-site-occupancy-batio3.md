@@ -2,11 +2,12 @@
 title: Dopant Site Occupancy in BaTiO₃ (A vs B Site)
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
   - liu-2019-sm-mn-codoped-batio3-permittivity.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 ---
@@ -54,6 +55,20 @@ The solubility of rare-earth ions on the **Ba-site** of BaTiO₃ decreases as io
 ## Implications for [[mlcc-manufacturing-process|MLCC manufacturing]]
 - Tier-1 vendors **tune Ba/Ti stoichiometry** of the dielectric powder to control A/B partition ratio of rare-earth dopants. Slight Ba-excess (Ba/Ti = 1.001–1.005) is common.
 - **Co-doping with Mg** at a defined Mg/RE molar ratio (typically 1–2) forces the rare-earth toward A-site, achieving the desired amphoteric balance.
+
+> [!warning] Contradiction
+> SEMCO patent US11869721 claims an RE/Mg atom ratio ≥ 15 (Mg/RE ≤ 0.067), with MTTF at 150 °C and 42 V/µm rising from 56 h at RE/Mg 10 to 139 h at RE/Mg 20 (Dy₂O₃ 1.00 per 100 mol BT, patent embodiments) [us11869721]. That is far outside "typically 1–2". Caveat: inventor embodiments for one ≈ 2 µm X7S design; Mg-free samples are also in range. See [[core-shell-batio3]] and [[gap-05-dielectric-reliability-research-notes]] (2026-12-09).
+
+## A-site vs B-site Ca (evidence checked 2026-12-09)
+Ca²⁺ is the clearest case where the site decides the effect.
+- Ca on the A (Ba) site raises T_C of BaTiO₃ slightly, by about +0.8 to +0.9 °C per mol% up to about 8 mol%, and T_C falls again above that (bulk ceramics, [dawson-2014], [he-2026-microstructures]).
+- Ca on the B (Ti) site lowers T_C of BaTiO₃ by about 17 °C per mol% up to its ≈ 4 mol% solubility limit (129 → 60 °C, bulk ceramics, [he-2026-microstructures]), consistent with about 16–20 °C per mol% within 2 mol% ([park-1991], abstract).
+- B-site Ca up to 4 mol% cuts the DC-bias permittivity loss at 30 kV/cm from 60 % (BaTiO₃) to 15 % (BaTi₀.₉₆Ca₀.₀₄O₃) (bulk ceramics, [he-2026-microstructures]).
+- In three KEMET Y-doped X7R MLCCs, A-site Ca content gives non-monotonic HALT life at 140 °C and 400 V: 37 h at ≈ 0 %, < 1 s at ≈ 2.8 mol% and 3.5 h at ≈ 8.1 mol% ([hernandez-lopez-2018]).
+
+> [!warning] Contradiction
+> **A-site Ca and degradation:** no distinct effect for Ba-site Ca x = 0–0.1 and little influence of lattice shrinkage [yoon-2010-jmr] vs "remarkably" / "significantly" improved life [sakabe-2002][nakamura-murata-mm17] vs strongly non-monotonic life [hernandez-lopez-2018].
+> **Ti-site Ca:** Ti-site Ca (y = 0–0.015) causes significant resistance degradation in coarse- and fine-grained specimens, attributed to V_O from the acceptor [yoon-2010-jmr], vs Ti-site acceptor Ca credited for the longer life [sakabe-2002]; [he-2026-microstructures] calls it "a subject of debate".
 - **Sintering profile** ([[sintering-profile-mlcc]]) is set so that the dopant has enough time at peak T to reach equilibrium distribution but not so much that grain growth proceeds.
 
 ## Cross-references
@@ -63,6 +78,7 @@ The solubility of rare-earth ions on the **Ba-site** of BaTiO₃ decreases as io
 - [[batio3]]
 - [[perovskite-structure]]
 - [[oxygen-vacancy-migration]]
+- [[gap-05-dielectric-reliability-research-notes]] — Mg/RE patent data, A- vs B-site Ca (2026-12-09)
 - [[epsilon-r-from-dopant-composition]] — uses the amphoteric window to predict T_C shift direction (A-site donors lower T_C; B-site acceptors raise it).
 - [[liu-2019-sm-mn-codoped-batio3-permittivity]] — Sm³⁺ A-site donor + Mn²⁺ B-site acceptor case study.
 

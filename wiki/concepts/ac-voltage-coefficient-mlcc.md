@@ -2,8 +2,9 @@
 title: AC Voltage Coefficient of Capacitance (ACC / F_ACV)
 type: concept
 created: 2026-05-27
-updated: 2026-11-10
+updated: 2026-12-09
 sources:
+  - resources/design-rules/gap-06-measurement-methods.md
   - herb-ma-2020-2022-mlcc-ac-dc-aging.md
   - electrical-integrity-dce11-200.md
   - kalbitz-wurth-anp114-mlcc-voltage-frequency.md
@@ -44,6 +45,9 @@ The defining characteristic of ACC is that **capacitance is non-monotonic in AC 
 | > 0.5–1 V_rms | C decreases as the AC waveform sweeps across the saturating tails of the [[kalbitz-wurth-anp114-mlcc-voltage-frequency|bell-shaped C(V) curve]] |
 
 The peak position depends on the part's `V_C` (coercive voltage) and the dielectric class — typically 100–500 mV_rms for X5R/X7R, lower for Y5V, much lower (~mV) for relaxor compositions.
+
+> [!warning] Contradiction (2026-12-09)
+> KEMET's 2001 application notes say AC voltages "up to 10-20 Vac" tend to increase both capacitance and dissipation factor, and that both begin to decrease at higher AC voltages (generic X7R/Z5U curves at 1 kHz; rms or peak not stated) [kemet-appnotes-2001]. That puts the turnover one to two orders of magnitude above the 0.5–1 V_rms given in the table. The two may describe different layer thicknesses (field per layer, not voltage, sets the turnover), but no source here reconciles them. Murata reports that a GRM155B30J225 (2.2 µF nominal) reads 1.66 µF at 10 mVrms, about 24.5 % below nominal (derived), far more than the ~4 % at 10 mV_rms in the table [murata-faq-0041]. Both from [[gap-06-measurement-methods-research-notes]].
 
 ## The AC × DC interaction (non-trivial coupling)
 

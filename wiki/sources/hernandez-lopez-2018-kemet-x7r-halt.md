@@ -2,9 +2,10 @@
 title: "Hernández-López et al. 2018 — KEMET X7R MLCC Reliability During HALT"
 type: source
 created: 2026-05-29
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - hernandez-lopez-2018-kemet-x7r-halt.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 status: complete
@@ -44,7 +45,10 @@ All share Y = 1.05 wt% (the standard rare-earth shell stabilizer). Differ only i
 | MLCC-2 | 0.5–0.6 | ~2.8 |
 | MLCC-3 | 1.3–1.5 | ~8.1 |
 
-The Ca substitution at A-site is one of the [[class-specific-tc-engineering|T_C engineering knobs]] — modest T_C reduction, larger ε_r flattening across temperature. The paper tracks how Ca content affects HALT lifetime.
+The paper tracks how Ca content affects HALT lifetime. It reports no T_C data; room-temperature capacitance "was similar for the three compositions" (~0.1 µF). For the T_C effect of A-site Ca from other sources (a slight rise, about +0.8 to +0.9 °C per mol% up to ≈ 8 mol% [dawson-2014][he-2026-microstructures]), see [[class-specific-tc-engineering]].
+
+> [!warning] Correction (2026-12-09)
+> An earlier revision said: "The Ca substitution at A-site is one of the T_C engineering knobs — modest T_C reduction, larger ε_r flattening across temperature." The paper reports neither a T_C nor an ε_r(T) effect, and A-site Ca raises T_C slightly up to ≈ 8 mol% in other sources. See [[gap-05-dielectric-reliability-research-notes]].
 
 ## Forward-prediction accuracy
 
@@ -58,11 +62,21 @@ If `em` = 250 µm (HV margin) and `ε_r` = 2000, the prediction lands at ~100 nF
 
 ## Key HALT findings (paper's primary contribution)
 
-- **Ca-poor (MLCC-1)**: longest HALT life, 37 hours at 140 °C / 400 V before failure.
+- **Ca-poor (MLCC-1)**: longest HALT life, 37 hours at 140 °C / 400 V before failure (Table 2; the Conclusions say 36 h).
 - **Ca-intermediate (MLCC-2)**: catastrophic failure within < 1 s at the same stress.
-- **Ca-rich (MLCC-3)**: intermediate behavior; recovery effects observed.
+- **Ca-rich (MLCC-3)**: 3.5 h at the same stress.
 
-The MLCC-2 catastrophic failure is attributed to oxygen-vacancy clustering at the A-site Ca content where Ca induces secondary-phase formation. Ca-rich parts (8.1 mol%) re-stabilize via a different defect-compensation mechanism.
+- A-site Ca content gives non-monotonic HALT life at 140 °C and 400 V in these three parts: 37 h at ≈ 0 %, < 1 s at ≈ 2.8 mol% and 3.5 h at ≈ 8.1 mol% ([hernandez-lopez-2018]).
+- The degradation activation energy at 400 V is 1.06 eV (MLCC-1, ≈ 0 % Ca), 1.45 eV (MLCC-2, ≈ 2.8 mol%) and 1.25 eV (MLCC-3, ≈ 8.1 mol%), so Ea is non-monotonic in A-site Ca, with differing fit ranges ([hernandez-lopez-2018], Table 3).
+- Fit ranges: MLCC-1 140–200 °C (400 V) and 120–200 °C (600 V); MLCC-2 20–70 °C (both voltages); MLCC-3 110–200 °C (400 V) and 90–180 °C (600 V). The paper says the larger MLCC-2 Ea is compensated by a larger ln(A) in the MTTF calculation.
+- The voltage exponent n (all conditions) is 4.46, 3.26 and 5.02 for MLCC-1, 2 and 3, lowest at ≈ 2.8 mol% Ca ([hernandez-lopez-2018], Table 4).
+- The paper cites Nakamura et al. for time to failure rising with Ca up to 8 mol%, constant to 12 mol%, then falling, and speculates on CaTiO₃ segregation; it does not give a failure mechanism for the MLCC-2 result.
+
+> [!warning] Contradiction
+> Internal: the Conclusions say Ca "reduces the activation energy", but Table 3 gives the lowest Ea (1.06 eV at 400 V) to the Ca-free part. Externally, A-site Ca and degradation conflict across sources: no distinct effect [yoon-2010-jmr] vs improved life [sakabe-2002][nakamura-murata-mm17]; see [[dopant-site-occupancy-batio3]].
+
+> [!warning] Correction (2026-12-09)
+> An earlier revision said: "The MLCC-2 catastrophic failure is attributed to oxygen-vacancy clustering at the A-site Ca content where Ca induces secondary-phase formation. Ca-rich parts (8.1 mol%) re-stabilize via a different defect-compensation mechanism," and called MLCC-3 "intermediate behavior; recovery effects observed". The paper text does not state these mechanisms; it only speculates on CaTiO₃ segregation. Source: [[gap-05-dielectric-reliability-research-notes]].
 
 ## Implications for the simulator
 
@@ -77,10 +91,11 @@ The MLCC-2 catastrophic failure is attributed to oxygen-vacancy clustering at th
 
 ## Concepts Discussed
 
-- [[class-specific-tc-engineering]] — Ca substitution is a peak-shifter
-- [[bme-reliability-model]] — HALT vs Ca content
+- [[class-specific-tc-engineering]] — A-site Ca T_C slope (from other sources; this paper gives no T_C)
+- [[bme-reliability-model]] — HALT, Ea and n vs Ca content
 - [[dopant-site-occupancy-batio3]] — A-site Ca substitution
-- [[oxygen-vacancy-migration]] — MLCC-2 catastrophic failure mechanism
+- [[oxygen-vacancy-migration]] — degradation background (the paper gives no MLCC-2 mechanism)
+- [[gap-05-dielectric-reliability-research-notes]] — Ea, n and HALT data check (2026-12-09)
 - [[capacitance-simulation-from-recipe-and-geometry]] — calibration data
 - [[us-4115493-murata-sakabe-1978-bme-foundational|Sakabe 1978]] — original Ca-doped BT non-reducing dielectric
 

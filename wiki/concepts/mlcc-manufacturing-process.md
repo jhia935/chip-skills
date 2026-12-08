@@ -2,7 +2,7 @@
 title: MLCC Manufacturing Process (End-to-End)
 type: concept
 created: 2026-05-19
-updated: 2026-11-11
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
@@ -16,6 +16,7 @@ sources:
   - resources/manufacturing/40-lamination-and-dicing.md
   - resources/manufacturing/60-termination-and-plating.md
   - resources/manufacturing/80-test-sort-and-packaging.md
+  - resources/manufacturing/gap-03-reoxidation-burnout-chamfering.md
 tags:
   - paper
 ---
@@ -77,9 +78,12 @@ The dielectric and electrode layers must shrink **in lockstep** during sintering
 3. **Sintering aids** (glass formers, transient liquid-phase additives) in the dielectric to lower its sintering temperature.
 
 ## Atmosphere control — the BME-specific challenge
-- **Debinding** in Ar + 1 vol % O₂ (a mild oxidizing window) — removes 74 % of binder while limiting Ni oxidation (∼1600 ppm O pickup).
+- **Debinding** in Ar + 1 vol % O₂ (a mild oxidizing window) — removes 74 % of binder while limiting Ni oxidation (∼1600 ppm O pickup). **← non-MLCC carry-over; see correction below.** MLCC patents and papers read use air for the first burnout; binder-removal PO₂ too low reduces binder removal, too high oxidises the Ni electrodes [us7176156].
 - **Sintering** in N₂/H₂ reducing atmosphere with PO₂ in the 10⁻¹⁰ to 10⁻¹² atm range — keeps Ni metallic but creates oxygen vacancies in the dielectric.
 - **Re-oxidation** at lower T with slightly higher PO₂ to refill some O vacancies near grain boundaries (improves IR) without oxidizing Ni.
+
+> [!warning] Correction (2026-12-09)
+> The debinding figures "Ar + 1 vol % O₂ … 74 % of binder … ∼1600 ppm O pickup" are not from an MLCC source. They match a 17-4 PH stainless-steel binder-jetting powder study (Zissel, Bernardo, Forêt, Hryha, *Powder Metall.* 68(1):3–15, 2025, doi:10.1177/00325899241307824: Ar + 1 vol.% O₂, 300 °C, 2 h → ~74 % binder removal, 1617 ppm O pickup by the steel powder). MLCC sources read use air for the first burnout [us6185087][us7176156][yoon-2012-teem][yan-2013-thesis]. The line is kept for traceability. Source: [[gap-03-reoxidation-burnout-chamfering-research-notes]]; details on [[binder-burnout-debinding]].
 
 Closed-loop O₂ control is now the state of the art in pusher furnaces ([[bme-sintering-atmosphere]]).
 
@@ -112,6 +116,7 @@ World-wide MLCC production: **~2 trillion pieces/year** ([[escies-bme-mlcc-high-
 
 ## References
 - [[mlcc-slurry-tape-casting-research-notes]] · [[mlcc-printing-lamination-research-notes]] · [[mlcc-termination-plating-research-notes]] · [[mlcc-test-sort-packaging-research-notes]]: 2026-11 per-step survey
+- [[gap-03-reoxidation-burnout-chamfering-research-notes]] — 2026-12-09 verified notes on re-oxidation, binder burnout, heating rate, chamfering
 - [[mlcc-process-equipment-research-notes]] — 2026-11-11 equipment and line-sequence survey (one notes file per step)
 - [[escies-bme-mlcc-high-reliability]]
 - [[nasa-cracking-low-voltage-mlcc]] — Section 2 has the most comprehensive open-literature process survey

@@ -2,12 +2,13 @@
 title: Core-Shell BaTiO₃ Microstructure
 type: concept
 created: 2026-05-19
-updated: 2026-05-20
+updated: 2026-12-09
 status: complete
 importance: high
 sources:
   - nasa-batio3-mlcc-failure-mechanisms.md
   - arxiv-batio3-silica-interdiffusion.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 ---
@@ -30,7 +31,7 @@ A layer thinner than ~1 µm without compensation runs into this collapse.
 3. **Grain boundary**: rare-earth-rich glassy / amorphous layer, often with secondary phases (rare-earth titanates, silicate fresnoite-type phases when SiO₂ aid is used). Slows oxygen-vacancy electromigration — the [[oxygen-vacancy-migration|reliability handle]].
 
 The shell sits **between** the core and the grain boundary and serves three simultaneous purposes:
-- Smooths the Curie peak (TCC stability → X7R)
+- Smooths the Curie peak (TCC stability → X7R) — up to an optimum shell fraction; too much shell makes TCC worse (see *Shell fraction and shell RE* below)
 - Pins oxygen vacancies (IR / reliability)
 - Reduces DC-bias derating (the shell's paraelectric response is field-linear)
 
@@ -40,7 +41,7 @@ The shell is engineered by **rare-earth + Mg + Mn co-doping**:
 - **Mg²⁺ on Ti-site** (acceptor): creates `V_O^{••}` for charge compensation; pins those vacancies via Mg-V_O complexes.
 - **Mn²⁺/³⁺/⁴⁺**: multi-valent — buffers electron carrier density; suppresses Ti⁴⁺ → Ti³⁺ reduction under BME atmosphere.
 
-The molar ratio of rare-earth to Mg sets the **donor/acceptor balance**, which controls whether the bulk material is n-type semi-conducting, fully insulating (ideal), or shows space-charge accumulation. Modern BME formulations sit at the **slightly acceptor-rich** sweet spot.
+The molar ratio of rare-earth to Mg sets the **donor/acceptor balance**, which controls whether the bulk material is n-type semi-conducting, fully insulating (ideal), or shows space-charge accumulation. Modern BME formulations are often described as sitting at a **slightly acceptor-rich** sweet spot, but no source read for [[gap-05-dielectric-reliability-research-notes|gap 05]] supports an acceptor-rich optimum; a SEMCO patent claims the opposite end, RE/Mg ≥ 15 (see the contradiction below).
 
 ## Formation mechanism (see [[core-shell-formation-mechanism]])
 There are two schools of thought:
@@ -53,9 +54,28 @@ The modern consensus is **dissolution-reprecipitation dominates for high-rare-ea
 - **Shell thickness**: typically **10–50 nm** in commercial parts (controllable by sintering time and dopant loading).
 - **Core size**: 100–250 nm (matches the starting BaTiO₃ powder size minus shell thickness).
 - **Total grain (core + shell)**: 200–300 nm — the X7R sweet spot.
-- **Rare-earth concentration in shell**: ~ 3–10 mol% (much higher than the nominal bulk doping of 0.5–2 mol%) — confirms shell concentrates the dopant.
-- **Mg / RE molar ratio**: typically 0.5–2.0 (acceptor-rich side of stoichiometric balance).
+- **Rare-earth concentration in shell**: ~ 3–10 mol% (much higher than the nominal bulk doping of 0.5–2 mol%) — confirms shell concentrates the dopant. Measured comparisons: Y ≈ 2.5 at% in the shell and ≈ 0 in the core by TEM-EDS in (Mg,Y)-BaTiO₃ [jeon-2014-jac]; Ho in the shell saturates below about 1 atom% of batch in an X5R-type Ni-MLCC [chazono-2004]. The bases (at% or mol% of what) are not directly comparable with the 3–10 mol% figure; flagged 2026-12-09, not resolved.
+- **Mg / RE molar ratio**: typically 0.5–2.0 (acceptor-rich side of stoichiometric balance) — but see the contradiction below.
+
+> [!warning] Contradiction
+> SEMCO patent US11869721 claims RE/Mg ≥ 15 as an atom ratio (claim 6: at% RE / at% Mg; table example Dy₂O₃ 1.00 with MgCO₃ 0.10 = 20.00), i.e. **Mg/RE ≤ 0.067**, and its embodiments show MTTF rising with RE/Mg (56 → 139 h for RE/Mg 10 → 20 at 150 °C, 42 V/µm) [us11869721]. This conflicts with the "typically 0.5–2.0" range above. Caveat: these are inventor embodiments for one ≈ 2 µm X7S design, and Mg-free samples are also in range, so the patent shows the 0.5–2.0 range is not universal rather than setting an industry norm. A snippet-only abstract reports MTTF × 280 for Dy/Mg 1 → 10 in automotive prototypes ([chun-2024-ceramint], not verified). Recorded 2026-12-09, see [[gap-05-dielectric-reliability-research-notes]].
 - For [[arxiv-batio3-silica-interdiffusion|BaTiO₃ @ SiO₂ systems]]: 5 nm SiO₂ shell creates ~80 % density at SPS 1000 °C / 100 MPa; secondary fresnoite phase Ba₂TiSi₂O₈ forms during conventional sintering.
+
+## Shell fraction and shell RE (evidence checked 2026-12-09)
+- In (Mg,Y)-doped BaTiO₃ with grain size held constant, raising the shell volume fraction lowers εr near T_C, raises εr below room temperature and rotates the TCC curve clockwise (discs, 1 kHz, [jeon-2014-jac]).
+- Shell fraction has a non-monotonic optimum for TCC flatness in (Mg,Y)-BaTiO₃ + SiO₂ ceramics: best at a shell thickness of about one third of the core radius (core ≈ 38 % of grain volume) and worse once the shell exceeds about two thirds of the grain volume ([jeon-2014-jac]).
+- Thickening the high-Y shell lowers Tm, the temperature of maximum permittivity, in (Mg,Y)-BaTiO₃ ceramics with Y ≈ 2.5 at% in the shell ([jeon-2014-jac]).
+- In an Mg-co-doped X5R-type Ni-MLCC (100BT + 0.5MgO + 0.1MnO + 1.5BaSiO₃), raising Ho from 0 to 0.5 atom% raises the low-temperature (shell) εr peak from about −40 °C to a 50–60 °C plateau, while the core peak stays at 125 °C for every Ho level ([chazono-2004]).
+- In the same X5R-type Ni-MLCC, batch Ho sets HALT life (150 °C, 18 V/µm) in a threshold pattern: zero characterized life up to 0.1 atom%, improved at 0.5 atom% and longest above 0.8 atom%, with the gain above about 0.7 atom% tied to Ho at the grain boundary because shell Ho saturates ([chazono-2004]).
+- Doubling Dy₂O₃ from 1.00 to 2.00 per 100 mol BaTiO₃ (Dy 2 → 4 mol) at RE/Mg 15–20 lowers εr by about 18 % and makes TCC about 1–2 percentage points more negative at −55 °C and 125 °C (patent embodiments, ≈ 2 µm layers, [us11869721]).
+- Ho- and Er-doped core/shell grains have coherent interfaces with few misfit dislocations and a broad, frequency-dispersive εr(T), whereas Dy-doped grains are semi-coherent with many misfit dislocations and show a peak with poor temperature stability ([jeon-kang-2013-apl], abstract).
+- Raising Dy content in Dy–Mn co-doped BaTiO₃ MLCCs lowers the aging rate, attributed to fewer Mn defect dipoles ([yoon-2013-jmr], abstract, no numbers).
+
+> [!warning] Contradiction
+> Shell-peak direction with RE: a thicker high-Y shell lowers Tm [jeon-2014-jac], while Ho up to 0.5 atom% raises the shell peak in a 0.5 % Mg co-doped system [chazono-2004] (Ho as A-site donor cancelling the oxygen vacancies created by Mg). The systems differ; both kept.
+
+> [!warning] Correction (2026-12-09)
+> Earlier revisions said only that the shell "smooths the Curie peak" with no limit. [jeon-2014-jac] shows the relation is non-monotonic (optimum near shell thickness ≈ r_core/3; worse beyond 2/3 shell volume). Not found in any source read: shell RE content or shell fraction → DC-bias derating with numbers; core–shell CTE mismatch → residual stress with numbers.
 
 ## Linkage to electrical characteristics
 | Characteristic | Mechanism |
@@ -70,7 +90,7 @@ The modern consensus is **dissolution-reprecipitation dominates for high-rare-ea
 - `d ≥ (3–5) · r̄` — at least 3 grains across the layer to retain shell-buffered behavior.
 - `r̄ ≈ 200–260 nm` is the sweet spot for X5R/X7R under typical operating fields.
 - Effective εr for the simulator: `εr_eff = f_core·εr_core + f_shell·εr_shell + f_GB·εr_GB`, where f's are volume fractions and εr_shell ≈ 100–500 typically.
-- Reliability `(r̄/d)^α` factor: r̄ here is **total grain size including shell** — but the V_O electromigration that drives failure happens mostly through the **shell + GB network**, so shell engineering directly determines `E_k` and α.
+- Reliability `(r̄/d)^α` factor: r̄ here is **total grain size including shell** — but the V_O electromigration that drives failure happens mostly through the **shell + GB network**, so shell engineering is expected to affect `E_k` and α. (Note 2026-12-09: no source read gives E_k or n as a function of Mg/RE, Mn or shell fraction; see [[gap-05-dielectric-reliability-research-notes]].)
 
 ## Active patent landscape (2024–2025)
 - **WO2024247128A1** ([[murata]], May 2023 / Dec 2024 pub) — BaTiO₃ + rare earths `Re` + first-additive `Me` as minor components.
@@ -98,6 +118,7 @@ The fact that the entire field is still **patenting dopant ratios** in 2024–20
 
 ## References
 - [[nasa-batio3-mlcc-failure-mechanisms]]
+- [[gap-05-dielectric-reliability-research-notes]] — shell fraction optimum, Ho/Dy/Y shell evidence, RE/Mg patent data (2026-12-09)
 - [[arxiv-batio3-silica-interdiffusion]] — interdiffusion creates dielectric dispersion
 - [[an-2026-grain-boundary-segregation-dc-bias]] — Adv. Mater. 2026: 200–260 nm grain optimum for E > 4 V/µm
 - [[hwang-2024-coreshell-electrode-dc-bias]] — ACS AMI 2024: bulk −17 % vs MLCC −28 % at 4 kV/mm, X7S

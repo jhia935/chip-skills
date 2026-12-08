@@ -372,6 +372,12 @@ nodes:
      condition: {drive: AC frequency sweep, part: soldered 2220},
      aliases: [{term: AC 스윕 음향 응답, lang: ko, scope: wiki}], status: provisional}
 
+  # ======================= nodes added 2026-12-09 (gap-04) =======================
+  - {id: param.design.termination_gap, type: ParameterDef, role: design, unit: µm, described_by: board-flex-cracking-mlcc,
+     label: Gap between external electrodes,
+     definition: "Bare-ceramic distance between opposing external electrodes along the chip length (band gap Lb, often given relative to chip length La), or between adjacent terminals on a multi-terminal part. Longer bands give a smaller gap.",
+     aliases: [{term: 외부전극 간 간격, lang: ko, scope: wiki}, {term: band gap, lang: en, scope: wiki}, {term: Lb, lang: en, scope: wiki}], status: provisional}
+
   # ======================= claims =======================
   # --- crack signature, strength ---
   - {id: claim.board.flex_crack_angle, type: Claim, about: fail.flex_crack, grade: vendor_spec,
@@ -383,8 +389,9 @@ nodes:
   - {id: claim.board.fracture_toughness_x7r, type: Claim, about: fail.flex_crack, grade: peer_reviewed,
      value_text: "fracture toughness X7R 0.9–1.55 MPa·m^½", value: {min: 0.9, max: 1.55, unit: "MPa·m^½"}, context: X7R body,
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "fracture toughness X7R 0.9-1.55"}}
-  - {id: claim.board.fracture_toughness_c0g, type: Claim, about: fail.flex_crack, grade: peer_reviewed,
+  - {id: claim.board.fracture_toughness_c0g, type: Claim, about: fail.flex_crack, grade: superseded,
      value_text: "fracture toughness C0G ≈ 2.8 MPa·m^½", value: {nominal: 2.8, unit: "MPa·m^½"}, context: C0G body,
+     note: "wiki 2026-12-09: single-part outlier (one 22 nF 50 V C0G, 2.81 ± 0.32, teverovsky-2011); prefer ≈ 1.4–1.5 (claim.board.fracture_toughness_c0g_2016)",
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "C0G ≈ 2.8 MPa·m^½"}}
 
   # --- bend-test conditions ---
@@ -827,7 +834,7 @@ nodes:
      value_text: "Murata GRM vibration (commercial): 10–55 Hz, 1.5 mm, 2 h per axis", value: {min: 10, max: 55, unit: Hz},
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "10-55 Hz, 1.5 mm, 2 h per axis"}}
   - {id: claim.reliability.terminal_strength, type: Claim, about: test.terminal_strength, grade: vendor_spec,
-     value_text: "terminal strength: GCM 18 N 60 s; GRM 10 N 10 s", value: {min: 10, max: 18, unit: N},
+     value_text: "terminal strength: GCM 18 N 60 s; GRM 10 N 10 s", value: {min: 10, max: 18, unit: N}, context: "GCM 18 N applies to 0805; Murata GCM spec sheets give 2 N / 60 s for 0402 (gap-06); force is size-dependent",
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "GCM 18 N 60 s; GRM 10 N 10 s"}}
 
   # --- acoustic ---
@@ -911,8 +918,9 @@ nodes:
 
   # --- temperature cycling, humidity ---
   - {id: claim.reliability.kemet_165_shear, type: Claim, about: meas.reliability.joint_shear_strength, grade: vendor_spec,
-     value_text: "KEMET −55/+165 °C: shear strength fell faster for standard than for soft termination at 1 000 and 2 000 cycles",
-     sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "shear strength fell faster for standard than for soft termination at 1 000 and 2 000 cycles"}}
+     value_text: "KEMET −55/+165 °C: soft termination slows shear-strength decay vs standard termination (compared at 1 000 and 2 000 cycles)",
+     note: "quote updated 2026-12-09 (wiki reworded; verified against prymak-carts-2009)",
+     sources: [prymak-carts-2009, dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Soft termination slows shear-strength decay under −55/+165 °C temperature cycling compared with standard termination"}}
   - {id: claim.reliability.vishay_shear_1812, type: Claim, about: meas.reliability.joint_shear_strength, grade: vendor_spec,
      value_text: "Vishay SAC, 3 000 cycles, 1812: ≈ 23 % shear strength kept (metal termination) vs ≈ 50 % (polymer)", value: {min: 23, max: 50, unit: "%"},
      sources: [dr-04], evidence: {page: mlcc-board-level-reliability-research-notes, quote: "1812 kept ≈ 23 % shear strength (metal termination) vs ≈ 50 % (polymer)"}}
@@ -934,6 +942,48 @@ nodes:
   - {id: claim.reliability.drying_recovery, type: Claim, about: fail.termination_metal_migration, grade: peer_reviewed,
      value_text: "drying does not restore IR in failed PME parts; partial recovery in BME",
      sources: [dr-03], evidence: {page: humidity-reliability-mlcc, quote: "| Drying | does not restore IR | partial |"}}
+
+  # ======================= claims added 2026-12-09 (gap-04, gap-05) =======================
+  # --- fracture toughness, strength and bend: C0G vs X7R ---
+  - {id: claim.board.fracture_toughness_c0g_2016, type: Claim, about: fail.flex_crack, grade: peer_reviewed, context: "PME BP (C0G) dielectric, indentation, n = 2",
+     value_text: "C0G 1.46 MPa·m^½ average (1.33, 1.59); literature NPO ≈ 1.4–1.5 by IFT", value: {nominal: 1.46, unit: "MPa·m^½"},
+     sources: [teverovsky-2016-mech], evidence: {page: board-flex-cracking-mlcc, quote: "A later NASA report gives an average of 1.46 MPa·m^½ for PME BP (C0G) parts (n = 2: 1.33, 1.59), against 1.08 for PME BX and 0.95 for BME X7R"}}
+  - {id: claim.board.fracture_toughness_x7r_2016, type: Claim, about: fail.flex_crack, grade: peer_reviewed, context: "PME BX (n = 12) and BME X7R (n = 6), indentation",
+     value_text: "X7R 1.08 MPa·m^½ (PME BX) and 0.95 MPa·m^½ (BME X7R)", value: {min: 0.95, max: 1.08, unit: "MPa·m^½"},
+     sources: [teverovsky-2016-mech], evidence: {page: c0g-npo-dielectric, quote: "1.46 MPa·m^0.5 average (n = 2) versus 1.08 (PME BX, n = 12) and 0.95 (BME X7R, n = 6)"}}
+  - {id: claim.board.flexural_strength_c0g_x7r, type: Claim, about: fail.flex_crack, grade: peer_reviewed, context: "1812 MLCCs, C0G (BP) vs X7R (BX)",
+     value_text: "flexural strength C0G 250–450 MPa vs X7R 150–275 MPa (about twice)", value: {min: 150, max: 450, unit: MPa},
+     sources: [teverovsky-2016-mech, knowles-5mm], evidence: {page: c0g-npo-dielectric, quote: "C0G (BP) 1812 MLCCs have about twice the flexural strength of X7R (BX): 250–450 MPa versus 150–275 MPa"}}
+  - {id: claim.board.toughness_not_linked_to_flex, type: Claim, about: param.reliability.flex_capability, grade: derived,
+     value_text: "no source read links fracture toughness itself (rather than strength) to bend deflection; Knowles attributes the C0G advantage to mechanical strength",
+     sources: [wiki], evidence: {page: c0g-npo-dielectric, quote: "No source read links fracture toughness itself (rather than strength) to bend deflection"}}
+
+  # --- termination geometry and soft termination -> flex, adhesion, shorts (patent embodiments) ---
+  - {id: claim.board.band_gap_flex, type: Claim, about: param.design.termination_gap, grade: patent_example, context: "3.2 mm chip with conductive-resin layer, 6 mm flex criterion, n = 20",
+     value_text: "flex cracks 10/20 at a 0.20 mm band → 0/20 at 0.65–0.80 mm; none when Lb/La ≤ 0.6", value: {max: 0.6, unit: "1"},
+     sources: [us10529491], evidence: {page: board-flex-cracking-mlcc, quote: "from 10/20 at a 0.20 mm band to 0/20 at 0.65–0.80 mm, with no cracks when Lb/La ≤ 0.6"}}
+  - {id: claim.board.flex_crack_origin_band_edge, type: Claim, about: fail.flex_crack, grade: patent_example,
+     value_text: "flex cracks start near the edge of the base-electrode band in the length direction",
+     sources: [us10529491], evidence: {page: board-flex-cracking-mlcc, quote: "Flex cracks start near the edge of the base-electrode band in the length direction"}}
+  - {id: claim.board.gap_shorts_three_terminal, type: Claim, about: param.design.termination_gap, grade: patent_example, context: "three-terminal 1608, adjacent external electrodes",
+     value_text: "47/100 mounting shorts at a 95.7 µm gap; ≥ 126.9 µm required", value: {min: 126.9, unit: µm},
+     sources: [us9583267], evidence: {page: mlcc-pcb-layout-rules, quote: "with 47/100 shorts at a 95.7 µm gap against a ≥126.9 µm requirement on a three-terminal 1608 part"}}
+  - {id: claim.board.band_adhesion, type: Claim, about: param.termination_plating.band_width, grade: patent_example, context: "SEMCO LICC 1005; three-terminal 1608",
+     value_text: "larger band length or area raises board adhesion strength; bands under 73.4 µm high gave adhesion defects (three-terminal 1608)", value: {min: 73.4, unit: µm},
+     sources: [us11264176, us9583267], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Larger external-electrode band length or area increases board adhesion strength by enlarging the solder contact"}}
+  - {id: claim.reliability.flex_tdk_soft, type: Claim, about: param.reliability.flex_capability, grade: vendor_spec, context: "TDK (vendor marketing)",
+     value_text: "standard parts crack at about 4 mm; soft-termination parts survive more than 10 mm", value: {min: 4, max: 10, unit: mm},
+     sources: [mouser-tdk-soft-2025], evidence: {page: board-flex-cracking-mlcc, quote: "TDK reports standard parts cracking at about 4 mm and soft-termination parts surviving more than 10 mm"}}
+
+  # --- humidity: Cu-epoxy delamination ---
+  - {id: claim.reliability.cu_epoxy_8585_reflow, type: Claim, about: mitig.cu_epoxy_termination, grade: peer_reviewed, context: "0402 Cu-epoxy soft termination, 85 °C/85 % RH 168 h + reflow (~245 °C)",
+     value_text: "Cu-epoxy/Cu interface delaminated in all 50 conditioned parts; reflow-only controls intact; Cu-epoxy/Ni intact; structural evidence only", value: {nominal: 100, unit: "%"},
+     sources: [mukhtar-jt-2026], evidence: {page: humidity-reliability-mlcc, quote: "delaminated the Cu-epoxy/Cu interface in all 50 conditioned 0402 Cu-epoxy soft-termination MLCCs while reflow-only controls stayed intact"}}
+
+  # --- termination glass and solder thermal shock ---
+  - {id: claim.board.glass_wave_solder_cracks, type: Claim, about: fail.thermal_shock_crack, grade: patent_example, context: "air-fired Ag paste, peak 810 °C; wave-soldered 1206 X7R, ≈ 400 parts each",
+     value_text: "crack rate 0.00 % (CaO glasses), 0.24–0.64 % (ZnO), 0.48–0.51 % (Pb-borosilicate), 1.26 % (ZnO-rich); a glass-composition effect, not a softening-point trend", value: {min: 0, max: 1.26, unit: "%"},
+     sources: [us5363271], evidence: {page: soldering-thermal-shock-mlcc, quote: "wave-soldered 1206 X7R parts (about 400 each) cracked at 0.00 % with CaO glasses, 0.24–0.64 % with ZnO glasses"}}
 
 edges:
   # ======================= taxonomy (broader = target is more general) =======================
@@ -1445,8 +1495,8 @@ edges:
   - {from: param.plating.ni_thickness, rel: affects, to: mech.cte_mismatch_stress, sign: "+", extracted_by: manual,
      evidence: {page: termination-and-plating, quote: "NASA links thick Ni to termination delamination via the CTE mismatch (Ni 13.4 vs ceramic ~9.6 ppm/K) and plating hydrogen"}}
   - {from: param.plating.ni_thickness, rel: affects, to: fail.crack, sign: "+", extracted_by: manual, confidence: 0.7,
-     note: "thick end of the observed 2–10 µm range",
-     evidence: {page: termination-and-plating, quote: "Treat 2–10 µm as the observed range, with the thick end implicated in cracking."}}
+     note: "thick end of the observed ≈ 1.3–10 µm range (lower bound widened from 2 µm on 2026-12-09 by the Vishay minimum)",
+     evidence: {page: termination-and-plating, quote: "Treat about 1.3–10 µm as the observed range, with the thick end implicated in cracking."}}
   - {from: fail.plating.plating_crack, rel: affects, to: mech.moisture_ingress, sign: "+", extracted_by: manual,
      evidence: {page: termination-and-plating, quote: "Improper plating chemistry → cracked Ni/Sn layers admit moisture"}}
   - {from: fail.plating.plating_crack, rel: can_induce, to: fail.humidity_ir_drop, extracted_by: manual,
@@ -1560,9 +1610,34 @@ edges:
   - {from: fail.flex_crack, rel: detected_by, to: meas.board.acoustic_sweep_response, extracted_by: manual,
      evidence: {page: acoustic-ml-crack-detection-mlcc, quote: "cracks and delaminations produce characteristic spectral changes"}}
 
+  # ======================= edges added 2026-12-09 (gap-04, gap-05) =======================
+  - {from: claim.board.fracture_toughness_c0g, rel: contradicts, to: claim.board.fracture_toughness_c0g_2016, extracted_by: manual,
+     note: "resolved 2026-12-09: 2.8 MPa·m^½ is a single-part outlier (teverovsky-2011); wiki prefers ≈ 1.4–1.5"}
+  - {from: fail.flex_crack, rel: mitigated_by, to: mitig.class1_dielectric, extracted_by: manual,
+     note: "Knowles, sintered termination 0603–2220, 30 pcs per group; attributed to mechanical (flexural) strength, not shown for fracture toughness",
+     evidence: {page: c0g-npo-dielectric, quote: "C0G MLCCs reach a mean board bend of about 7 mm before ΔC > 10 % versus about 4 mm for Class II (X7R) parts"}}
+  - {from: param.termination_plating.band_width, rel: propagates_to, to: param.design.termination_gap, sign: "-", extracted_by: manual,
+     note: "longer bands leave a smaller gap for a given chip length",
+     evidence: {page: board-flex-cracking-mlcc, quote: "Longer external-electrode bands (smaller band gap Lb relative to chip length La) reduce flex cracks"}}
+  - {from: param.design.termination_gap, rel: affects, to: fail.flex_crack, sign: "+", extracted_by: manual,
+     note: "patent embodiment: 3.2 mm chip with conductive-resin layer, 6 mm flex, n = 20; no cracks at Lb/La ≤ 0.6; cracks start at the band edge",
+     evidence: {page: board-flex-cracking-mlcc, quote: "Longer external-electrode bands (smaller band gap Lb relative to chip length La) reduce flex cracks"}}
+  - {from: param.design.termination_gap, rel: affects, to: fail.short_circuit, sign: "-", extracted_by: manual,
+     note: "mounting shorts between adjacent terminals; three-terminal 1608 patent data (47/100 at 95.7 µm)",
+     evidence: {page: mlcc-pcb-layout-rules, quote: "A smaller gap between adjacent external electrodes increases mounting shorts"}}
+  - {from: mitig.cu_epoxy_termination, rel: can_induce, to: fail.reflow_delamination, extracted_by: manual, confidence: 0.6,
+     note: "single study (0402, 85/85 168 h + reflow); Cu-epoxy/Cu interface, attributed by the authors to Cu surface oxidation; structural evidence only, no electrical data",
+     evidence: {page: humidity-reliability-mlcc, quote: "delaminated the Cu-epoxy/Cu interface in all 50 conditioned 0402 Cu-epoxy soft-termination MLCCs"}}
+  - {from: param.termination_plating.frit_content, rel: can_induce, to: fail.thermal_shock_crack, extracted_by: manual, confidence: 0.7,
+     note: "frit above the optimum; air-fired Ag paste (peak 810 °C, frit 1–10 wt%), DuPont patent; also lowers adhesion and admits plating solution",
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "frit content above the optimum increases the frit–dielectric interface reaction and its stress, which can crack the termination–body interface"}}
+
 gaps:
   - "Shock acceleration in g (1 500 g half-sine, 5 g vibration) has no unit in the schema ('g' there is grams); kept in value_text only."
-  - "Fracture toughness (C0G ≈ 2.8 vs X7R 0.9–1.55 MPa·m^½) and Knowles bend capability (C0G ≈ 7 vs X7R ≈ 4 mm) suggest toughness -> higher flex capability, but no page states it, and soldering-thermal-shock-mlcc says solder-dip fracture was 'unrelated to hardness or toughness'. Claims stay on fail.flex_crack; no toughness parameter node."
+  - "Reviewed 2026-12-09, still not encoded: no source links fracture toughness itself (rather than strength) to flex capability; the Kc ratio C0G/X7R (≈ 1.4–2.2) vs bend ratio (1.75) is INFERRED in gap-05, and X7R solder-dip fracture showed no correlation with toughness. The C0G ≈ 2.8 MPa·m^½ claim is superseded (single-part outlier; 1.46 avg, teverovsky-2016-mech). Added only the measured C0G-vs-X7R bend comparison as fail.flex_crack -mitigated_by-> mitig.class1_dielectric (attributed to mechanical strength)."
+  - "Overlap with proc_term_test.yaml (2026-12-09): soft-termination stack thickness, resin band / corner-radius ratio, resin thickness → ESR and plating hydrogen → moisture-load IR are encoded there (param.termination_plating.stack_thickness_ratio, resin_band_corner_ratio); not duplicated here. Band gap / Lb/La → flex cracks and gap → mounting shorts are here via param.design.termination_gap."
+  - "Open (gap-04): band length → ESL for two-terminal parts, termination thickness → ESL or joint strength, measured soft vs standard termination ESL, band width (µm) → tombstone rate, Ag/Cu filler loading → flex or humidity, Sn thickness/anneal → whiskers on MLCCs: not found. Reversed-geometry (W > L) parts tombstoning more often has no rate (claim not added). Cu-epoxy/Cu delamination after 85/85 + reflow is one study without electrical data (edge at 0.6). Resin discontinuity over a large rounded corner as a humidity path is a patent statement not tied to samples; not encoded."
+  - "Open (gap-04): firing ramp/cooling → chip thermal-stress cracking during termination firing was not found; the DuPont frit → thermal-shock-crack edge is an air-fired Ag paste (0.7)."
   - "Cold shock from washing a board that has not cooled after reflow: the implied rule 'cool before washing' is not stated as a mitigation."
   - "fail.solder_joint_fatigue -> fail.open (fillet crack ends as an open) is implied; the only 'cycles to open' numbers are Sandia leadless-chip-carrier FEA, not MLCC."
   - "fail.internal_void -> fail.dielectric_breakdown is now reachable through mech.defect_field_concentration (rel_electrical); a direct can_induce is not stated."

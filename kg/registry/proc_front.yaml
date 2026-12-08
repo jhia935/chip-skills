@@ -359,9 +359,19 @@ nodes:
   # ======================= tape casting: measurements, equipment =======================
   - {id: meas.tape_casting.pinhole_count, type: MeasurementItem, unit: "1", method: pinhole / depression inspection of the dried sheet,
      part_of: substep.tape_casting.sheet_inspection, described_by: tape-casting-mlcc,
-     label: "Green-sheet pinhole count", definition: "Number of depressions in the inspected sheet area deeper than the criterion.",
-     condition: {depth: "≥ 500 nm"},
+     label: "Green-sheet pinhole count", definition: "Number of pinholes in the inspected area of the coated sheet (release-film patents' 'coating' grade: A none, B 1–5, C ≥ 6). Re-scoped 2026-12-09: the ≥ 500 nm depression count is the separate DP2 back-surface imprint grade (meas.tape_casting.backside_imprint_count).",
+     condition: {sheet: "1 µm dry green sheet", grades: "A none, B 1–5, C ≥ 6"},
      aliases: [{term: 핀홀 검사, lang: ko, scope: wiki}]}
+  - {id: meas.tape_casting.backside_imprint_count, type: MeasurementItem, unit: "1", method: depression inspection of the wound sheet (release-film patent DP2 grade),
+     part_of: substep.tape_casting.sheet_inspection, described_by: tape-casting-mlcc,
+     label: "Back-surface imprint depression count (DP2)", definition: "Number of depressions ≥ 500 nm deep imprinted into the wound green sheet from the carrier back surface; ≥ 4 counted is graded poor.",
+     condition: {depth: "≥ 500 nm", sheet: "1 µm dry green sheet, wound"},
+     aliases: [{term: 배면 전사 함몰 검사, lang: ko, scope: wiki}, {term: DP2, lang: en, scope: wiki}]}
+  - {id: meas.tape_casting.recess_count, type: MeasurementItem, unit: "1", method: recess inspection of the sheet surface transferred from the release film,
+     part_of: substep.tape_casting.sheet_inspection, described_by: tape-casting-mlcc,
+     label: "Release-side recess count (≥ 150 nm)", definition: "Number of recesses or depressions ≥ 150 nm deep on the sheet surface that was in contact with the release layer (grade C = ≥ 6).",
+     condition: {depth: "≥ 150 nm", sheet: "1 µm dry green sheet"},
+     aliases: [{term: 이형면 함몰 검사, lang: ko, scope: wiki}]}
   - {id: meas.tape_casting.tensile_test, type: MeasurementItem, unit: "%", method: tensile test of a green-sheet strip,
      part_of: substep.tape_casting.sheet_inspection, described_by: tape-casting-mlcc,
      label: "Green-sheet tensile test (elongation)", definition: "Elongation at break of a dried green-sheet strip in a tensile test; the strength readout of the same test is meas.tape_casting.tensile_strength.",
@@ -648,9 +658,11 @@ nodes:
      sources: [murata-us5520994], evidence: {page: tape-casting-mlcc, quote: "0.05–1.0 µm [murata-us5520994]"}}
   - {id: claim.tape_casting.release_ra, type: Claim, about: param.tape_casting.release_ra, grade: patent_example,
      value_text: "Ra ≤ 8 nm", value: {max: 8, unit: nm},
+     note: "inventive spec; its stated pinhole rationale is not supported within one release chemistry (wiki 2026-12-09), see claim.tape_casting.release_rough_no_pinhole",
      sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "Ra ≤ 8 nm, Rp ≤ 50 nm"}}
   - {id: claim.tape_casting.release_rp, type: Claim, about: param.tape_casting.release_rp, grade: patent_example,
      value_text: "Rp ≤ 50 nm", value: {max: 50, unit: nm},
+     note: "inventive spec; its stated pinhole rationale is not supported within one release chemistry (wiki 2026-12-09), see claim.tape_casting.release_rough_no_pinhole",
      sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "Ra ≤ 8 nm, Rp ≤ 50 nm"}}
   - {id: claim.tape_casting.backcoat_ra, type: Claim, about: param.tape_casting.backcoat_ra, grade: patent_example,
      value_text: "Ra 5–40 nm", value: {min: 5, max: 40, unit: nm},
@@ -703,9 +715,19 @@ nodes:
   - {id: claim.tape_casting.chip_shrinkage_12pct, type: Claim, about: param.sintering.linear_shrinkage, grade: peer_reviewed,
      value_text: "~12 % chip-level green-to-fired linear shrinkage (X5R BT chip dilatometry)", value: {nominal: 12, unit: "%"},
      sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: green-tape-shrinkage-anisotropy, quote: "the chip-level fired-to-green linear shrinkage is ~12% end-to-end"}}
-  - {id: claim.tape_casting.pinhole_criterion, type: Claim, about: meas.tape_casting.pinhole_count, grade: patent_example,
-     value_text: "depressions ≥ 500 nm deep; ≥ 4 counted = poor", value: {min: 4, unit: "1"}, context: reject threshold,
-     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "Pinhole criterion: depressions ≥500 nm deep"}}
+  - {id: claim.tape_casting.pinhole_criterion, type: Claim, about: meas.tape_casting.pinhole_count, grade: superseded,
+     value_text: "depressions ≥ 500 nm deep; ≥ 4 counted = poor (read as the pinhole criterion)", value: {min: 4, unit: "1"}, context: reject threshold,
+     note: "wiki corrected 2026-12-09: the ≥ 500 nm / ≥ 4 'poor' criterion is the DP2 back-surface imprint grade, not the pinhole grade; see claim.tape_casting.dp2_criterion and claim.tape_casting.pinhole_grade",
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: 'Pinhole criterion: depressions ≥500 nm deep; ≥4 counted is "poor" [lintec-us20150086749] (corrected 2026-12-09: this is the DP2 back-surface imprint grade, not the pinhole grade'}}
+  - {id: claim.tape_casting.dp2_criterion, type: Claim, about: meas.tape_casting.backside_imprint_count, grade: patent_example,
+     value_text: "DP2: depressions ≥ 500 nm deep imprinted from the carrier back surface; ≥ 4 counted = poor", value: {min: 4, unit: "1"}, context: "reject threshold, 1 µm sheet",
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: 'depressions ≥500 nm deep; ≥4 counted is "poor" [lintec-us20150086749] (corrected 2026-12-09: this is the DP2 back-surface imprint grade, not the pinhole grade'}}
+  - {id: claim.tape_casting.pinhole_grade, type: Claim, about: meas.tape_casting.pinhole_count, grade: patent_example,
+     value_text: "pinholes ('coating' grade) in a 1 µm sheet: A none, B 1–5, C ≥ 6", value: {min: 6, unit: "1"}, context: grade C threshold,
+     sources: [us20150037536, lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: 'the patents grade pinholes separately as "coating": A none, B 1–5, C ≥6 in a 1 µm sheet'}}
+  - {id: claim.tape_casting.recess_grade, type: Claim, about: meas.tape_casting.recess_count, grade: patent_example,
+     value_text: "≥ 150 nm recesses on the release-side surface; grade C = ≥ 6", value: {min: 6, unit: "1"}, context: "grade C threshold, 1 µm sheet",
+     sources: [us20150037536], evidence: {page: tape-casting-mlcc, quote: "more ≥150 nm recesses (grade C, ≥6)"}}
   - {id: claim.tape_casting.d_floor_mainstream, type: Claim, about: param.design.dielectric_thickness, grade: general_practice,
      value_text: "0.4–0.5 µm fired (mainstream production floor; 5 grains × 100 nm)", value: {min: 0.4, max: 0.5, unit: µm},
      sources: [wiki], evidence: {page: dielectric-layer-thickness-floor, quote: "Mainstream production | 0.4–0.5 µm"}}
@@ -854,6 +876,140 @@ nodes:
   - {id: claim.tape_casting.slot_die_threshold, type: Claim, about: param.tape_casting.dry_thickness, grade: general_practice,
      value_text: "slot-die / lip / microgravure heads used below ~50 µm", value: {max: 50, unit: µm}, context: coating-head selection,
      sources: [wiki-tc], evidence: {page: tape-casting-mlcc, quote: "Slot-die, lip, or microgravure: used for tapes thinner than ~50 µm"}}
+
+  # ======================= 2026-12-09 gap-02 update: nodes =======================
+  # Source: wiki/sources/gap-02-tape-lamination-cutting-research-notes (tape casting, slurry, thickness parts)
+  # and the concept pages it updated. Patent embodiments unless stated; non-MLCC items carry context.
+  - {id: param.slurry.binder_tg, type: ParameterDef, role: material, unit: °C, described_by: slurry-preparation-mlcc,
+     label: "Binder glass-transition temperature (Tg)",
+     definition: "Average glass-transition temperature of the binder (free binder or binder film), as chosen at slurry make-up; the green-sheet Tg is higher than this.",
+     aliases: [{term: 바인더 유리전이온도, lang: ko, scope: wiki}, {term: binder Tg, lang: en, scope: wiki}]}
+  - {id: param.tape_casting.backcoat_rp, type: ParameterDef, role: material, unit: nm, described_by: tape-casting-mlcc,
+     label: "Carrier back-surface peak height Rp",
+     definition: "Maximum peak height Rp of the carrier back surface, which contacts the sheet surface when the cast sheet is wound.",
+     aliases: [{term: 배면 Rp, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.sheet_surface_ra, type: ParameterDef, role: output, unit: nm, described_by: tape-casting-mlcc,
+     label: "Green-sheet surface roughness Ra",
+     definition: "Arithmetic mean roughness Ra of the dried (and, if smoothed, pressed) green-sheet surface before stacking.",
+     aliases: [{term: 시트 표면 Ra, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.smoothing_pressure, type: ParameterDef, role: setpoint, unit: MPa, described_by: tape-casting-mlcc,
+     label: "Green-sheet smoothing pressure (plate press)",
+     definition: "Pressure of the plate (or hydrostatic) press that smooths the dried green sheet before stacking; wiki source gives kgf/cm².",
+     aliases: [{term: 시트 평활화 압력, lang: ko, scope: wiki}]}
+  - {id: param.design.dielectric_thickness_sigma, type: ParameterDef, role: output, unit: µm, described_by: dielectric-layer-thickness-floor,
+     label: "Fired dielectric-layer thickness scatter (σ_d)",
+     definition: "Standard deviation of the fired dielectric-layer thickness across the active layers of a chip.",
+     aliases: [{term: 유전체 두께 편차, lang: ko, scope: wiki}, {term: σ_d, lang: en, scope: wiki}]}
+  - {id: fail.tape_casting.release_recess, type: FailureMode, label: "Recesses ≥ 150 nm on the release-side sheet surface", described_by: tape-casting-mlcc,
+     aliases: [{term: 이형면 함몰, lang: ko, scope: wiki}]}
+  - {id: fail.tape_casting.backside_imprint, type: FailureMode, label: "Back-surface imprint depressions (≥ 500 nm, DP2)", described_by: tape-casting-mlcc,
+     aliases: [{term: 배면 전사 함몰, lang: ko, scope: wiki}]}
+  - {id: fail.tape_casting.carrier_curl, type: FailureMode, label: "Carrier-film curl from a thick release layer", described_by: tape-casting-mlcc,
+     aliases: [{term: 캐리어 필름 컬, lang: ko, scope: wiki}]}
+  - {id: fail.tape_casting.drying_skin, type: FailureMode, label: "Drying skin on the tape surface", described_by: tape-casting-mlcc,
+     aliases: [{term: 건조 표피 형성, lang: ko, scope: wiki}]}
+  - {id: fail.tape_casting.poor_size_stability, type: FailureMode, label: "Poor green-sheet size stability", described_by: slurry-preparation-mlcc,
+     aliases: [{term: 시트 치수 불안정, lang: ko, scope: wiki}]}
+  - {id: mitig.tape_casting.sheet_smoothing, type: Mitigation, label: "Green-sheet smoothing before stacking (calender, plate or hydrostatic press)", described_by: tape-casting-mlcc,
+     aliases: [{term: 시트 평활화, lang: ko, scope: wiki}]}
+  - {id: mitig.tape_casting.slow_stepwise_drying, type: Mitigation, label: "Slow or stepwise drying", described_by: tape-casting-mlcc,
+     aliases: [{term: 저속·단계 건조, lang: ko, scope: wiki}]}
+
+  # ======================= 2026-12-09 gap-02 update: claims =======================
+  # --- release layer and carrier ---
+  - {id: claim.tape_casting.release_thin_layer, type: Claim, about: param.tape_casting.release_layer_thickness, grade: patent_example,
+     value_text: "< 0.3 µm (0.10–0.25 µm, UV-cured): rougher release surface, ≥ 150 nm recesses grade C, release grade B, no pinholes (1 µm sheet)", value: {min: 0.10, max: 0.25, unit: µm},
+     context: "comparative examples, Lintec UV-cured silicone-containing release",
+     sources: [us20150037536], evidence: {page: tape-casting-mlcc, quote: "A UV-cured release layer thinner than 0.3 µm (0.10–0.25 µm) gives a rougher release surface (Ra 9–13 nm, Rp 62–147 nm), more ≥150 nm recesses (grade C, ≥6) and less smooth release (grade B, released without breaking), but no pinholes (grade A) in a 1 µm sheet"}}
+  - {id: claim.tape_casting.release_ok_layer, type: Claim, about: param.tape_casting.release_layer_thickness, grade: patent_example,
+     value_text: "0.37–3.00 µm (same UV chemistry): Ra 3–5 nm, Rp 9–49 nm, recesses grade A", value: {min: 0.37, max: 3.00, unit: µm},
+     context: "inventive examples, 1 µm sheet",
+     sources: [us20150037536], evidence: {page: tape-casting-mlcc, quote: "A release layer of 0.37–3.00 µm with the same silicone-containing UV chemistry reached Ra 3–5 nm and Rp 9–49 nm and gave recesses grade A in all examples"}}
+  - {id: claim.tape_casting.release_thick_curl, type: Claim, about: param.tape_casting.release_layer_thickness, grade: patent_example,
+     value_text: "about 3 µm is too thick: the carrier film curls", value: {nominal: 3, unit: µm},
+     sources: [us20150037536, lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "A release layer that is too thick (about 3 µm) curls the carrier film"}}
+  - {id: claim.tape_casting.release_thin_ra, type: Claim, about: param.tape_casting.release_ra, grade: patent_example,
+     value_text: "Ra 9–13 nm with a 0.10–0.25 µm release layer", value: {min: 9, max: 13, unit: nm},
+     sources: [us20150037536], evidence: {page: tape-casting-mlcc, quote: "(Ra 9–13 nm, Rp 62–147 nm)"}}
+  - {id: claim.tape_casting.release_thin_rp, type: Claim, about: param.tape_casting.release_rp, grade: patent_example,
+     value_text: "Rp 62–147 nm with a 0.10–0.25 µm release layer", value: {min: 62, max: 147, unit: nm},
+     sources: [us20150037536], evidence: {page: tape-casting-mlcc, quote: "(Ra 9–13 nm, Rp 62–147 nm)"}}
+  - {id: claim.tape_casting.release_ok_ra, type: Claim, about: param.tape_casting.release_ra, grade: patent_example,
+     value_text: "Ra 3–5 nm with a 0.37–3.00 µm release layer", value: {min: 3, max: 5, unit: nm},
+     sources: [us20150037536], evidence: {page: tape-casting-mlcc, quote: "reached Ra 3–5 nm and Rp 9–49 nm"}}
+  - {id: claim.tape_casting.release_ok_rp, type: Claim, about: param.tape_casting.release_rp, grade: patent_example,
+     value_text: "Rp 9–49 nm with a 0.37–3.00 µm release layer", value: {min: 9, max: 49, unit: nm},
+     sources: [us20150037536], evidence: {page: tape-casting-mlcc, quote: "reached Ra 3–5 nm and Rp 9–49 nm"}}
+  - {id: claim.tape_casting.release_rough_pinhole_assertion, type: Claim, about: param.tape_casting.release_ra, grade: superseded,
+     value_text: "release-surface Ra > 8 nm / Rp > 50 nm asserted to cause pinholes in a 1 µm sheet",
+     note: "patent assertion not supported by the patents' own same-chemistry data (wiki 2026-12-09); not encoded as an edge",
+     sources: [us20150037536, lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "The release-film patents assert that release-surface Ra/Rp above 8 nm / 50 nm causes pinholes in a 1 µm sheet"}}
+  - {id: claim.tape_casting.release_rough_no_pinhole, type: Claim, about: param.tape_casting.release_ra, grade: derived,
+     value_text: "within one chemistry rough films gave no pinholes; pinholes came from heat-curable addition-silicone or thermosetting layers, and a smooth film (Ra 3 nm, 7.5 % silicone) gave pinholes grade B",
+     sources: [us20150037536, lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "but their own data do not show it within one chemistry: the films that gave pinholes were heat-curable addition silicone or thermosetting layers, same-chemistry rough films gave none, and a smooth film (Ra 3 nm, 7.5 % silicone) gave pinholes grade B"}}
+  - {id: claim.tape_casting.backcoat_rp_dp2, type: Claim, about: param.tape_casting.backcoat_rp, grade: patent_example,
+     value_text: "back-surface Rp 273 → 450 → 619 nm gives DP2 grade A → B → C (≥ 500 nm depressions in a wound 1 µm sheet)", value: {min: 273, max: 619, unit: nm},
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "Higher carrier back-surface roughness (Rp 273 → 450 → 619 nm) imprints more ≥500 nm depressions into the wound 1 µm sheet (DP2 grade A → B → C)"}}
+  - {id: claim.tape_casting.backcoat_blocking, type: Claim, about: param.tape_casting.backcoat_ra, grade: patent_example,
+     value_text: "back surface Ra ~7–15 nm is too smooth and causes blocking", value: {min: 7, max: 15, unit: nm},
+     note: "lies inside the Ra 5–40 nm back-coat range of the carrier table; the wiki does not flag this",
+     sources: [lintec-us20150086749], evidence: {page: tape-casting-mlcc, quote: "while a too-smooth back surface (Ra ~7–15 nm) causes blocking"}}
+
+  # --- drying, smoothing, thickness ---
+  - {id: claim.tape_casting.sheet_ra_unsmoothed, type: Claim, about: param.tape_casting.sheet_surface_ra, grade: patent_example,
+     value_text: "120–228 nm unsmoothed BaTiO₃ green sheet (smoothed ~24 nm not re-checked)", value: {min: 120, max: 228, unit: nm},
+     sources: [us6692598], evidence: {page: tape-casting-mlcc, quote: "lowers sheet Ra from 120–228 nm unsmoothed"}}
+  - {id: claim.tape_casting.smoothing_plate_window, type: Claim, about: param.tape_casting.smoothing_pressure, grade: patent_example,
+     value_text: "plate press at 20 °C, 1000 → 6000 kgf/cm² (98 → 588 MPa): sheet Ra 110 → 72 nm", value: {min: 98, max: 588, unit: MPa}, context: "210 nm powder, Table 2",
+     sources: [us6692598], evidence: {page: tape-casting-mlcc, quote: "Plate pressing at 20 °C from 1000 to 6000 kgf/cm² (98 → 588 MPa) lowered sheet Ra from 110 to 72 nm"}}
+  - {id: claim.tape_casting.smoothing_overpress, type: Claim, about: param.tape_casting.smoothing_pressure, grade: patent_example,
+     value_text: "10,000 kgf/cm² (≈ 980 MPa) raised Ra again to 165 nm; 12,000 kgf/cm² (≈ 1180 MPa) broke the sheet", value: {min: 980, max: 1180, unit: MPa},
+     sources: [us6692598], evidence: {page: tape-casting-mlcc, quote: "but 10,000 kgf/cm² raised Ra again to 165 nm and 12,000 kgf/cm² broke the sheet"}}
+  - {id: claim.tape_casting.smoothing_short_rate, type: Claim, about: mitig.tape_casting.sheet_smoothing, grade: patent_example,
+     value_text: "short rate 70–100 % unsmoothed → 0–10 % smoothed; 3 µm × 100 layers: 70 %, 35 h → 0 %, 92 h; 1 µm × 450 layers: 100 % → 10 %",
+     context: "Ni/BaTiO₃ MLCC, Tables 8–11; table values used where text differs (70 vs 80 %, 0.1 vs 1 h)",
+     sources: [us6692598], evidence: {page: dielectric-layer-thickness-floor, quote: "Smoothing green sheets before stacking cut the short rate from 70–100 % unsmoothed to 0–10 % and lengthened life (for example 3 µm, 100 layers: 70 % shorts and 35 h unsmoothed vs 0 % and 92 h fully smoothed; 1 µm, 450 layers: 100 % vs 10 % shorts)"}}
+  - {id: claim.tape_casting.smoothing_thin_penalty, type: Claim, about: mitig.tape_casting.sheet_smoothing, grade: derived,
+     value_text: "unsmoothed shorts 70 % / 95 % at 3 µm (100 / 300 layers) vs 98 % / 100 % at 1 µm (100 / 450 layers)",
+     note: "link is via the smoothing treatment, not a measured Ra per capacitor",
+     sources: [us6692598], evidence: {page: dielectric-layer-thickness-floor, quote: "The penalty of unsmoothed sheets was larger for thinner layers and more layers: 70 % and 95 % shorts at 3 µm (100 and 300 layers) versus 98 % and 100 % at 1 µm (100 and 450 layers)"}}
+  - {id: claim.tape_casting.thickness_variation_coater, type: Claim, about: param.tape_casting.thickness_variation, grade: patent_example,
+     value_text: "±3–5 % for coater or blade layers (patent background, method-level, not production MLCC)", value: {min: 3, max: 5, unit: "%"},
+     sources: [us7326310], evidence: {page: tape-casting-mlcc, quote: "coater or blade ±3–5 %, screen printing ±10–20 %, and the invention's photosensitive method ±2–3 %"}}
+  - {id: claim.tape_casting.thickness_variation_screen, type: Claim, about: param.tape_casting.thickness_variation, grade: patent_example,
+     value_text: "±10–20 % for screen-printed layers (patent background)", value: {min: 10, max: 20, unit: "%"}, context: "screen printing, not tape casting",
+     sources: [us7326310], evidence: {page: dielectric-layer-thickness-floor, quote: "Screen-printed layers vary about ±10–20 % in thickness against ±3–5 % for coater or blade layers"}}
+  - {id: claim.tape_casting.thickness_variation_photosensitive, type: Claim, about: param.tape_casting.thickness_variation, grade: patent_example,
+     value_text: "±2–3 % for the patent's photosensitive method", value: {min: 2, max: 3, unit: "%"}, context: photosensitive layer-forming method,
+     sources: [us7326310], evidence: {page: tape-casting-mlcc, quote: "the invention's photosensitive method ±2–3 %"}}
+  - {id: claim.tape_casting.thickness_variation_battery_blade, type: Claim, about: param.tape_casting.thickness_variation, grade: patent_example,
+     value_text: "conventional 13-inch blade: centre ~5 % lighter than edge; profiled blades: average deviation 1.21 % → 0.57–0.62 % (different metrics)", value: {nominal: 5, unit: "%"},
+     context: "carbon/PVDF battery tape at 20 in/min, not ceramic",
+     sources: [us6375451], evidence: {page: tape-casting-mlcc, quote: "A conventional 13-inch doctor blade gave centre samples about 5 % lighter than edge samples, and in test profiled blades cut the average deviation from 1.21 % to 0.57–0.62 %"}}
+  - {id: claim.tape_casting.thickness_capacitance, type: Claim, about: param.tape_casting.dry_thickness, grade: patent_example,
+     value_text: "+10 % sheet thickness (10.0 → 11.0 µm) → about −10 % capacitance; corrected by stacking 10 % more sheets chosen from an X-ray or β-ray thickness reading", value: {min: 10.0, max: 11.0, unit: µm},
+     sources: [us5942063], evidence: {page: tape-casting-mlcc, quote: "A green-sheet thickness increase of 10 % (10.0 → 11.0 µm) reduced capacitance by about 10 %, which the patent corrects by stacking 10 % more sheets chosen from an X-ray or β-ray thickness reading"}}
+  - {id: claim.tape_casting.sigma_d_life, type: Claim, about: param.design.dielectric_thickness_sigma, grade: patent_example,
+     value_text: "σ_d 0.045–0.054 µm → 16.0–19.6 h; σ_d 0.10–0.12 µm → 1.4–1.7 h accelerated life", value: {min: 0.045, max: 0.12, unit: µm},
+     context: "0.6 × 0.3 × 0.3 mm, 240 layers, mean d ~0.53 µm, 160 °C, 5 V/µm, n = 20; table extraction partly garbled",
+     sources: [us11842855], evidence: {page: dielectric-layer-thickness-floor, quote: "σ_d 0.045–0.054 µm gave 16.0–19.6 h, while σ_d 0.10–0.12 µm gave 1.4–1.7 h"}}
+  - {id: claim.tape_casting.green_density_lamination_window, type: Claim, about: param.tape_casting.green_density, grade: patent_example,
+     value_text: "sheet void content 6–25 % laminated well; 2–5 % or 26–32 % laminated poorly (one row at 15 % also poor)",
+     context: "ceramic-substrate sheets, not MLCC; organic ratio co-varies with void content",
+     sources: [us6395117], evidence: {page: green-density-vs-shrinkage, quote: "Sheet void content of 2–5 % or 26–32 % gave poor lamination, while 6–25 % laminated well"}}
+
+  # --- binder Tg ---
+  - {id: claim.slurry.binder_tg_press_margin, type: Claim, about: param.slurry.binder_tg, grade: patent_example,
+     value_text: "binder average Tg ≥ 10 °C below the heat-press temperature gives good adhesiveness; Tg 81 °C pressed at 70 °C graded poor", value: {nominal: 81, unit: °C},
+     context: "Sekisui binder patent, press 50–100 °C, evaluation 70 °C, 14.7 MPa, 10 min",
+     sources: [us9447218], evidence: {page: slurry-preparation-mlcc, quote: "A binder whose average Tg is at least 10 °C below the heat-press temperature gives good adhesiveness on heat pressing, and a binder with Tg 81 °C pressed at 70 °C was graded poor"}}
+  - {id: claim.slurry.binder_tg_min, type: Claim, about: param.slurry.binder_tg, grade: patent_example,
+     value_text: "average Tg below 20 °C → poor green-sheet size stability", value: {min: 20, unit: °C},
+     sources: [us9447218], evidence: {page: slurry-preparation-mlcc, quote: "A binder with average Tg below 20 °C gives poor size stability of the green sheet"}}
+  - {id: claim.slurry.sheet_tg_offset, type: Claim, about: param.slurry.binder_tg, grade: peer_reviewed,
+     value_text: "sheet Tg is 4.7–14.4 K above the free-binder-film Tg; the sheet becomes adhesive only ~30–40 K above its own Tg", value: {min: 4.7, max: 14.4, unit: K},
+     context: "alumina, PVB 10 wt %, DOP 0–6 wt %, abstract-level",
+     sources: [nagata-2005-gs-adhesion], evidence: {page: slurry-preparation-mlcc, quote: "A green sheet becomes adhesive only about 30–40 K above its own Tg, and the sheet Tg is 4.7–14.4 K above the free-binder-film Tg at the same PVB/DOP ratio"}}
 
 edges:
   # ---------------- where parameters live ----------------
@@ -1083,7 +1239,8 @@ edges:
      evidence: {page: green-tape-shrinkage-anisotropy, quote: "Thinner tapes shrink more in thickness"}}
   - {from: param.tape_casting.blade_gap, rel: propagates_to, to: param.tape_casting.shrinkage_anisotropy, sign: "-", extracted_by: manual,
      evidence: {page: green-tape-shrinkage-anisotropy, quote: "For sub-µm MLCC dielectric layers, this means thinner = more anisotropic."}}
-  - {from: param.tape_casting.backcoat_ra, rel: can_induce, to: fail.tape_casting.pinhole, extracted_by: manual, note: "too rough back-coat imprints the wound sheet",
+  - {from: param.tape_casting.backcoat_ra, rel: can_induce, to: fail.tape_casting.backside_imprint, extracted_by: manual,
+     note: "too rough back-coat imprints the wound sheet; re-targeted 2026-12-09 from fail.tape_casting.pinhole: the wiki now grades the imprint as DP2 depressions, separate from pinholes",
      evidence: {page: tape-casting-mlcc, quote: "Too rough imprints the sheet when wound (thin spots, shorts)"}}
   - {from: param.tape_casting.backcoat_ra, rel: can_induce, to: fail.tape_casting.blocking, extracted_by: manual, note: "too smooth back-coat",
      evidence: {page: tape-casting-mlcc, quote: "too smooth causes blocking"}}
@@ -1098,7 +1255,8 @@ edges:
   - {from: fail.tape_casting.pinhole, rel: can_induce, to: fail.short_circuit, extracted_by: manual,
      evidence: {page: tape-casting-mlcc, quote: "Pinholes, thin spots → shorts"}}
   - {from: fail.tape_casting.pinhole, rel: detected_by, to: meas.tape_casting.pinhole_count, extracted_by: manual,
-     evidence: {page: tape-casting-mlcc, quote: "Pinhole criterion: depressions ≥500 nm deep"}}
+     note: "quote re-pointed 2026-12-09: the ≥ 500 nm depression criterion is the DP2 imprint grade (see fail.tape_casting.backside_imprint)",
+     evidence: {page: tape-casting-mlcc, quote: 'the patents grade pinholes separately as "coating": A none, B 1–5, C ≥6 in a 1 µm sheet'}}
   - {from: fail.tape_casting.low_green_strength, rel: detected_by, to: meas.tape_casting.tensile_test, extracted_by: manual,
      evidence: {page: tape-casting-mlcc, quote: "Tensile strength ≥ 15 MPa, elongation 15–25%"}}
 
@@ -1217,6 +1375,104 @@ edges:
   - {from: claim.tape_casting.binder_lowers_strength, rel: contradicts, to: claim.tape_casting.binder_raises_strength, extracted_by: manual,
      note: "binder-burnout-debinding says higher binder weakens the tape; green-tape-shrinkage-anisotropy and slurry-preparation-mlcc say it strengthens it; no wiki callout yet, unresolved (likely a fixed-solids vs fixed-powder basis difference)"}
 
+  # ---------------- 2026-12-09 gap-02 update: placement and measurement ----------------
+  - {from: substep.slurry.binder_plasticizer_solution, rel: has_param, to: param.slurry.binder_tg, extracted_by: manual}
+  - {from: substep.tape_casting.carrier_preparation, rel: has_param, to: param.tape_casting.backcoat_rp, extracted_by: manual}
+  - {from: substep.tape_casting.sheet_inspection, rel: has_param, to: param.tape_casting.sheet_surface_ra, extracted_by: manual}
+  - {from: step.tape_casting, rel: has_param, to: param.tape_casting.smoothing_pressure, extracted_by: manual,
+     note: "sheet smoothing runs after drying, before stacking; no sub-step node for it"}
+  - {from: param.tape_casting.sheet_surface_ra, rel: measured_by, to: meas.tape_casting.sheet_roughness, extracted_by: manual}
+  - {from: fail.tape_casting.backside_imprint, rel: detected_by, to: meas.tape_casting.backside_imprint_count, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "DP2 = depressions ≥500 nm imprinted from the carrier back surface"}}
+  - {from: fail.tape_casting.release_recess, rel: detected_by, to: meas.tape_casting.recess_count, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "recesses or depressions ≥150 nm on the transferred surface"}}
+
+  # ---------------- 2026-12-09 gap-02 update: release layer and carrier ----------------
+  - {from: param.tape_casting.release_layer_thickness, rel: propagates_to, to: param.tape_casting.release_ra, sign: "-", extracted_by: manual, confidence: 0.7,
+     note: "threshold: below ~0.3 µm (0.10–0.25 µm: Ra 9–13 nm) vs 0.37–3.00 µm (Ra 3–5 nm); one UV-cured silicone-containing chemistry, patent examples",
+     evidence: {page: tape-casting-mlcc, quote: "A UV-cured release layer thinner than 0.3 µm (0.10–0.25 µm) gives a rougher release surface"}}
+  - {from: param.tape_casting.release_layer_thickness, rel: propagates_to, to: param.tape_casting.release_rp, sign: "-", extracted_by: manual, confidence: 0.7,
+     note: "threshold: below ~0.3 µm (Rp 62–147 nm) vs 0.37–3.00 µm (Rp 9–49 nm); one UV chemistry, patent examples",
+     evidence: {page: tape-casting-mlcc, quote: "A UV-cured release layer thinner than 0.3 µm (0.10–0.25 µm) gives a rougher release surface (Ra 9–13 nm, Rp 62–147 nm)"}}
+  - {from: param.tape_casting.release_layer_thickness, rel: can_induce, to: fail.tape_casting.release_recess, extracted_by: manual,
+     note: "too thin (< 0.3 µm); no pinholes resulted",
+     evidence: {page: tape-casting-mlcc, quote: "Recesses ≥150 nm in 1 µm sheets | Release layer <0.3 µm, rough release surface"}}
+  - {from: param.tape_casting.release_ra, rel: affects, to: fail.tape_casting.release_recess, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "roughness co-varies with release-layer thickness within one UV chemistry; sheet defect only, no fired-short data",
+     evidence: {page: tape-casting-mlcc, quote: "Recesses ≥150 nm in 1 µm sheets | Release layer <0.3 µm, rough release surface"}}
+  - {from: param.tape_casting.release_rp, rel: affects, to: fail.tape_casting.release_recess, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "roughness co-varies with release-layer thickness within one UV chemistry; sheet defect only, no fired-short data",
+     evidence: {page: tape-casting-mlcc, quote: "Recesses ≥150 nm in 1 µm sheets | Release layer <0.3 µm, rough release surface"}}
+  - {from: param.tape_casting.release_layer_thickness, rel: can_induce, to: fail.tape_casting.carrier_curl, extracted_by: manual,
+     note: "too thick (about 3 µm)",
+     evidence: {page: tape-casting-mlcc, quote: "Carrier-film curl | Release layer ~3 µm thick"}}
+  - {from: param.tape_casting.backcoat_rp, rel: affects, to: fail.tape_casting.backside_imprint, sign: "+", extracted_by: manual,
+     note: "Rp 273 → 450 → 619 nm gives DP2 grade A → B → C in a wound 1 µm sheet (Lintec patent)",
+     evidence: {page: tape-casting-mlcc, quote: "Higher carrier back-surface roughness (Rp 273 → 450 → 619 nm) imprints more ≥500 nm depressions into the wound 1 µm sheet"}}
+  - {from: fail.tape_casting.backside_imprint, rel: can_induce, to: fail.short_circuit, extracted_by: manual, confidence: 0.6,
+     note: "shorts are stated in the carrier table; the patent itself grades sheet imprints only, no fired-MLCC short data",
+     evidence: {page: tape-casting-mlcc, quote: "Too rough imprints the sheet when wound (thin spots, shorts)"}}
+
+  # ---------------- 2026-12-09 gap-02 update: drying (non-MLCC sources) ----------------
+  - {from: substep.tape_casting.drying, rel: can_induce, to: fail.tape_casting.drying_skin, extracted_by: manual, confidence: 0.6,
+     note: "top-side heating or fast surface evaporation; thick tapes > ~127 µm, not MLCC, qualitative",
+     evidence: {page: tape-casting-mlcc, quote: "Top-side heating or fast surface evaporation forms a skin on the tape"}}
+  - {from: fail.tape_casting.drying_skin, rel: can_induce, to: fail.tape_casting.crack_curl, extracted_by: manual, confidence: 0.6,
+     note: "cracks, wrinkles and wedging; thick tapes, not MLCC",
+     evidence: {page: tape-casting-mlcc, quote: "forms a skin on the tape, which causes cracks, wrinkles and wedging"}}
+  - {from: param.tape_casting.drying_temperature, rel: affects, to: fail.tape_casting.surface_roughness, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "0.47 mm substrate sheets, not MLCC, qualitative",
+     evidence: {page: tape-casting-mlcc, quote: "High drying temperature roughens the sheet surface through rapid volatilization of internal solvent"}}
+  - {from: fail.tape_casting.crack_curl, rel: mitigated_by, to: mitig.tape_casting.slow_stepwise_drying, extracted_by: manual, confidence: 0.6,
+     note: "ceramic-substrate sheets dried near 100 °C, not MLCC, qualitative",
+     evidence: {page: tape-casting-mlcc, quote: "Slow or stepwise drying reduces cracking"}}
+
+  # ---------------- 2026-12-09 gap-02 update: sheet smoothing ----------------
+  - {from: fail.tape_casting.surface_roughness, rel: mitigated_by, to: mitig.tape_casting.sheet_smoothing, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Smoothing the green sheet (calender, plate or hydrostatic press) before stacking lowers sheet Ra from 120–228 nm unsmoothed"}}
+  - {from: fail.short_circuit, rel: mitigated_by, to: mitig.tape_casting.sheet_smoothing, extracted_by: manual,
+     note: "Murata patent, Ni/BaTiO₃ MLCC, 1–3 µm layers; the link is the smoothing treatment, not a measured sheet Ra",
+     evidence: {page: dielectric-layer-thickness-floor, quote: "Smoothing green sheets before stacking cut the short rate from 70–100 % unsmoothed to 0–10 % and lengthened life"}}
+  - {from: param.tape_casting.smoothing_pressure, rel: propagates_to, to: param.tape_casting.sheet_surface_ra, sign: "-", extracted_by: manual, confidence: 0.6,
+     note: "optimum: 98 → 588 MPa lowers Ra 110 → 72 nm; ~980 MPa raises Ra to 165 nm and ~1180 MPa breaks the sheet",
+     evidence: {page: tape-casting-mlcc, quote: "Plate pressing at 20 °C from 1000 to 6000 kgf/cm² (98 → 588 MPa) lowered sheet Ra from 110 to 72 nm, but 10,000 kgf/cm² raised Ra again to 165 nm"}}
+  - {from: param.tape_casting.smoothing_pressure, rel: propagates_to, to: param.tape_casting.green_density, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "the patent text states smoothing raises sheet density; no pressure-to-density numbers",
+     evidence: {page: tape-casting-mlcc, quote: "the patent text states that smoothing raises green-sheet density"}}
+
+  # ---------------- 2026-12-09 gap-02 update: thickness, uniformity, density ----------------
+  - {from: param.tape_casting.dry_thickness, rel: affects, to: prop.capacitance, sign: "-", formula: "C ∝ 1/d", extracted_by: manual,
+     note: "Murata patent embodiment: +10 % sheet thickness → about −10 % capacitance; same physics as the dry_thickness → dielectric_thickness → capacitance chain",
+     evidence: {page: tape-casting-mlcc, quote: "A green-sheet thickness increase of 10 % (10.0 → 11.0 µm) reduced capacitance by about 10 %"}}
+  - {from: param.tape_casting.thickness_variation, rel: propagates_to, to: param.design.dielectric_thickness_sigma, sign: "+", extracted_by: manual,
+     note: "green-sheet ± % non-uniformity carries into the fired-layer scatter",
+     evidence: {page: tape-casting-mlcc, quote: "Its thickness, uniformity, and defect density pass almost unchanged into the fired dielectric"}}
+  - {from: param.design.dielectric_thickness_sigma, rel: affects, to: prop.mttf, sign: "-", extracted_by: manual,
+     note: "accelerated life at 160 °C, 5 V/µm, mean d ~0.53 µm (TDK patent embodiment, n = 20)",
+     evidence: {page: dielectric-layer-thickness-floor, quote: "Larger dielectric-layer thickness scatter shortened accelerated life and lowered BDV"}}
+  - {from: param.design.dielectric_thickness_sigma, rel: affects, to: prop.breakdown_voltage, sign: "-", extracted_by: manual,
+     note: "TDK patent embodiment; BDV values not given on the wiki line",
+     evidence: {page: dielectric-layer-thickness-floor, quote: "Larger dielectric-layer thickness scatter shortened accelerated life and lowered BDV"}}
+  - {from: param.tape_casting.green_density, rel: can_induce, to: fail.stacking_lamination.delamination, extracted_by: manual, confidence: 0.6,
+     note: "both ends: too dense (void 2–5 %) and too porous (void 26–32 %) laminate poorly; ceramic-substrate sheets, not MLCC",
+     evidence: {page: green-density-vs-shrinkage, quote: "Sheets that are too dense laminate badly as well as sheets that are too porous."}}
+
+  # ---------------- 2026-12-09 gap-02 update: binder Tg ----------------
+  - {from: param.slurry.binder_tg, rel: affects, to: fail.stacking_lamination.delamination, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "relative to the heat-press temperature: Tg ≤ T_press − 10 °C gives good adhesion (Sekisui binder patent); sheet-Tg reference differs, see contradiction",
+     evidence: {page: slurry-preparation-mlcc, quote: "A binder whose average Tg is at least 10 °C below the heat-press temperature gives good adhesiveness on heat pressing"}}
+  - {from: param.slurry.binder_tg, rel: can_induce, to: fail.tape_casting.poor_size_stability, extracted_by: manual,
+     note: "too low (average Tg below 20 °C); binder patent, qualitative",
+     evidence: {page: slurry-preparation-mlcc, quote: "A binder with average Tg below 20 °C gives poor size stability of the green sheet"}}
+
+  # ---------------- 2026-12-09 contradictions ----------------
+  - {from: claim.tape_casting.pinhole_criterion, rel: contradicts, to: claim.tape_casting.pinhole_grade, extracted_by: manual,
+     note: "resolved 2026-12-09: the ≥ 500 nm / ≥ 4 criterion is the DP2 back-surface imprint grade; pinholes are graded separately (A none, B 1–5, C ≥ 6)"}
+  - {from: claim.tape_casting.release_rough_pinhole_assertion, rel: contradicts, to: claim.tape_casting.release_rough_no_pinhole, extracted_by: manual,
+     note: "resolved 2026-12-09: the wiki reads the patents' own data as not supporting Ra/Rp → pinholes within one chemistry; pinholes track release chemistry"}
+  - {from: claim.slurry.binder_tg_press_margin, rel: contradicts, to: claim.slurry.sheet_tg_offset, extracted_by: manual,
+     note: "binder Tg ≥ 10 °C below press T [us9447218] vs adhesion only 30–40 K above sheet Tg [nagata-2005-gs-adhesion]; different Tg references and systems; unresolved (callout on stacking-and-lamination-mlcc)"}
+
 gaps:
   - "Slurry feed density meter and flow control (tape-casting line sequence) and green-tape density in g/cm³ (Hagymási 2.17 → 2.25 g/cm³ after lamination): node_types.yaml has no density (g/cm³) or flow-rate unit, so no MeasurementItem for feed density and no absolute-density claim."
   - "Powder c/a (param.powder.tetragonality) and tetragonal fraction -> fired c/a (param.sintering.tetragonality): implied by the powder QC c/a check, not stated; both stay sinks."
@@ -1226,12 +1482,23 @@ gaps:
   - "Hydrothermal temperature -> particle size (10–15 nm at 100–150 °C): no monotone statement; kept as a claim only."
   - "Binder content -> burnout shrinkage and burnout cracking (green-tape-shrinkage-anisotropy) belong to the binder_burnout area; residual carbon / incomplete debinding defect not linked here."
   - "Binder MW, PVB blend ratio, DP and plasticizer/binder ratio -> elongation / tensile strength: values given, direction not stated. Binder content -> tensile strength is encoded with a contradiction pair (claim.tape_casting.binder_raises_strength vs binder_lowers_strength)."
-  - "Vacuum de-airing as mitigation of entrained bubbles and zoned drying as mitigation of crack/curl: implied by the process sequence, not stated as countermeasures."
-  - "Thickness non-uniformity -> voltage rating / breakdown margin and -> capacitance variation (mlcc-manufacturing-process): no lot-scatter node and no quantified link; only the thin-spot (pinhole) risk is encoded."
+  - "Vacuum de-airing as mitigation of entrained bubbles and zoned drying as mitigation of crack/curl: implied by the process sequence, not stated as countermeasures. Partly resolved 2026-12-09: slow or stepwise drying -> less cracking is now stated (ceramic-substrate sheets, not MLCC) and encoded as mitig.tape_casting.slow_stepwise_drying at confidence 0.6; de-airing stays open."
+  - "Thickness non-uniformity -> voltage rating / breakdown margin and -> capacitance variation (mlcc-manufacturing-process): no lot-scatter node and no quantified link; only the thin-spot (pinhole) risk is encoded. Partly resolved 2026-12-09: param.design.dielectric_thickness_sigma added (-> shorter accelerated life, lower BDV, TDK patent), green-sheet thickness -> capacitance (+10 % -> -10 %), and method-level ±% claims (coater/blade ±3–5 %, screen ±10–20 %). Capacitance CV % vs green-sheet uniformity in production: still NOT FOUND."
   - "Layer-to-layer shrinkage mismatch -> later delamination / warp (tape-casting-mlcc defect table): the cause is not a single tape parameter."
   - "Mill peripheral speed, mill solids, HP pressure and passes -> D90: given only as a combined recipe result; only bead size was linked (confidence 0.6)."
   - "Shell thickness -> TCC / DC-bias / IR (core-shell-batio3 linkage table) is stated for shell presence, not for thickness. Core size and shell RE concentration now exist in dielectric.yaml (d50 -> core size edge lives there)."
   - "Casting speed and binder MW -> shrinkage anisotropy: source says minor influence; no edge. Casting speed, drying-tunnel length and zone-1 solvent removal -> drying time / crack-curl: not stated."
-  - "Release-surface Ra/Rp, release-layer and carrier thickness: listed as requirements for 0.5–2 µm sheets (dielectric-layer-thickness-floor) but no consequence or direction stated; nodes stay isolated."
+  - "Resolved 2026-12-09 (release layer): release-layer thickness < 0.3 µm -> rougher release surface -> more ≥150 nm recesses (no pinholes); ~3 µm -> carrier curl; back-surface Rp -> DP2 imprint depressions; too-smooth back surface -> blocking. Carrier (PET base) thickness still has no stated consequence and stays isolated."
   - "Dopant-coating recipe parameters (pH, drying and calcination T/time) and coating thickness -> shell uniformity: uniform vs variable shell is stated per route (coated vs dry-mixed), not per parameter; no edge."
   - "Particle aspect ratio, particle orientation, release Ra/Rp, surface OH⁻: no measurement method named in the wiki, so no MeasurementItem."
+  - "Release-surface Ra/Rp -> pinholes (2026-12-09): the release-film patents assert Ra > 8 nm / Rp > 50 nm causes pinholes, but their own same-chemistry data do not show it (pinholes track release chemistry). Recorded as claim.tape_casting.release_rough_pinhole_assertion (superseded) vs release_rough_no_pinhole with a contradicts edge; deliberately no causal edge."
+  - "Release-surface roughness -> fired-MLCC short rate: NOT FOUND (patents test sheet defects only). Release recesses and DP2 imprints therefore have no edge to fail.short_circuit except the carrier-table statement for the back-coat imprint (confidence 0.6)."
+  - "Thin release layer -> less smooth release (grade B, released without breaking): no node for release smoothness grade; kept in claim.tape_casting.release_thin_layer only."
+  - "Back-surface Ra ~7–15 nm gives blocking (lintec-us20150086749) although the carrier table lists Ra 5–40 nm for the back coat: unflagged on the wiki; worth a wiki check (claim note on claim.tape_casting.backcoat_blocking)."
+  - "Casting speed and slurry viscosity -> green-sheet thickness (us5942063): stated without a sign; tape-thickness equations (Newtonian/Bingham) vs blade gap and speed: NOT FOUND. No edge."
+  - "Drying temperature / zone profile / line speed -> cracking, curl or density for ≤2 µm BaTiO₃ sheets with numbers: NOT FOUND. The drying edges added 2026-12-09 come from thick-tape or substrate-sheet patents (confidence 0.6)."
+  - "Sheet smoothing: smoothed Ra ~24 nm and the 20–70 °C, 300–400 kgf/cm calender row were not re-checked in verification (not encoded; kgf/cm line load has no schema unit). Sheet Ra per capacitor -> shorts is not stated (the link is via the smoothing treatment), so only fail.short_circuit -mitigated_by-> mitig.tape_casting.sheet_smoothing is encoded."
+  - "Green-sheet void content window for lamination (6–25 % good) is encoded against param.tape_casting.green_density (can_induce, confidence 0.6); void content is not exactly 1 − green density (organic ratio co-varies), and the data are ceramic-substrate sheets."
+  - "Left for proc_print_stack (on pages in this file's scope but in their area): internal-electrode thickness spread (tmax − tmin)/td ≥ 0.31 -> lower BDV and life at td ≤ 0.60 µm (us9490069); thinner sheets -> more cut-induced shorts (us9039859); screen-print sag/run-over -> short or conduction failure (us7326310); transfer-adhesive binder PVB -> acrylic/EC lowers transfer good rate (us7517418); side-margin sheet temperature preferably above binder Tg (us12431287). They can reference param.slurry.binder_tg."
+  - "Plasticizer/binder ratio -> lower sheet Tg and higher elongation (kwon-2013-binder-tg): abstract-level, no Direction line; not encoded. Laminated density -> z vs x-y shrinkage ratio: NOT FOUND."
+  - "Thickness-based capacitance correction (stack 10 % more sheets chosen from an X-ray/β-ray reading, us5942063): kept in claim.tape_casting.thickness_capacitance; no capacitance-out-of-tolerance FailureMode to hang a Mitigation on."

@@ -2,12 +2,13 @@
 title: Defect Chemistry of BaTiO₃ (Kröger-Vink)
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
   - arxiv-electron-localization-cation-diffusion.md
   - nasa-ir-degradation-ni-batio3-2015.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 ---
@@ -82,7 +83,10 @@ This is the chemistry the modern [Murata WO2024247128A1 and Samsung Tb-Dy patent
   - Atmosphere PO₂ during sintering
   - Effectiveness of [[re-oxidation-anneal]]
   - Dopant chemistry (acceptor/donor ratio)
-- Vendor differences in `E_k` (1.6 vs 2.8 eV per [[nasa-time-dependent-ir-2013-prb]]) ultimately trace to differences in **dopant pairing and re-oxidation completeness** — a defect-chemistry handle, not a microstructural one.
+- `E_k` differs between parts: about 1.61–1.62 eV for a commercial 4.7 µF 16 V 0805 Ni-BaTiO₃ MLCC (2.49 µm, grain 0.230 µm) and about 2.58 eV for an automotive 0.47 µF 50 V 0805 part (6.39 µm, grain 0.377 µm), both from the same manufacturer ([liu-prb-2013], [[nasa-time-dependent-ir-2013-prb]]). No source read attributes this gap to dopant pairing or re-oxidation; it is confounded with dielectric thickness and grain size. Residual [V_O] set by dopants and re-oxidation remains a plausible handle, but that link is not evidenced here.
+
+> [!warning] Correction (2026-12-09)
+> An earlier revision said: "Vendor differences in `E_k` (1.6 vs 2.8 eV per [[nasa-time-dependent-ir-2013-prb]]) ultimately trace to differences in **dopant pairing and re-oxidation completeness** — a defect-chemistry handle, not a microstructural one." The two parts are from the same manufacturer, the paper gives no chemistry, and its Table VI gives 2.590 eV (2.8 eV is only the Fig. 4 fit line). See [[gap-05-dielectric-reliability-research-notes]].
 
 ## Cross-references
 - [[bme-sintering-atmosphere]]
@@ -94,5 +98,6 @@ This is the chemistry the modern [Murata WO2024247128A1 and Samsung Tb-Dy patent
 ## References
 - [[arxiv-electron-localization-cation-diffusion]] — first-principles cation-migration with V_O
 - [[nasa-ir-degradation-ni-batio3-2015]] — Heywang-Jonker model from Schottky barriers
+- [[gap-05-dielectric-reliability-research-notes]] — E_k correction; Ti-site Ca acceptor and degradation (contradicting sources, see [[dopant-site-occupancy-batio3]])
 - ScienceDirect: "Quantitative analysis of oxidation–reduction behavior of Mn-doped BaTiO₃"
 - HandWiki: Kröger-Vink notation reference

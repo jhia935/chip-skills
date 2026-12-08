@@ -2,8 +2,9 @@
 title: "Yan, Z. — Microstructure Evolution during Sintering of MLCCs: Nanotomography and Discrete Simulations (PhD thesis 2013)"
 type: source
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-09
 sources:
+  - resources/manufacturing/gap-01-printing-electrode-thickness.md
   - resources/literature/tu-darmstadt-mlcc-sintering-thesis.md
 tags:
   - thesis
@@ -28,7 +29,7 @@ Central result: **electrode discontinuity originates from initial heterogeneity 
 ## Materials studied
 
 - **Powders**: Ni powder (Shoei Chemical, PVD-grown, near-spherical, sub-µm) + X5R BT powder (NanoAmor, solid-state synthesis, irregular shape).
-- **Ni paste recipe**: 55 vol% Ni + nano-BT additive (Ni:BT = 100:7 by weight) + 41 vol% terpineol + 4 vol% resin.
+- **Ni paste recipe**: 55 vol% Ni and nano-BT solids combined (Ni:BT = 100:7 by weight, ≈ 49.8 vol% Ni + 5.2 vol% BT, derived) + 41 vol% terpineol + 4 vol% resin, totalling 100 vol%. (Corrected 2026-12-09: an earlier revision read it as 55 vol% Ni plus BT on top; see [[gap-01-printing-electrode-thickness-research-notes]].)
 - **MLCC samples**: EIA 1206 (3.2 × 1.6 × 1.6 mm) and EIA 0603 (1.6 × 0.8 × 0.8 mm), fabricated at Samsung Electro-Mechanics. Dielectric sheets 2.5 µm thick; electrodes 1.2 µm thick by screen printing.
 - **Sintering**: 2% H₂ in Ar, peak 1150–1200 °C, holding 30–60 min.
 

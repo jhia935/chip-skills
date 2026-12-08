@@ -2,10 +2,11 @@
 title: "MLCC Slurry & Tape-Casting Research Notes (patent + literature survey, 2026-11)"
 type: source
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-12-09
 sources:
   - resources/manufacturing/10-powder-and-slurry.md
   - resources/manufacturing/20-tape-casting.md
+  - resources/manufacturing/gap-02-tape-lamination-cutting.md
 tags:
   - patent
   - survey
@@ -26,10 +27,11 @@ importance: high
 ## Conflicts / gaps
 - Casting viscosity: 180 mPa·s (TDK) vs 400–700 cP (Yang). The coating method differs.
 - Thickness floor: "5 µm" (textbook) vs 0.5–2 µm (MLCC patents). The difference is the era of the source.
-- **No Tier-1 vendor process data.** There is no thickness-uniformity tolerance, and no production slot-die vs doctor-blade data.
+- **No Tier-1 vendor process data.** There is no production thickness-uniformity tolerance, and no production slot-die vs doctor-blade data. (Corrected 2026-12-09: earlier revision said "There is no thickness-uniformity tolerance". A T4 patent background gives coater/blade ±3–5 % and screen ±10–20 % [us7326310]; see [[gap-02-tape-lamination-cutting-research-notes]].)
 
 ## Concepts
 - [[slurry-preparation-mlcc]] · [[tape-casting-mlcc]] · [[dielectric-layer-thickness-floor]]
+- Follow-up note: [[gap-02-tape-lamination-cutting-research-notes]] (release film, drying, thickness uniformity cause→effect)
 
 ## References
 _Original source: `resources/manufacturing/10-powder-and-slurry.md`, `resources/manufacturing/20-tape-casting.md`_

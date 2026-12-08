@@ -2,9 +2,10 @@
 title: Soldering and Rework Thermal Shock (MLCC)
 type: concept
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - resources/design-rules/dr-04-board-level-mechanical-reliability.md
+  - resources/manufacturing/gap-04-termination-plating.md
 tags: []
 status: complete
 importance: medium
@@ -21,6 +22,13 @@ A fast temperature step across a ceramic chip sets up a gradient between surface
 - Normal 2220 lots survive a 350 °C terminal solder dip; one 1825 X7R lot fractured 55 %, another 0 %, unrelated to hardness or toughness — susceptibility is **lot-specific** [dr-04].
 - Process severity: wave soldering > vapour phase > IR/convection reflow (normally no thermal-shock failures).
 - Signature: thermal-shock cracks are at the top surface and usually single; placement damage is under the termination with multiple fractures; flex cracks angle in from the termination edge (AVX) [dr-04].
+
+## Termination glass and thermal-shock cracking (verified 2026-12-09)
+
+- In an air-fired Ag termination paste (peak 810 °C, frit 1–10 wt%), frit content above the optimum increases the frit–dielectric interface reaction and its stress, which can crack the termination–body interface, lower adhesion and admit plating solution (DuPont patent titled for thermal-shock crack resistance, [us5363271]).
+- In the same patent, wave-soldered 1206 X7R parts (about 400 each) cracked at 0.00 % with CaO glasses, 0.24–0.64 % with ZnO glasses, 0.48–0.51 % with a Pb-borosilicate glass and 1.26 % with a ZnO-rich glass; these are glass-composition effects, not a clean softening-point trend ([us5363271] Table 1).
+- Firing-profile ramp or cooling → chip thermal-stress cracking during termination firing: not found ([[cu-termination-paste-and-firing]]).
+Source: [[gap-04-termination-plating-research-notes]].
 
 ## Preheat ΔT limits
 
@@ -59,5 +67,5 @@ Reflow peak 230-250 °C (Sn-Pb) or 240-260 °C (SAC). Flow: preheat 90-110 / 100
 
 ## References
 
-- [[mlcc-board-level-reliability-research-notes]] · [[nasa-cracking-low-voltage-mlcc]]
+- [[mlcc-board-level-reliability-research-notes]] · [[nasa-cracking-low-voltage-mlcc]] · [[gap-04-termination-plating-research-notes]]
 - [[board-flex-cracking-mlcc]] · [[solder-joint-thermal-cycling-mlcc]] · [[failure-modes-mlcc]] · [[mlcc-design-rule-checklist]]

@@ -2,11 +2,12 @@
 title: Grain Growth & Dopant Pinning in BaTiO₃
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-09
 status: complete
 importance: medium
 sources:
   - epfl-ceramics-sintering-microstructure.md
+  - resources/literature/gap-05-dielectric-reliability.md
 tags:
   - paper
 ---
@@ -36,6 +37,7 @@ Abnormal grains are death for MLCC reliability — they collapse the [[bme-relia
 - **Divalent / trivalent acceptor cations** (Mg²⁺, Ni²⁺, Mn²⁺, Fe³⁺) → strong **grain-growth inhibition** via solute-drag + GB-charge compensation.
 - **Heavy rare earths** (Y, Ho, Dy, Er, Yb, Tb) **co-doped with Mg** → grain growth slowed enough for sub-300-nm grain BaTiO₃ to survive 1200–1300 °C BME firing; this is the [[core-shell-batio3|core-shell]] formation chemistry.
 - **Mg²⁺ segregation** at GBs slows diffusion (similar effect documented in other ceramic systems).
+- Ho above 0.8 atom% lowers εr in an Mg-co-doped X5R-type Ni-MLCC, which the author ascribes to grain growth inhibited by excess Ho at the grain boundary (shell Ho saturates below about 1 atom%, [chazono-2004]); see [[gap-05-dielectric-reliability-research-notes]].
 
 ## Liquid-phase grain growth
 When low-melting eutectic forms (BaO-B₂O₃-SiO₂ glass aid or Ba₆Ti₁₇O₄₀ from TiO₂ excess), grain growth proceeds by **dissolution-reprecipitation** through the liquid — far faster than solid-state diffusion. Carefully controlled, this gives uniform fine grain; poorly controlled, it gives runaway AGG.
@@ -58,5 +60,6 @@ The simulator's reliability factor `(r̄/d)^α` is set by this final r̄. **Proc
 
 ## References
 - [[epfl-ceramics-sintering-microstructure]]
+- [[gap-05-dielectric-reliability-research-notes]] — Ho at grain boundaries (Chazono 2004)
 - ScienceDirect: "Grain boundary mobility of BaTiO₃ doped with aliovalent cations" (Acta Mater. 1997)
 - ScienceDirect: "Interface structure dependent step free energy and grain growth behavior of core/shell grains in (Y, Mg)-doped BaTiO₃" (J. Eur. Ceram. Soc. 2022)
