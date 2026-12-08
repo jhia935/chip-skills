@@ -1,0 +1,316 @@
+nodes:
+- id: substep.powder.synthesis
+  type: SubStep
+  label: BaTiO₃ synthesis (hydrothermal / solid-state / oxalate)
+  part_of: step.powder
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Hydrothermal autoclave; ball mill + calcining furnace (solid-state); precipitation reactor (oxalate)
+  status: provisional
+- id: substep.powder.dopant_addition_coating
+  type: SubStep
+  label: Dopant addition / coating
+  part_of: step.powder
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Ball mill (dry mix); wet-chemistry reactor + dryer + calciner; fluidized-bed ALD (research only)
+  status: provisional
+- id: substep.powder.drying_de_agglomeration
+  type: SubStep
+  label: Drying, de-agglomeration
+  part_of: step.powder
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: 'Flash/spray dryer; jet mill or impact mill with classifier (mlcc-process-equipment-research-notes:
+    [hosokawa-bt-web], [us5783165])'
+  status: provisional
+- id: substep.powder.powder_qc
+  type: SubStep
+  label: Classification, powder QC
+  part_of: step.powder
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Sieve/classifier (g); laser-diffraction PSD, XRD c/a, BET, ICP/XRF Ba/Ti ([us9771274], [us20090264276])
+  status: provisional
+- id: substep.slurry.premix
+  type: SubStep
+  label: Premix (powder + solvent + dispersant)
+  part_of: step.slurry
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Stirred tank (e.g. 300 rpm)
+  status: provisional
+- id: substep.slurry.primary_dispersion
+  type: SubStep
+  label: Primary dispersion
+  part_of: step.slurry
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Basket mill or ball mill (ZrO₂ media)
+  status: provisional
+- id: substep.slurry.deagglomeration
+  type: SubStep
+  label: Deagglomeration
+  part_of: step.slurry
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Bead mill, 0.2–0.3 mm ZrO₂ beads
+  status: provisional
+- id: substep.slurry.binder_plasticizer_solution
+  type: SubStep
+  label: Binder/plasticizer solution prep + addition
+  part_of: step.slurry
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Dissolution tank, filter, re-mill
+  status: provisional
+- id: substep.slurry.high_pressure_dispersion
+  type: SubStep
+  label: High-pressure dispersion
+  part_of: step.slurry
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: High-pressure disperser (10–25 kpsi)
+  status: provisional
+- id: substep.slurry.filtration_de_airing
+  type: SubStep
+  label: Filtration, de-airing
+  part_of: step.slurry
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: 1–2 µm cartridge filters; vacuum or standing de-aeration
+  status: provisional
+- id: substep.slurry.qc
+  type: SubStep
+  label: QC
+  part_of: step.slurry
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Rotational viscometer, DLS particle sizer
+  status: provisional
+- id: substep.tape_casting.carrier_preparation
+  type: SubStep
+  label: Carrier preparation
+  part_of: step.tape_casting
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Release-coated PET film (bought-in)
+  status: provisional
+- id: substep.tape_casting.coating
+  type: SubStep
+  label: Coating
+  part_of: step.tape_casting
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Doctor-blade caster; slot-die / lip / micro-gravure / wire-bar coater (thin sheets)
+  status: provisional
+- id: substep.tape_casting.drying
+  type: SubStep
+  label: Drying
+  part_of: step.tape_casting
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Zoned hot-air drying tunnel
+  status: provisional
+- id: substep.tape_casting.winding_static_control
+  type: SubStep
+  label: Winding, static control
+  part_of: step.tape_casting
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Winder; antistatic measures, static meter
+  status: provisional
+- id: substep.tape_casting.sheet_inspection
+  type: SubStep
+  label: Sheet inspection
+  part_of: step.tape_casting
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Wet area-weight gauge (X-ray/β) before the dryer, dry thickness gauge with flow feedback ([us6869482],
+    [us6096370]); roughness, pinhole, tensile tests
+  status: provisional
+- id: substep.electrode_printing.ni_paste_make
+  type: SubStep
+  label: Ni paste make-up
+  part_of: step.electrode_printing
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Vehicle dissolver; mixer; three-roll mill, ball mill or high-pressure homogenizer; ≤5 µm filter;
+    vacuum de-air ([cn102254585], [wo2017018228])
+  status: provisional
+- id: substep.electrode_printing.pattern_printing
+  type: SubStep
+  label: Pattern printing
+  part_of: step.electrode_printing
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Screen printer (SUS mesh) or gravure printer (engraved roll, doctor blade, back roll); inkjet
+    (research)
+  status: provisional
+- id: substep.electrode_printing.step_compensation_print
+  type: SubStep
+  label: Step-compensation print
+  part_of: step.electrode_printing
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Second print of a blank-pattern ceramic paste (step-height-compensation)
+  status: provisional
+- id: substep.electrode_printing.registration
+  type: SubStep
+  label: Registration
+  part_of: step.electrode_printing
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Multi-camera vision + X-Y-θ stage, target marks
+  status: provisional
+- id: substep.electrode_printing.drying
+  type: SubStep
+  label: Drying
+  part_of: step.electrode_printing
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Hot-air / IR belt dryer
+  status: provisional
+- id: substep.stacking_lamination.sheet_transfer_stacking
+  type: SubStep
+  label: Sheet transfer stacking
+  part_of: step.stacking_lamination
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Heated plate / heated roll transfer laminator, film peeler, pin or vision alignment
+  status: provisional
+- id: substep.stacking_lamination.cover_sheets_step
+  type: SubStep
+  label: Cover sheets, step cover
+  part_of: step.stacking_lamination
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Same laminator; high-viscosity cover slurry coater
+  status: provisional
+- id: substep.stacking_lamination.final_press
+  type: SubStep
+  label: Final press
+  part_of: step.stacking_lamination
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Pre-lamination press; then uniaxial press (die cavity) or warm isostatic press (heated water vessel)
+    after vacuum packing ([keko-st], [keko-tpr], [keko-ils], [us4749421])
+  status: provisional
+- id: substep.cutting.cutting_green_block
+  type: SubStep
+  label: Cutting the green block
+  part_of: step.cutting
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Rotary dicing saw; push-cut (guillotine) cutter; laser (named, unverified)
+  status: provisional
+- id: substep.cutting.cut_position_check
+  type: SubStep
+  label: Cut-position check
+  part_of: step.cutting
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Microscope / camera inspection of blank marks
+  status: provisional
+- id: substep.cutting.attached_side_margin
+  type: SubStep
+  label: Attached side margin (high-CV)
+  part_of: step.cutting
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Side-margin sheet applicator with rubber/PDMS punching pad, chip rotation jig, adhesive-tape re-holding
+  status: provisional
+- id: substep.binder_burnout.chip_loading
+  type: SubStep
+  label: Chip loading
+  part_of: step.binder_burnout
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Zirconia-surfaced setters stacked in tiers ([us6461156], [murata-ht-web]); loading machinery (g)
+  status: provisional
+- id: substep.binder_burnout.binder_burnout
+  type: SubStep
+  label: Binder burnout
+  part_of: step.binder_burnout
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Batch or belt debinding furnace with atmosphere control
+  status: provisional
+- id: substep.sintering.co_firing
+  type: SubStep
+  label: Co-firing
+  part_of: step.sintering
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Pusher (tunnel) furnace with N₂/H₂/H₂O, ZrO₂ O₂ sensor + MFC closed-loop PO₂
+  status: provisional
+- id: substep.reoxidation.re_oxidation
+  type: SubStep
+  label: Re-oxidation
+  part_of: step.reoxidation
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Same furnace's re-ox zone or a separate anneal furnace
+  status: provisional
+- id: substep.chamfering.corner_rounding
+  type: SubStep
+  label: Corner rounding
+  part_of: step.chamfering
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Rotary or vibratory barrel polisher with media (alumina/WC) + liquid
+  status: provisional
+- id: substep.chamfering.separation_wash_dry
+  type: SubStep
+  label: Separation, wash, dry
+  part_of: step.chamfering
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Meshed sieve ([us10957489]); water wash and dry ([us11978592]); centrifugal dryer (vendor page
+    [rosler-dryers-pfi])
+  status: provisional
+- id: substep.termination_plating.cu_paste_dip
+  type: SubStep
+  label: Cu paste dip (both ends)
+  part_of: step.termination_plating
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Carrier plate (metal + silicone rubber) loaded by vibration/vacuum and pin press; levelling-blade
+    paste platen; dip head; blot plate ([us4381321], [us5248340], [us5551979], [us11602766])
+  status: provisional
+- id: substep.termination_plating.dry
+  type: SubStep
+  label: Dry
+  part_of: step.termination_plating
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Dryer (85–120 °C)
+  status: provisional
+- id: substep.termination_plating.termination_firing
+  type: SubStep
+  label: Termination firing
+  part_of: step.termination_plating
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Belt/batch furnace, N₂ + ppm-O₂ control
+  status: provisional
+- id: substep.termination_plating.conductive_resin_layer
+  type: SubStep
+  label: (Optional) conductive-resin layer
+  part_of: step.termination_plating
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Dip + cure oven (150–200 °C)
+  status: provisional
+- id: substep.termination_plating.ni_sn_plating
+  type: SubStep
+  label: Ni plating, Sn plating
+  part_of: step.termination_plating
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Barrel electroplating line (Ni bath, Sn bath), rinse, dryer
+  status: provisional
+- id: substep.termination_plating.plating_check
+  type: SubStep
+  label: Plating check
+  part_of: step.termination_plating
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: XRF thickness gauge, solder-pot test
+  status: provisional
+- id: substep.test_sort.deaging_bake
+  type: SubStep
+  label: (Class II) de-aging bake for reference measurement
+  part_of: step.test_sort
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Oven (150 °C)
+  status: provisional
+- id: substep.test_sort.electrical_test_binning
+  type: SubStep
+  label: C/DF, IR, flash test + binning
+  part_of: step.test_sort
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Rotary test handler (e.g. Allegro XP class) with LCR meters and source-measure units
+  status: provisional
+- id: substep.test_sort.visual_inspection
+  type: SubStep
+  label: Visual inspection
+  part_of: step.test_sort
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Optical/AOI image-inspection system
+  status: provisional
+- id: substep.test_sort.high_rel_screens
+  type: SubStep
+  label: High-rel screens
+  part_of: step.test_sort
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Burn-in ovens with current-monitored racks; C-SAM (acoustic microscope)
+  status: provisional
+- id: substep.test_sort.taping_reeling
+  type: SubStep
+  label: Taping & reeling
+  part_of: step.test_sort
+  described_by: mlcc-process-substeps-and-equipment
+  equipment_text: Taping machine; paper or embossed tape (EIA-481); reels
+  status: provisional

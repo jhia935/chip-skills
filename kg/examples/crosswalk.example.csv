@@ -1,0 +1,12 @@
+# FICTIONAL example. The real crosswalk lives in $MLCC_DATA_DIR/kg/crosswalk.csv and is never committed.
+# One row per (system, table, column) -> KG id. The same column name can map to different ids in
+# different systems; build.py turns each row into an alias scoped "<system>.<table>".
+system,table,column,id
+mes,casting_log,SHEET_THK,param.tape_casting.dry_thickness
+mes,casting_log,BLADE_GAP,param.tape_casting.blade_gap
+mes,casting_log,DRY_TEMP_Z2,param.tape_casting.drying_temperature
+lims,slurry_qc,VISC,param.slurry.casting_viscosity
+lims,slurry_qc,D90,param.slurry.psd_d90
+design_db,stack_design,THK,param.design.dielectric_thickness
+design_db,stack_design,LAYERS,param.design.active_layers
+fab_b,tc_result,THK,param.tape_casting.dry_thickness

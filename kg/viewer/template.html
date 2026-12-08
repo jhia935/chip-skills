@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLCC KG 뷰어</title>
+<meta name="claude:search" content="Interactive viewer for an MLCC (multilayer ceramic capacitor) knowledge graph. A column map traces how process parameters such as sheet thickness and shrinkage drive capacitance, DC-bias loss and failure modes, with signed arrows; a force-directed view shows every wiki page and part. Click a node to see its definition, aliases in English and Korean, literature claims with evidence quotes, and its upstream chain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineer's reference tool, dense and exact
+   IDEA a scientific plate of the process: columns from line steps to failures, signed arrows like a cause map
+   PICTURE the column map itself, the selected node's upstream chain lit, the rest faded
+   COLOUR white ground, ink, prussian for "raises", carmine for "lowers" and failures
+   TYPE Literata for titles, Inter for the working UI
+   LAYOUT title strip with search, map left, detail panel right; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mute:light-dark(#5d6470,#9aa1ad);--rule:light-dark(#dfe2e7,#2a2f38);--panel:light-dark(#f5f6f8,#161a21);--pru:light-dark(#0b4f8a,#6aa8e0);--car:light-dark(#c1121f,#ff6b74);--pru-t:light-dark(#e3edf7,#16283b);--car-t:light-dark(#fbe6e8,#3a1a1e);--grey-t:light-dark(#eceef1,#232831)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Literata,"Noto Serif KR",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(28px,3.4vw,40px)}
+h2{font-size:22px;margin:4px 0 6px;overflow-wrap:anywhere}
+h3{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 6px}
+code{font:12.5px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:12px 32px;align-items:end;padding:22px max(3vw,16px) 14px;border-bottom:1px solid var(--rule)}
+.sub{color:var(--mute);margin-top:6px;font-size:14px}
+.sub b{color:var(--ink);font-weight:600;white-space:nowrap}
+.search{position:relative}
+.search input{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+.search input:focus{outline:2px solid var(--pru);outline-offset:1px}
+#hits{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0/.12);max-height:360px;overflow:auto;display:none}
+#hits button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px 12px;font:14px Inter,sans-serif;cursor:pointer}
+#hits button:hover,#hits button.on{background:var(--panel)}
+#hits small{color:var(--mute);display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--rule)}
+.tabs{display:flex;gap:4px}
+.tabs button,.tool{font:500 14px Inter,sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:7px;cursor:pointer;min-height:38px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tool:hover,.tabs button:hover{border-color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.opts{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-left:auto}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:calc(100vh - 170px)}
+.view{border-right:1px solid var(--rule);position:relative}
+.scroll{overflow:auto;max-height:calc(100vh - 170px)}
+#map{display:block}
+#map text{font:12.5px Inter,"Apple SD Gothic Neo",sans-serif;fill:var(--ink);pointer-events:none}
+#map .hd{font-weight:600;fill:var(--mute);font-size:12px}
+#map .n rect{stroke-width:1.2;cursor:pointer}
+#map .n:hover rect{stroke-width:2.4}
+#map .n.sel rect{stroke:var(--ink);stroke-width:2.6}
+#map .dim{opacity:.13}
+#map path{fill:none}
+.k0 rect{fill:var(--pru);stroke:var(--pru)} .k0 text{fill:#fff!important;font-weight:600}
+.k1 rect{fill:var(--pru-t);stroke:color-mix(in srgb,var(--pru) 35%,transparent)}
+.k2 rect{fill:var(--bg);stroke:var(--mute);stroke-dasharray:3 2}
+.k3 rect{fill:var(--bg);stroke:var(--pru)}
+.k4 rect{fill:var(--pru-t);stroke:var(--pru)}
+.k5 rect{fill:var(--bg);stroke:var(--ink)}
+.k6 rect{fill:var(--car-t);stroke:var(--car)}
+.k7 rect{fill:var(--grey-t);stroke:var(--mute)}
+#full{display:none;position:relative;height:calc(100vh - 170px);min-height:480px}
+#full canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom .tool{width:44px;min-height:44px;padding:0}
+aside{padding:16px 20px 40px;overflow:auto;max-height:calc(100vh - 170px)}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--rule);margin:0 4px 4px 0;white-space:nowrap}
+.chip.ko{border-color:color-mix(in srgb,var(--pru) 40%,transparent)}
+.chip.g{background:var(--pru-t);border-color:transparent;color:var(--pru)}
+.chip.bad{background:var(--car-t);color:var(--car);border-color:transparent}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:14px}
+dt{color:var(--mute)}
+dd{margin:0;overflow-wrap:anywhere}
+.claim{border-left:3px solid var(--pru);padding:4px 0 4px 10px;margin:8px 0;font-size:14px}
+.claim.superseded{border-color:var(--car);opacity:.75}
+.claim.superseded b{text-decoration:line-through}
+q{display:block;color:var(--mute);font-size:13px;margin-top:3px;quotes:"“" "”"}
+.rel{font-size:13px;color:var(--mute);margin-top:8px}
+.lnk{display:block;width:100%;text-align:left;font:14px Inter,sans-serif;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);padding:6px 0;cursor:pointer}
+.lnk:hover{color:var(--pru)}
+.lnk small{color:var(--mute)}
+.sg{font-weight:700;margin-right:4px}.sg.p{color:var(--pru)}.sg.m{color:var(--car)}
+.tree{font-size:13.5px;line-height:1.7}
+.tree button{background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.tree button:hover{color:var(--pru);text-decoration:underline}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.view{border-right:0;border-bottom:1px solid var(--rule)}.scroll,aside{max-height:none}#full{height:70vh}header{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>MLCC 지식 그래프</h1>
+    <div class="sub" id="sub">위키, 공정 레지스트리, 부품 데이터에서 빌드한 그래프입니다.</div>
+  </div>
+  <div class="search">
+    <input id="q" type="search" autocomplete="off" placeholder="검색: id, 이름, 별칭 (예: h_BT, 소성 수축률, flex)" aria-label="노드 검색">
+    <div id="hits" role="listbox"></div>
+  </div>
+</header>
+<div class="bar">
+  <div class="tabs">
+    <button id="tMap" aria-pressed="true">인과 지도</button>
+    <button id="tFull" aria-pressed="false">전체 그래프</button>
+  </div>
+  <div class="legend" id="legend">
+    <span><i style="border-color:var(--pru)"></i>올림 (+)</span>
+    <span><i style="border-color:var(--car)"></i>낮춤 (−) · 유발</span>
+    <span><i style="border-color:var(--mute);border-top-style:dashed"></i>대책 · 검출</span>
+    <span><i style="border-color:var(--rule)"></i>소속 · 측정</span>
+  </div>
+  <div class="opts" id="optMap">
+    <label><input type="checkbox" id="allSub"> 세부 공정 전체</label>
+  </div>
+  <div class="opts" id="optFull" hidden>
+    <label><input type="checkbox" id="showWiki" checked> 위키 페이지</label>
+    <label><input type="checkbox" id="showParts" checked> 부품</label>
+  </div>
+</div>
+<main>
+  <section class="view">
+    <div class="scroll" id="mapWrap"><svg id="map" role="img" aria-label="공정에서 특성·고장까지의 인과 지도"></svg></div>
+    <div id="full"><canvas id="cv"></canvas>
+      <div class="zoom"><button class="tool" id="zIn" aria-label="확대">+</button><button class="tool" id="zOut" aria-label="축소">−</button><button class="tool" id="zFit" aria-label="전체 보기">⤢</button></div>
+    </div>
+  </section>
+  <aside id="det" aria-live="polite"></aside>
+</main>
+<script id="kg" type="application/json">/*__KG_DATA__*/null</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('kg').textContent);
+const N = D.nodes, E = D.edges.map(([a, r, b, x]) => ({a, r, b, x: x || {}}));
+const byId = new Map(N.map((n, i) => [n.id, i]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const INF = new Set(['propagates_to', 'affects', 'causes', 'can_induce']);
+const REM = new Set(['mitigated_by', 'detected_by', 'defines']);
+const STR = new Set(['part_of', 'has_param', 'measured_by', 'uses_equipment']);
+const TNAME = {ProcessStep: '공정', SubStep: '세부 공정', ParameterDef: '파라미터', MeasurementItem: '측정 항목', Equipment: '설비', Property: '특성', FailureMode: '고장 모드', Mechanism: '메커니즘', Mitigation: '대책', Test: '시험', Standard: '규격', Model: '모델', Claim: '문헌 값', WikiPage: '위키 페이지', Company: '회사', Series: '시리즈', Part: '부품', DielectricClass: '유전체 등급', Person: '인물', Org: '기관', Material: '재료'};
+const outE = N.map(() => []), inE = N.map(() => []);
+E.forEach(e => { outE[e.a].push(e); inE[e.b].push(e); });
+const mOut = N.map(() => []), mIn = N.map(() => []);
+D.mentions.forEach(([a, b]) => { mOut[a].push(b); mIn[b].push(a); });
+let sel = byId.get('prop.capacitance') ?? 0, view = 'map';
+const C = D.counts;
+document.getElementById('sub').innerHTML = `노드 <b>${C.nodes.toLocaleString()}</b> · 엣지 <b>${C.edges.toLocaleString()}</b> (위키 링크 ${C.mentions.toLocaleString()}, 수작업 타입 엣지 <b>${C.manual}</b>) · 빌드 ${esc(D.built)} · 이름은 모두 임시`;
+
+/* ---------- influence walk (same rules as query.py) ---------- */
+function walk(start, up) {
+  const rows = [], seen = new Set([start]);
+  (function rec(i, depth, sign) {
+    for (const e of (up ? inE[i] : outE[i])) {
+      if (!INF.has(e.r)) continue;
+      const j = up ? e.a : e.b, s = e.x.sign || '?';
+      const net = (sign === '?' || s === '?') ? '?' : ((sign === '+') === (s === '+') ? '+' : '-');
+      rows.push({j, depth, net, cyc: seen.has(j)});
+      if (!seen.has(j)) { seen.add(j); rec(j, depth + 1, net); }
+    }
+  })(start, 0, '+');
+  return rows;
+}
+
+/* ---------- column map ---------- */
+const COLS = ['공정', '세부 공정', '측정 · 설비', '공정 파라미터', '설계 파라미터', '특성 · 고장', '대책 · 시험'];
+function colOf(n) {
+  switch (n.t) {
+    case 'ProcessStep': return 0; case 'SubStep': return 1;
+    case 'MeasurementItem': case 'Equipment': return 2;
+    case 'ParameterDef': return n.d.role === 'design' ? 4 : 3;
+    case 'Property': case 'FailureMode': case 'Mechanism': case 'Model': return 5;
+    case 'Mitigation': case 'Test': case 'Standard': return 6;
+  }
+  return -1;
+}
+function kind(n) {
+  return {ProcessStep: 0, SubStep: 1, MeasurementItem: 2, Equipment: 2, Property: 5, Model: 5, FailureMode: 6, Mechanism: 6, Mitigation: 7, Test: 7, Standard: 7}[n.t] ?? (n.d.role === 'design' ? 4 : 3);
+}
+const svg = document.getElementById('map');
+function edgeStyle(e) {
+  if (INF.has(e.r)) return {c: e.x.sign === '+' ? 'var(--pru)' : 'var(--car)', w: 1.8, d: ''};
+  if (REM.has(e.r)) return {c: 'var(--mute)', w: 1.3, d: '5 4'};
+  return {c: 'var(--rule)', w: 1.2, d: ''};
+}
+function drawMap() {
+  const all = document.getElementById('allSub').checked;
+  const cols = COLS.map(() => []);
+  N.forEach((n, i) => {
+    const c = colOf(n);
+    if (c < 0) return;
+    if (c === 1 && !all && !outE[i].some(e => e.r !== 'part_of' && e.r !== 'precedes')) return;
+    cols[c].push(i);
+  });
+  // process steps in line order: follow precedes from the step nobody precedes; unlinked steps go last
+  const nxt = new Map(E.filter(e => e.r === 'precedes').map(e => [e.a, e.b]));
+  const hasPrev = new Set(nxt.values()), line = [];
+  for (let k = cols[0].find(i => nxt.has(i) && !hasPrev.has(i)); k != null && !line.includes(k); k = nxt.get(k)) line.push(k);
+  cols[0] = line.concat(cols[0].filter(i => !line.includes(i)));
+  const inMap = new Set(cols.flat());
+  const ed = E.filter(e => inMap.has(e.a) && inMap.has(e.b) && e.r !== 'precedes' && e.r !== 'about');
+  // order columns by neighbour barycentre (steps keep line order)
+  const rank = new Map();
+  const setRank = () => cols.forEach(c => c.forEach((i, k) => rank.set(i, k / Math.max(1, c.length - 1))));
+  setRank();
+  for (let pass = 0; pass < 6; pass++) {
+    const order = pass % 2 ? [6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6];
+    for (const c of order) {
+      const bc = i => { const nb = ed.filter(e => e.a === i || e.b === i).map(e => rank.get(e.a === i ? e.b : e.a)); return nb.length ? nb.reduce((s, v) => s + v, 0) / nb.length : rank.get(i); };
+      const v = new Map(cols[c].map(i => [i, bc(i)]));
+      cols[c].sort((p, q) => v.get(p) - v.get(q));
+      setRank();
+    }
+  }
+  const wrap = document.getElementById('mapWrap');
+  const W = Math.max(1080, wrap.clientWidth), RH = 30, TOP = 40, colW = W / COLS.length, bw = colW - 26;
+  const H = TOP + Math.max(...cols.map(c => c.length)) * RH + 20;
+  const pos = new Map();
+  cols.forEach((c, ci) => { const off = (H - TOP - 20 - c.length * RH) / 2; c.forEach((i, k) => pos.set(i, {x: ci * colW + 13, y: TOP + Math.max(0, off) + k * RH})); });
+  const lit = litSet();
+  const maxCh = Math.floor(bw / 6.6);
+  let s = `<defs>${['pru', 'car', 'mute'].map(k => `<marker id="ar-${k}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--${k})"/></marker>`).join('')}</defs>`;
+  s += COLS.map((t, ci) => `<text class="hd" x="${ci * colW + 13}" y="22">${esc(t)}</text>`).join('');
+  for (const e of ed) {
+    const p = pos.get(e.a), q = pos.get(e.b), st = edgeStyle(e);
+    const fwd = q.x > p.x, same = q.x === p.x;
+    const x1 = same ? p.x + bw : (fwd ? p.x + bw : p.x), x2 = same ? q.x + bw : (fwd ? q.x : q.x + bw);
+    const y1 = p.y + 11, y2 = q.y + 11, dx = same ? 46 : Math.max(30, Math.abs(x2 - x1) / 2) * (fwd ? 1 : -1);
+    const mk = INF.has(e.r) ? (e.x.sign === '+' ? 'pru' : 'car') : (REM.has(e.r) ? 'mute' : '');
+    const dim = lit && !(lit.has(e.a) && lit.has(e.b)) ? ' class="dim"' : '';
+    const tip = `${N[e.a].l} —${e.r}${e.x.sign ? ' (' + e.x.sign + ')' : ''}→ ${N[e.b].l}${e.x.formula ? '\n' + e.x.formula : ''}`;
+    s += `<path${dim} d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - (same ? -46 : dx)},${y2} ${x2},${y2}" style="stroke:${st.c};stroke-width:${st.w}" ${st.d ? `stroke-dasharray="${st.d}"` : ''} ${mk ? `marker-end="url(#ar-${mk})"` : ''}><title>${esc(tip)}</title></path>`;
+  }
+  for (const [i, p] of pos) {
+    const n = N[i], lab = n.l.length > maxCh ? n.l.slice(0, maxCh - 1) + '…' : n.l;
+    const cls = `n k${kind(n)}${i === sel ? ' sel' : ''}${lit && !lit.has(i) ? ' dim' : ''}`;
+    s += `<g class="${cls}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(n.l)}"><rect x="${p.x}" y="${p.y}" width="${bw}" height="22" rx="4"/><text x="${p.x + 8}" y="${p.y + 15}">${esc(lab)}</text><title>${esc(n.id)}</title></g>`;
+  }
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+}
+function litSet() {
+  if (sel == null) return null;
+  const s = new Set([sel]);
+  walk(sel, true).forEach(r => s.add(r.j));
+  walk(sel, false).forEach(r => s.add(r.j));
+  [...s].forEach(i => { [...outE[i], ...inE[i]].forEach(e => { if (STR.has(e.r) || REM.has(e.r)) { if (e.a === sel || e.b === sel || (s.has(e.a) && STR.has(e.r))) { s.add(e.a); s.add(e.b); } } }); });
+  return s;
+}
+svg.addEventListener('click', ev => { const g = ev.target.closest('.n'); if (g) select(+g.dataset.i); });
+svg.addEventListener('keydown', ev => { const g = ev.target.closest('.n'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); select(+g.dataset.i); } });
+document.getElementById('allSub').addEventListener('change', drawMap);
+
+/* ---------- full graph (canvas force layout) ---------- */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const X = new Float32Array(N.length), Y = new Float32Array(N.length), VX = new Float32Array(N.length), VY = new Float32Array(N.length);
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+N.forEach((n, i) => { const a = rnd() * 6.283, r = 60 + rnd() * 260; X[i] = Math.cos(a) * r; Y[i] = Math.sin(a) * r; });
+const deg = N.map((_, i) => outE[i].length + inE[i].length + mOut[i].length + mIn[i].length);
+let alpha = 1, sc = 1, ox = 0, oy = 0, hov = -1, running = false, laid = false;
+const PRODUCT = new Set(['Part', 'Series', 'Company', 'DielectricClass']);
+const visible = i => (N[i].t !== 'WikiPage' || document.getElementById('showWiki').checked) && (!PRODUCT.has(N[i].t) || document.getElementById('showParts').checked);
+function links() {
+  const L = [];
+  if (document.getElementById('showWiki').checked) { D.mentions.forEach(([a, b]) => L.push([a, b, 0])); D.desc.forEach(([a, b]) => { if (visible(a)) L.push([a, b, 2]); }); }
+  E.forEach(e => { if (visible(e.a) && visible(e.b)) L.push([e.a, e.b, 1]); });
+  return L;
+}
+let VIS = [], LK = [];
+function tick() {
+  const n = VIS.length;
+  for (let p = 0; p < n; p++) {
+    const i = VIS[p];
+    for (let q = p + 1; q < n; q++) {
+      const j = VIS[q]; let dx = X[i] - X[j], dy = Y[i] - Y[j], d2 = dx * dx + dy * dy;
+      if (d2 > 62500) continue; if (d2 < 1) { dx = rnd() - .5; dy = rnd() - .5; d2 = 1; }
+      const f = 90 * alpha / d2; VX[i] += dx * f; VY[i] += dy * f; VX[j] -= dx * f; VY[j] -= dy * f;
+    }
+  }
+  for (const [a, b, t] of LK) {
+    const dx = X[b] - X[a], dy = Y[b] - Y[a], d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - [60, 34, 26][t]) / d * [.02, .06, .05][t] * alpha;
+    VX[a] += dx * f; VY[a] += dy * f; VX[b] -= dx * f; VY[b] -= dy * f;
+  }
+  for (const i of VIS) {
+    VX[i] -= X[i] * .01 * alpha; VY[i] -= Y[i] * .01 * alpha;
+    const v = Math.hypot(VX[i], VY[i]); if (v > 12) { VX[i] *= 12 / v; VY[i] *= 12 / v; }
+    X[i] += VX[i]; Y[i] += VY[i]; VX[i] *= .55; VY[i] *= .55;
+  }
+  alpha *= .985;
+}
+function colorOf(n, cs) {
+  if (n.t === 'WikiPage') return cs.rule;
+  if (PRODUCT.has(n.t) || n.t === 'Person' || n.t === 'Org' || n.t === 'Material') return cs.mute;
+  if (n.t === 'FailureMode' || n.t === 'Mechanism' || n.t === 'Claim') return cs.car;
+  if (n.t === 'Property' || n.t === 'Model') return cs.ink;
+  return cs.pru;
+}
+function css() { const st = getComputedStyle(document.body); const g = v => { const el = document.getElementById('probe'); el.style.color = `var(${v})`; return getComputedStyle(el).color; }; return {ink: g('--ink'), mute: g('--mute'), rule: g('--rule'), pru: g('--pru'), car: g('--car'), bg: g('--bg')}; }
+const probe = document.createElement('span'); probe.id = 'probe'; probe.hidden = true; document.body.appendChild(probe);
+const toS = (x, y) => [cv.clientWidth / 2 + ox + x * sc, cv.clientHeight / 2 + oy + y * sc];
+function drawFull() {
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const cs = css(), nb = new Set([sel]);
+  if (sel != null) { outE[sel].concat(inE[sel]).forEach(e => { nb.add(e.a); nb.add(e.b); }); mOut[sel].concat(mIn[sel]).forEach(j => nb.add(j)); }
+  for (const [a, b, t] of LK) {
+    const on = a === sel || b === sel;
+    ctx.strokeStyle = on ? cs.ink : (t === 1 ? cs.mute : t === 2 ? cs.pru : cs.mute); ctx.globalAlpha = on ? .9 : (t === 1 ? .5 : t === 2 ? .35 : .12); ctx.lineWidth = on ? 1.4 : (t === 1 ? .9 : .6);
+    const [x1, y1] = toS(X[a], Y[a]), [x2, y2] = toS(X[b], Y[b]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  for (const i of VIS) {
+    const n = N[i], [x, y] = toS(X[i], Y[i]), r = Math.min(10, 2.2 + Math.sqrt(deg[i]) * .55) * Math.max(.7, Math.min(sc, 1.6));
+    ctx.fillStyle = colorOf(n, cs); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    if (n.t === 'WikiPage') { ctx.strokeStyle = cs.mute; ctx.lineWidth = .6; ctx.stroke(); }
+    if (i === sel) { ctx.strokeStyle = cs.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 6.283); ctx.stroke(); }
+  }
+  ctx.font = '12px Inter, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = cs.bg; ctx.fillStyle = cs.ink;
+  for (const i of VIS) {
+    const show = i === hov || nb.has(i) || (sc > 1.5 && N[i].t !== 'WikiPage') || (sc > 2.6);
+    if (!show) continue;
+    const [x, y] = toS(X[i], Y[i]), t = N[i].l.length > 34 ? N[i].l.slice(0, 33) + '…' : N[i].l;
+    ctx.strokeText(t, x + 7, y - 6); ctx.fillText(t, x + 7, y - 6);
+  }
+}
+function fit() {
+  let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+  VIS.forEach(i => { a = Math.min(a, X[i]); b = Math.max(b, X[i]); c = Math.min(c, Y[i]); d = Math.max(d, Y[i]); });
+  sc = Math.min(cv.clientWidth / (b - a + 60), cv.clientHeight / (d - c + 60)); ox = -(a + b) / 2 * sc; oy = -(c + d) / 2 * sc;
+}
+function startSim() {
+  VIS = N.map((_, i) => i).filter(visible); LK = links(); alpha = 1;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { for (let k = 0; k < 320; k++) tick(); fit(); drawFull(); return; }
+  if (running) return; running = true;
+  let k = 0;
+  (function loop() { for (let s = 0; s < 3; s++) tick(); if (k++ % 6 === 0 || k < 30) fit(); drawFull(); if (alpha > .02 && view === 'full') requestAnimationFrame(loop); else { running = false; fit(); drawFull(); } })();
+}
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, ox, oy, moved: false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; ox = drag.ox + dx; oy = drag.oy + dy; drawFull(); return; }
+  const h = pick(e); if (h !== hov) { hov = h; cv.style.cursor = h >= 0 ? 'pointer' : 'grab'; drawFull(); }
+});
+cv.addEventListener('pointerup', e => { if (drag && !drag.moved) { const i = pick(e); if (i >= 0) select(i); } drag = null; });
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.offsetX, e.offsetY); }, {passive: false});
+function zoomAt(f, px, py) { const cx = px - cv.clientWidth / 2, cy = py - cv.clientHeight / 2; ox = cx - (cx - ox) * f; oy = cy - (cy - oy) * f; sc *= f; drawFull(); }
+function pick(e) { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = -1, bd = 144; for (const i of VIS) { const [x, y] = toS(X[i], Y[i]), d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } } return best; }
+document.getElementById('zIn').onclick = () => zoomAt(1.3, cv.clientWidth / 2, cv.clientHeight / 2);
+document.getElementById('zOut').onclick = () => zoomAt(1 / 1.3, cv.clientWidth / 2, cv.clientHeight / 2);
+document.getElementById('zFit').onclick = () => { fit(); drawFull(); };
+['showWiki', 'showParts'].forEach(id => document.getElementById(id).addEventListener('change', startSim));
+function centerOn(i) { if (!visible(i)) return; ox = -X[i] * sc; oy = -Y[i] * sc; }
+
+/* ---------- detail panel ---------- */
+const det = document.getElementById('det');
+const lnk = (i, extra) => `<button class="lnk" data-i="${i}">${esc(N[i].l)} <small>${esc(TNAME[N[i].t] || N[i].t)}${extra ? ' · ' + extra : ''}</small></button>`;
+const sg = s => s ? `<span class="sg ${s === '+' ? 'p' : 'm'}">${s === '+' ? '+' : '−'}</span>` : '';
+const REL = {propagates_to: '→ 결정함', affects: '→ 영향', causes: '→ 원인', can_induce: '→ 유발 가능', mitigated_by: '대책', detected_by: '검출 수단', defines: '규정 시험', has_param: '파라미터', measured_by: '측정 수단', uses_equipment: '설비', part_of: '소속', precedes: '다음 공정', makes: '시리즈', contains: '부품', has_class: '유전체 등급', about: '대상', contradicts: '모순', broader: '상위', narrower: '하위', same_as: '동일'};
+const RIN = {propagates_to: '← 결정됨', affects: '← 영향 받음', causes: '← 원인', can_induce: '← 유발 요인', mitigated_by: '이 대책이 막는 고장', detected_by: '이 수단이 검출하는 고장', defines: '규정 규격', has_param: '속한 세부 공정', measured_by: '측정 대상', uses_equipment: '사용처', part_of: '하위 항목', precedes: '이전 공정', makes: '제조사', contains: '시리즈', has_class: '부품', contradicts: '모순 상대'};
+function fieldVal(v) { return typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${esc(k)}: ${esc(x)}`).join('<br>') : esc(v); }
+function renderDet() {
+  const n = N[sel], d = n.d;
+  let h = `<span class="chip g">${esc(TNAME[n.t] || n.t)}</span>${d.status ? `<span class="chip">${esc(d.status)}</span>` : ''}<h2>${esc(n.l)}</h2><code>${esc(n.id)}</code>`;
+  const F = [['definition', '정의'], ['role', '역할'], ['unit', '단위'], ['method', '방법'], ['condition', '조건'], ['equipment_text', '설비 (위키 원문)'], ['described_by', '위키 페이지'], ['page_type', '페이지 유형'], ['case', '케이스'], ['rated_v', '정격 V'], ['c_uf', '용량 µF'], ['note', '메모'], ['value_text', '값'], ['grade', '등급'], ['sources', '출처']];
+  const rows = F.filter(([k]) => d[k] != null && d[k] !== '').map(([k, t]) => `<dt>${t}</dt><dd>${k === 'sources' ? esc(d[k].join(', ')) : fieldVal(d[k])}</dd>`);
+  if (rows.length) h += `<dl>${rows.join('')}</dl>`;
+  if (d.evidence) h += `<q>${esc(d.evidence.quote)}</q><div class="note">${esc(d.evidence.page || d.evidence.file)}</div>`;
+  if (d.aliases?.length) h += `<h3>별칭</h3>` + d.aliases.map(a => `<span class="chip ${a.lang === 'ko' ? 'ko' : ''}">${esc(a.term)} <small>${esc(a.lang)} · ${esc(a.scope)}</small></span>`).join('');
+  const claims = inE[sel].filter(e => e.r === 'about').map(e => N[e.a]);
+  if (claims.length) h += `<h3>문헌 값 (Claim)</h3>` + claims.map(c => `<div class="claim ${esc(c.d.grade)}"><b>${esc(c.d.value_text)}</b> <span class="chip ${c.d.grade === 'superseded' ? 'bad' : ''}">${esc(c.d.grade)}</span><span class="note">${esc((c.d.sources || []).join(', '))}</span>${c.d.evidence ? `<q>${esc(c.d.evidence.quote)}</q><span class="note">${esc(c.d.evidence.page || c.d.evidence.file)}</span>` : ''}</div>`).join('');
+  const up = walk(sel, true), dn = walk(sel, false);
+  const tree = (rows, arrow) => `<div class="tree">${rows.map(r => `<div style="padding-left:${r.depth * 16}px">${arrow} ${r.net === '?' ? '' : sg(r.net)}<button data-i="${r.j}">${esc(N[r.j].l)}</button>${r.cyc ? ' (순환)' : ''}</div>`).join('')}</div>`;
+  if (up.length) h += `<h3>상류: 무엇이 이것을 움직이나 (순 부호)</h3>` + tree(up, '←');
+  if (dn.length) h += `<h3>하류: 이것이 움직이는 것</h3>` + tree(dn, '→');
+  const grp = (list, names, end) => { const g = {}; list.filter(e => e.r !== 'about').forEach(e => (g[e.r] ||= []).push(e)); return Object.entries(g).map(([r, es]) => `<div class="rel">${esc(names[r] || r)}</div>` + es.map(e => lnk(end(e), [e.x.sign ? (e.x.sign === '+' ? '+' : '−') : '', e.x.formula || ''].filter(Boolean).map(esc).join(' · ')) + (e.x.evidence ? `<q>${esc(e.x.evidence.quote)}</q>` : '')).join('')).join(''); };
+  const o = grp(outE[sel], REL, e => e.b), i = grp(inE[sel], RIN, e => e.a);
+  if (o || i) h += `<h3>연결</h3>${o}${i}`;
+  if (mOut[sel].length || mIn[sel].length) h += `<h3>위키 링크</h3><div class="note">나가는 ${mOut[sel].length} · 들어오는 ${mIn[sel].length}</div>` + mIn[sel].slice(0, 12).map(j => lnk(j)).join('') + (mIn[sel].length > 12 ? `<div class="note">외 ${mIn[sel].length - 12}개</div>` : '');
+  det.innerHTML = h;
+}
+det.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i); });
+
+/* ---------- search ---------- */
+const q = document.getElementById('q'), hits = document.getElementById('hits');
+let hitList = [], hitOn = 0;
+function search(t) {
+  t = t.trim().toLowerCase(); if (!t) return [];
+  const ex = [], pa = [];
+  N.forEach((n, i) => {
+    const al = n.d.aliases || [];
+    if (n.id === t || al.some(a => a.term.toLowerCase() === t) || n.l.toLowerCase() === t) ex.push(i);
+    else if (n.id.includes(t) || n.l.toLowerCase().includes(t) || al.some(a => a.term.toLowerCase().includes(t))) pa.push(i);
+  });
+  const w = i => N[i].t === 'WikiPage' ? 1 : 0;
+  return ex.concat(pa.sort((a, b) => w(a) - w(b))).slice(0, 14);
+}
+function showHits() {
+  hits.innerHTML = hitList.map((i, k) => `<button data-i="${i}" class="${k === hitOn ? 'on' : ''}" role="option">${esc(N[i].l)}<small>${esc(TNAME[N[i].t] || N[i].t)} · ${esc(N[i].id)}</small></button>`).join('') || (q.value.trim() ? '<button disabled>결과 없음</button>' : '');
+  hits.style.display = q.value.trim() ? 'block' : 'none';
+}
+q.addEventListener('input', () => { hitList = search(q.value); hitOn = 0; showHits(); });
+q.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { hitOn = Math.min(hitOn + 1, hitList.length - 1); showHits(); e.preventDefault(); }
+  if (e.key === 'ArrowUp') { hitOn = Math.max(hitOn - 1, 0); showHits(); e.preventDefault(); }
+  if (e.key === 'Enter' && hitList.length) { select(hitList[hitOn]); hits.style.display = 'none'; }
+  if (e.key === 'Escape') hits.style.display = 'none';
+});
+hits.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { select(+b.dataset.i); hits.style.display = 'none'; } });
+document.addEventListener('click', e => { if (!e.target.closest('.search')) hits.style.display = 'none'; });
+
+/* ---------- views ---------- */
+function setView(v) {
+  view = v;
+  document.getElementById('tMap').setAttribute('aria-pressed', v === 'map');
+  document.getElementById('tFull').setAttribute('aria-pressed', v === 'full');
+  document.getElementById('mapWrap').style.display = v === 'map' ? '' : 'none';
+  document.getElementById('full').style.display = v === 'full' ? 'block' : 'none';
+  document.getElementById('optMap').hidden = v !== 'map';
+  document.getElementById('optFull').hidden = v !== 'full';
+  if (v === 'map') drawMap(); else if (!laid) { laid = true; startSim(); } else drawFull();
+}
+function select(i) {
+  sel = i; renderDet();
+  if (colOf(N[i]) < 0 || (N[i].t === 'SubStep' && view === 'map' && !document.getElementById('allSub').checked && !outE[i].some(e => e.r !== 'part_of'))) {
+    if (view === 'map' && colOf(N[i]) < 0) setView('full');
+  }
+  if (view === 'map') drawMap(); else { centerOn(i); drawFull(); }
+}
+document.getElementById('tMap').onclick = () => setView('map');
+document.getElementById('tFull').onclick = () => setView('full');
+const ro = new ResizeObserver(() => { if (view === 'map') drawMap(); else drawFull(); });
+ro.observe(document.querySelector('.view'));
+renderDet(); drawMap();
+}
+</script>
+</body>
+</html>

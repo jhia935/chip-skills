@@ -129,11 +129,15 @@ Every extracted edge carries `evidence` (quoted span), `source` (citation key), 
 ```
 kg/
   PLAN.md          this file
+  AUTHORING.md     how to write nodes, claims and edges; lint reference
+  README.md        commands and file map
   schema/          node types, relation vocabulary, ID grammar, id_redirects.yaml, decisions.md
-  registry/        substeps.yaml, equipment.yaml, params.yaml, measurements.yaml (source of truth for low-level types)
-  extract/         deterministic scripts, LLM extraction prompts, migrate script, lint
+  registry/        concepts, substeps, params, measurements (+ equipment), claims, edges (source of truth)
+  extract/         build, lint, migrate, query, viewer, seed_substeps (candidate extractor planned)
   overrides/       manual corrections that survive re-extraction
-  build/           generated nodes.jsonl / edges.jsonl (gitignored)
+  viewer/          viewer page template
+  examples/        fictional crosswalk
+  build/           generated nodes.jsonl / edges.jsonl / viewer.html (gitignored)
 
 $MLCC_DATA_DIR/kg/ (private, never committed)
   crosswalk.csv    (system, table, column) → id
@@ -175,3 +179,5 @@ $MLCC_DATA_DIR/kg/ (private, never committed)
 ## Change history
 
 - 2026-12-08: Plan created. Decisions D1–D8, schema v0, semantic migratable IDs, silo handling, phases 0–5.
+- 2026-12-08: Local pilot implemented (Phases 0–3, partial data): schema files, 44 seeded sub-steps, 18 ParameterDefs, 8 MeasurementItems, 13 Claims, 47 typed edges with evidence; build/lint/migrate/query scripts; see README.md.
+- 2026-12-08: Added AUTHORING.md (node/edge authoring procedure) and the single-file viewer (viewer/template.html, extract/viewer.py); §6 layout updated to the implemented files.

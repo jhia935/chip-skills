@@ -1,0 +1,3 @@
+# old_id -> new_id. Appended by extract/migrate.py; resolved by build and lint.
+# Never delete entries: private data may still hold old ids.
+redirects: []

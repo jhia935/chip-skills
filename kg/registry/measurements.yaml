@@ -1,0 +1,33 @@
+# MeasurementItem nodes: what is measured, how, and (where it matters) under which condition.
+nodes:
+  - {id: meas.slurry.viscosity, type: MeasurementItem, unit: mPa·s, method: rotational viscometer, described_by: mlcc-process-substeps-and-equipment,
+     label: Slurry viscosity measurement, definition: "Viscosity of the slurry lot before casting.",
+     aliases: [{term: 점도 측정, lang: ko, scope: wiki}]}
+  - {id: meas.slurry.psd, type: MeasurementItem, unit: µm, method: laser diffraction or DLS particle sizer, described_by: mlcc-process-substeps-and-equipment,
+     label: Slurry particle-size distribution, definition: "D50/D90 of the milled slurry.",
+     aliases: [{term: 입도 분석, lang: ko, scope: wiki}]}
+  - {id: meas.tape_casting.wet_area_weight, type: MeasurementItem, unit: µm, method: X-ray or beta area-weight gauge before the dryer, described_by: mlcc-process-substeps-and-equipment,
+     label: Wet area-weight gauge, definition: "Inline area weight of the wet cast layer, converted to wet thickness.",
+     aliases: [{term: 습윤 평량 게이지, lang: ko, scope: wiki}]}
+  - {id: meas.tape_casting.dry_thickness_gauge, type: MeasurementItem, unit: µm, method: inline dry thickness gauge with flow feedback, described_by: mlcc-process-substeps-and-equipment,
+     label: Dry sheet thickness gauge, definition: "Inline thickness of the dried green sheet.",
+     aliases: [{term: 건조 두께 게이지, lang: ko, scope: wiki}]}
+  - {id: meas.sintering.atmosphere_po2, type: MeasurementItem, unit: atm, method: ZrO2 oxygen sensor, described_by: mlcc-process-substeps-and-equipment,
+     label: Furnace oxygen partial pressure, definition: "PO2 in the firing zone, closed-loop with MFCs.",
+     aliases: [{term: 산소 분압, lang: ko, scope: wiki}]}
+  - {id: meas.test.capacitance, type: MeasurementItem, unit: µF, method: LCR meter on rotary test handler, described_by: mlcc-measurement-conditions,
+     label: Capacitance and DF, definition: "C and DF at the standard condition.",
+     condition: {class: "Class 2", range: "100 pF-10 µF, ≥ 6.3 V", frequency: 1 kHz, voltage: 1.0 ± 0.2 Vrms, preconditioning: de-aging bake},
+     aliases: [{term: 용량 측정, lang: ko, scope: wiki}]}
+  - {id: meas.test.ir, type: MeasurementItem, unit: MΩ, method: source-measure unit at rated voltage, described_by: insulation-resistance,
+     label: Insulation resistance, definition: "Leakage resistance after charge time at rated voltage.",
+     aliases: [{term: IR 측정, lang: ko, scope: wiki}]}
+  - {id: meas.plating.thickness_xrf, type: MeasurementItem, unit: µm, method: XRF thickness gauge, described_by: mlcc-process-substeps-and-equipment,
+     label: Ni/Sn plating thickness, definition: "Plated layer thickness on the termination.",
+     aliases: [{term: 도금 두께, lang: ko, scope: wiki}]}
+
+  # --- equipment (only what the pilot edges need) ---
+  - {id: equip.slurry.rotational_viscometer, type: Equipment, label: Rotational viscometer, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 회전 점도계, lang: ko, scope: wiki}]}
+  - {id: equip.tape_casting.area_weight_gauge, type: Equipment, label: X-ray / beta area-weight gauge, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 평량 게이지, lang: ko, scope: wiki}]}

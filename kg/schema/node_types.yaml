@@ -1,0 +1,48 @@
+# KG schema v0 — node types.
+# id_prefix: first segment of every id of this type (see id grammar in schema/id_rules.yaml).
+# required: fields lint requires on registry records of this type (beyond id/type/label).
+version: 0
+types:
+  WikiPage:      {id_prefix: wiki,    layer: document, required: [], note: "one per wiki page; generated"}
+  Source:        {id_prefix: src,     layer: document, required: [], note: "citation key of an original document"}
+  Claim:         {id_prefix: claim,   layer: evidence, required: [about, value_text, grade, evidence]}
+  Material:      {id_prefix: material, layer: domain,  required: []}
+  ProcessStep:   {id_prefix: step,    layer: domain,   required: [described_by]}
+  SubStep:       {id_prefix: substep, layer: process,  required: [part_of]}
+  Equipment:     {id_prefix: equip,   layer: process,  required: []}
+  ParameterDef:  {id_prefix: param,   layer: process,  required: [role, definition, unit]}
+  MeasurementItem: {id_prefix: meas,  layer: process,  required: [definition, unit, method]}
+  Property:      {id_prefix: prop,    layer: domain,   required: [described_by]}
+  Mechanism:     {id_prefix: mech,    layer: domain,   required: [described_by]}
+  FailureMode:   {id_prefix: fail,    layer: domain,   required: [described_by]}
+  Mitigation:    {id_prefix: mitig,   layer: domain,   required: [described_by]}
+  Model:         {id_prefix: model,   layer: domain,   required: [described_by]}
+  Test:          {id_prefix: test,    layer: domain,   required: [described_by]}
+  Standard:      {id_prefix: std,     layer: domain,   required: []}
+  Company:       {id_prefix: company, layer: product,  required: []}
+  Series:        {id_prefix: series,  layer: product,  required: []}
+  Part:          {id_prefix: part,    layer: product,  required: []}
+  DielectricClass: {id_prefix: class, layer: product,  required: []}
+  Person:        {id_prefix: person,  layer: people,   required: []}
+  Org:           {id_prefix: org,     layer: people,   required: []}
+
+# ParameterDef.role values
+parameter_roles: [design, setpoint, material, output]
+
+# Claim.grade values (strongest first)
+claim_grades: [standard, vendor_spec, peer_reviewed, textbook, patent_example, derived, general_practice, superseded]
+
+# lifecycle for every registry node
+statuses: [provisional, confirmed, deprecated]
+
+# canonical units accepted by lint (extend as needed)
+units: ["µm", "nm", "mm", "m/s", "mPa·s", "wt%", "vol%", "%", "°C", "min", "h", "V", "V/µm", "µF", "pF", "Ω", "MΩ", "kpsi", "atm", "1", "µm²", "mm²", "Vrms", "kHz"]
+
+# wiki entity class tag -> KG type (used by the base-graph builder)
+entity_class_map:
+  company: Company
+  series: Series
+  material: Material
+  standard: Standard
+  person: Person
+  org: Org

@@ -1,0 +1,87 @@
+# Upper-layer semantic nodes mapped onto wiki concept pages (partial: pilot chain + design-rule area).
+# described_by = wiki page slug. Aliases: scope says whose vocabulary the term comes from.
+nodes:
+  # --- process steps (line order per wiki/queries/mlcc-process-substeps-and-equipment.md) ---
+  - {id: step.powder, type: ProcessStep, label: Powder synthesis and doping, described_by: batio3-powder-synthesis, status: provisional,
+     aliases: [{term: 분말 합성, lang: ko, scope: wiki}]}
+  - {id: step.slurry, type: ProcessStep, label: Slurry preparation, described_by: slurry-preparation-mlcc, status: provisional,
+     aliases: [{term: 슬러리 제조, lang: ko, scope: wiki}]}
+  - {id: step.tape_casting, type: ProcessStep, label: Tape casting, described_by: tape-casting-mlcc, status: provisional,
+     aliases: [{term: 테이프 캐스팅, lang: ko, scope: wiki}, {term: 성형, lang: ko, scope: wiki}, {term: sheet casting, lang: en, scope: wiki}]}
+  - {id: step.electrode_printing, type: ProcessStep, label: Internal-electrode printing, described_by: internal-electrode-printing, status: provisional,
+     aliases: [{term: 내부전극 인쇄, lang: ko, scope: wiki}]}
+  - {id: step.stacking_lamination, type: ProcessStep, label: Stacking and lamination, described_by: stacking-and-lamination-mlcc, status: provisional,
+     aliases: [{term: 적층·압착, lang: ko, scope: wiki}]}
+  - {id: step.cutting, type: ProcessStep, label: Green-chip cutting, described_by: green-chip-cutting-and-side-margin, status: provisional,
+     aliases: [{term: 절단, lang: ko, scope: wiki}]}
+  - {id: step.binder_burnout, type: ProcessStep, label: Binder burnout, described_by: binder-burnout-debinding, status: provisional,
+     aliases: [{term: 탈바인더, lang: ko, scope: wiki}]}
+  - {id: step.sintering, type: ProcessStep, label: Co-firing (sintering), described_by: sintering-profile-mlcc, status: provisional,
+     aliases: [{term: 소성, lang: ko, scope: wiki}]}
+  - {id: step.reoxidation, type: ProcessStep, label: Re-oxidation anneal, described_by: re-oxidation-anneal, status: provisional,
+     aliases: [{term: 재산화, lang: ko, scope: wiki}]}
+  - {id: step.chamfering, type: ProcessStep, label: Barrel chamfering, described_by: barrel-chamfering-mlcc, status: provisional,
+     aliases: [{term: 연마, lang: ko, scope: wiki}],
+     note: "position in the line is contested (green vs fired chips); no precedes edges until resolved"}
+  - {id: step.termination_plating, type: ProcessStep, label: Termination and plating, described_by: termination-and-plating, status: provisional,
+     aliases: [{term: 외부전극·도금, lang: ko, scope: wiki}]}
+  - {id: step.test_sort, type: ProcessStep, label: Test, sort and packaging, described_by: production-test-and-screening-mlcc, status: provisional,
+     aliases: [{term: 선별·검사, lang: ko, scope: wiki}]}
+
+  # --- properties ---
+  - {id: prop.capacitance, type: Property, label: Capacitance, described_by: mlcc-capacitance-equation, status: provisional,
+     aliases: [{term: 정전용량, lang: ko, scope: wiki}, {term: C, lang: en, scope: wiki}]}
+  - {id: prop.dc_bias_loss, type: Property, label: DC-bias capacitance loss, described_by: dc-bias-derating, status: provisional,
+     aliases: [{term: DC 바이어스 용량 감소, lang: ko, scope: wiki}, {term: VCC, lang: en, scope: wiki}]}
+  - {id: prop.insulation_resistance, type: Property, label: Insulation resistance, described_by: insulation-resistance, status: provisional,
+     aliases: [{term: 절연저항, lang: ko, scope: wiki}, {term: IR, lang: en, scope: wiki}]}
+  - {id: prop.breakdown_voltage, type: Property, label: Breakdown voltage, described_by: dielectric-breakdown, status: provisional,
+     aliases: [{term: 절연파괴 전압, lang: ko, scope: wiki}, {term: BDV, lang: en, scope: wiki}]}
+
+  # --- mechanisms, failure modes, mitigations, tests ---
+  - {id: mech.oxygen_vacancy_migration, type: Mechanism, label: Oxygen-vacancy migration, described_by: oxygen-vacancy-migration, status: provisional,
+     aliases: [{term: 산소 공공 이동, lang: ko, scope: wiki}]}
+  - {id: fail.ir_degradation, type: FailureMode, label: IR degradation, described_by: insulation-resistance, status: provisional,
+     aliases: [{term: 절연저항 열화, lang: ko, scope: wiki}]}
+  - {id: fail.cast_pinhole, type: FailureMode, label: Cast-layer pinholes and thin spots, described_by: tape-casting-mlcc, status: provisional,
+     aliases: [{term: 핀홀, lang: ko, scope: wiki}]}
+  - {id: fail.sheet_crack_curl, type: FailureMode, label: Green-sheet cracks and curl, described_by: tape-casting-mlcc, status: provisional,
+     aliases: [{term: 시트 크랙·컬, lang: ko, scope: wiki}]}
+  - {id: fail.delamination, type: FailureMode, label: Delamination, described_by: mlcc-delamination, status: provisional,
+     aliases: [{term: 디라미네이션, lang: ko, scope: wiki}, {term: 층간 박리, lang: ko, scope: wiki}]}
+  - {id: fail.flex_crack, type: FailureMode, label: Board-flex crack, described_by: board-flex-cracking-mlcc, status: provisional,
+     aliases: [{term: 휨 크랙, lang: ko, scope: wiki}]}
+  - {id: fail.thermal_shock_crack, type: FailureMode, label: Soldering thermal-shock crack, described_by: soldering-thermal-shock-mlcc, status: provisional,
+     aliases: [{term: 열충격 크랙, lang: ko, scope: wiki}]}
+  - {id: fail.ag_migration, type: FailureMode, label: Ag migration under humidity, described_by: humidity-reliability-mlcc, status: provisional,
+     aliases: [{term: 은 마이그레이션, lang: ko, scope: wiki}]}
+  - {id: mitig.soft_termination, type: Mitigation, label: Soft (polymer) termination, described_by: soft-termination-mlcc, status: provisional,
+     aliases: [{term: 소프트 단자, lang: ko, scope: wiki}, {term: flexible termination, lang: en, scope: wiki}]}
+  - {id: mitig.flex_layout, type: Mitigation, label: Flex-aware placement (orientation and keep-out), described_by: board-flex-cracking-mlcc, status: provisional,
+     aliases: [{term: 휨 대응 배치, lang: ko, scope: wiki}]}
+  - {id: mitig.solder_preheat, type: Mitigation, label: Preheat before hand soldering, described_by: soldering-thermal-shock-mlcc, status: provisional,
+     aliases: [{term: 납땜 예열, lang: ko, scope: wiki}]}
+  - {id: test.board_flex, type: Test, label: Board-flex (substrate bending) test, described_by: board-flex-cracking-mlcc, status: provisional,
+     aliases: [{term: 기판 굽힘 시험, lang: ko, scope: wiki}]}
+  - {id: test.xray_ct, type: Test, label: X-ray / CT crack inspection, described_by: x-ray-crack-detection-mlcc, status: provisional,
+     aliases: [{term: X선 검사, lang: ko, scope: wiki}]}
+  - {id: test.halt, type: Test, label: Highly accelerated life test, described_by: accelerated-life-testing-mlcc, status: provisional,
+     aliases: [{term: 가속수명시험, lang: ko, scope: wiki}]}
+  - {id: test.humidity_bias, type: Test, label: Humidity bias (85/85, HSSLV), described_by: humidity-reliability-mlcc, status: provisional,
+     aliases: [{term: 내습 부하 시험, lang: ko, scope: wiki}]}
+  - {id: std.aec_q200, type: Standard, label: AEC-Q200, described_by: aec-q200-rev-e-2023, status: provisional}
+  - {id: model.capacitance_equation, type: Model, label: "Parallel-plate capacitance C = εr·ε0·A·N/d", described_by: mlcc-capacitance-equation, status: provisional}
+
+edges:
+  - {from: step.powder, rel: precedes, to: step.slurry, extracted_by: rule}
+  - {from: step.slurry, rel: precedes, to: step.tape_casting, extracted_by: rule}
+  - {from: step.tape_casting, rel: precedes, to: step.electrode_printing, extracted_by: rule}
+  - {from: step.electrode_printing, rel: precedes, to: step.stacking_lamination, extracted_by: rule}
+  - {from: step.stacking_lamination, rel: precedes, to: step.cutting, extracted_by: rule}
+  - {from: step.cutting, rel: precedes, to: step.binder_burnout, extracted_by: rule}
+  - {from: step.binder_burnout, rel: precedes, to: step.sintering, extracted_by: rule}
+  - {from: step.sintering, rel: precedes, to: step.reoxidation, extracted_by: rule}
+  - {from: step.reoxidation, rel: precedes, to: step.termination_plating, extracted_by: rule}
+  - {from: step.termination_plating, rel: precedes, to: step.test_sort, extracted_by: rule}
+  - {from: std.aec_q200, rel: defines, to: test.board_flex, extracted_by: manual}
+  - {from: std.aec_q200, rel: defines, to: test.humidity_bias, extracted_by: manual}

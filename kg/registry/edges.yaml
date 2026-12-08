@@ -1,0 +1,85 @@
+# Typed edges for the pilot chain (slurry -> sheet -> fired layer -> C / DC bias / IR)
+# and the board-flex design-rule area. sign: + (more -> more) / - (more -> less).
+# evidence.quote must appear in the normalized text of evidence.page (checked by lint).
+edges:
+  # --- where parameters live ---
+  - {from: substep.slurry.deagglomeration, rel: has_param, to: param.slurry.psd_d90, extracted_by: manual}
+  - {from: substep.slurry.binder_plasticizer_solution, rel: has_param, to: param.slurry.binder_content, extracted_by: manual}
+  - {from: substep.slurry.filtration_de_airing, rel: has_param, to: param.slurry.filter_rating, extracted_by: manual}
+  - {from: substep.slurry.qc, rel: has_param, to: param.slurry.casting_viscosity, extracted_by: manual}
+  - {from: substep.tape_casting.coating, rel: has_param, to: param.tape_casting.blade_gap, extracted_by: manual}
+  - {from: substep.tape_casting.coating, rel: has_param, to: param.tape_casting.wet_thickness, extracted_by: manual}
+  - {from: substep.tape_casting.drying, rel: has_param, to: param.tape_casting.drying_temperature, extracted_by: manual}
+  - {from: substep.tape_casting.drying, rel: has_param, to: param.tape_casting.dry_thickness, extracted_by: manual}
+  - {from: substep.tape_casting.drying, rel: has_param, to: param.tape_casting.green_density, extracted_by: manual}
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.peak_temperature, extracted_by: manual}
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.linear_shrinkage, extracted_by: manual}
+
+  # --- how parameters are measured ---
+  - {from: param.slurry.casting_viscosity, rel: measured_by, to: meas.slurry.viscosity, extracted_by: manual}
+  - {from: param.slurry.psd_d90, rel: measured_by, to: meas.slurry.psd, extracted_by: manual}
+  - {from: param.tape_casting.wet_thickness, rel: measured_by, to: meas.tape_casting.wet_area_weight, extracted_by: manual}
+  - {from: param.tape_casting.dry_thickness, rel: measured_by, to: meas.tape_casting.dry_thickness_gauge, extracted_by: manual}
+  - {from: prop.capacitance, rel: measured_by, to: meas.test.capacitance, extracted_by: manual}
+  - {from: prop.insulation_resistance, rel: measured_by, to: meas.test.ir, extracted_by: manual}
+  - {from: substep.slurry.qc, rel: uses_equipment, to: equip.slurry.rotational_viscometer, extracted_by: manual}
+  - {from: substep.tape_casting.sheet_inspection, rel: uses_equipment, to: equip.tape_casting.area_weight_gauge, extracted_by: manual}
+
+  # --- pilot propagation chain ---
+  - {from: param.tape_casting.blade_gap, rel: propagates_to, to: param.tape_casting.wet_thickness, sign: "+", extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Doctor blade: the blade gap sets the wet thickness"}}
+  - {from: param.tape_casting.wet_thickness, rel: propagates_to, to: param.tape_casting.dry_thickness, sign: "+", extracted_by: manual,
+     formula: "dry ≈ k · wet, k = 0.05–0.25 (solids-dependent)",
+     evidence: {page: tape-casting-mlcc, quote: "Dry thickness = 5–25% of wet thickness"}}
+  - {from: param.slurry.binder_content, rel: propagates_to, to: param.tape_casting.green_density, sign: "-", extracted_by: manual,
+     evidence: {page: green-density-vs-shrinkage, quote: "Higher binder content → lower green density"}}
+  - {from: param.tape_casting.green_density, rel: propagates_to, to: param.sintering.linear_shrinkage, sign: "-", extracted_by: manual,
+     formula: "s = 1 − (ρg/ρf)^(1/3)",
+     evidence: {page: green-density-vs-shrinkage, quote: "the total linear shrinkage required is fixed by the gap between the green density and the final density"}}
+  - {from: param.tape_casting.dry_thickness, rel: propagates_to, to: param.design.dielectric_thickness, sign: "+", extracted_by: manual,
+     formula: "d = h_green · (1 − s_z)", note: "s_z (thickness) ≈ 1.1 × radial s in a Ni stack",
+     evidence: {file: .claude/skills/mlcc-design/SKILL.md, quote: "green = fired ÷ (1−s)"}}
+  - {from: param.sintering.linear_shrinkage, rel: propagates_to, to: param.design.dielectric_thickness, sign: "-", extracted_by: manual,
+     formula: "d = h_green · (1 − s_z)",
+     evidence: {page: dielectric-shrinkage-in-mlcc-stack, quote: "~10 % more linear shrinkage in the thickness direction than in the radial direction"}}
+  - {from: param.design.dielectric_thickness, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     formula: "C = εr·ε0·A·N/d",
+     evidence: {page: mlcc-capacitance-equation, quote: "This is why both layer thinning (smaller d) and stacking (larger N) increase capacitance."}}
+  - {from: param.design.active_layers, rel: affects, to: prop.capacitance, sign: "+", extracted_by: manual, formula: "C = εr·ε0·A·N/d",
+     evidence: {page: mlcc-capacitance-equation, quote: "stacking (larger N) increase capacitance"}}
+  - {from: param.design.overlap_area, rel: affects, to: prop.capacitance, sign: "+", extracted_by: manual, formula: "C = εr·ε0·A·N/d",
+     evidence: {page: mlcc-capacitance-equation, quote: "A | effective overlap area between opposing internal electrodes"}}
+  - {from: param.design.permittivity_effective, rel: affects, to: prop.capacitance, sign: "+", extracted_by: manual, formula: "C = εr·ε0·A·N/d",
+     evidence: {page: mlcc-capacitance-equation, quote: "εr | relative permittivity of the dielectric"}}
+  - {from: param.design.dielectric_thickness, rel: propagates_to, to: param.design.field_at_rated, sign: "-", extracted_by: manual,
+     formula: "E = V / d",
+     evidence: {page: dc-bias-derating, quote: "The proper independent variable is the field E = V_DC / d, not the voltage itself."}}
+  - {from: param.design.field_at_rated, rel: affects, to: prop.dc_bias_loss, sign: "+", extracted_by: manual,
+     evidence: {page: dc-bias-derating, quote: "Two parts with the same V_DC but different layer thickness see different fields."}}
+  - {from: param.design.field_at_rated, rel: affects, to: fail.ir_degradation, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "P-V is written in voltage; at fixed d, field and voltage scale together",
+     evidence: {page: prokopowicz-vaskas-equation, quote: "n = voltage acceleration exponent"}}
+  - {from: mech.oxygen_vacancy_migration, rel: causes, to: fail.ir_degradation, extracted_by: manual,
+     evidence: {page: oxygen-vacancy-migration, quote: "capacitor leakage rises until breakdown"}}
+
+  # --- process defects ---
+  - {from: param.slurry.psd_d90, rel: can_induce, to: fail.cast_pinhole, extracted_by: manual,
+     evidence: {page: slurry-preparation-mlcc, quote: "The particle-size tail (D90) and the filter rating set the largest particle that can reach the casting head."}}
+  - {from: param.slurry.filter_rating, rel: can_induce, to: fail.cast_pinhole, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Pinholes, thin spots → shorts | Slurry aggregates or bubbles"}}
+  - {from: substep.tape_casting.drying, rel: can_induce, to: fail.sheet_crack_curl, extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "Cracks, curl | Uneven or too-fast drying"}}
+
+  # --- design-rule area: board flex ---
+  - {from: fail.flex_crack, rel: mitigated_by, to: mitig.soft_termination, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Soft termination is the single most effective part-level fix"}}
+  - {from: fail.flex_crack, rel: mitigated_by, to: mitig.flex_layout, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Orientation: long axis parallel to the bend or break line"}}
+  - {from: fail.flex_crack, rel: detected_by, to: test.xray_ct, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Cracks often pass a capacitance check"}}
+  - {from: fail.flex_crack, rel: detected_by, to: test.board_flex, extracted_by: manual}
+  - {from: mitig.soft_termination, rel: can_induce, to: fail.ag_migration, extracted_by: manual,
+     evidence: {page: humidity-reliability-mlcc, quote: "Ag-epoxy soft terminations: Ag/Pd migration was the THB failure mechanism"}}
+  - {from: fail.ag_migration, rel: detected_by, to: test.humidity_bias, extracted_by: manual}
+  - {from: fail.thermal_shock_crack, rel: mitigated_by, to: mitig.solder_preheat, extracted_by: manual,
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "Preheat ΔT limits"}}

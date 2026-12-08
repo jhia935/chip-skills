@@ -1,0 +1,46 @@
+# Claims: literature/vendor/standard values ABOUT a node. Never a spec of this project's product.
+# grade: standard | vendor_spec | peer_reviewed | textbook | patent_example | derived | general_practice | superseded
+nodes:
+  - {id: claim.slurry.viscosity_wire_bar, type: Claim, about: param.slurry.casting_viscosity, grade: patent_example,
+     value_text: "180 mPa·s (wire-bar coat)", value: {nominal: 180, unit: mPa·s}, context: wire-bar thin-sheet casting,
+     sources: [tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "Casting viscosity | 180 mPa·s (wire-bar) vs 400–700 cP (doctor blade)"}}
+  - {id: claim.slurry.viscosity_doctor_blade, type: Claim, about: param.slurry.casting_viscosity, grade: peer_reviewed,
+     value_text: "400–700 cP (doctor blade)", value: {min: 400, max: 700, unit: mPa·s}, context: doctor-blade casting,
+     sources: [yang-2026-pvb], evidence: {page: slurry-preparation-mlcc, quote: "400–700 cP (doctor blade)"}}
+  - {id: claim.slurry.filter_rating, type: Claim, about: param.slurry.filter_rating, grade: patent_example,
+     value_text: "1–2 µm", value: {min: 1, max: 2, unit: µm},
+     sources: [sem-us7229035, tdk-us7632369], evidence: {page: slurry-preparation-mlcc, quote: "Filter rating | 1–2 µm"}}
+  - {id: claim.slurry.d90_after_milling, type: Claim, about: param.slurry.psd_d90, grade: patent_example,
+     value_text: "D90 0.447 µm after deagglomeration (from 1.01 µm)", value: {nominal: 0.447, unit: µm},
+     sources: [sem-us7229035], evidence: {page: slurry-preparation-mlcc, quote: "D50 0.233 µm, D90 0.447 µm (from D90 1.01 µm)"}}
+  - {id: claim.tape_casting.dry_wet_ratio, type: Claim, about: param.tape_casting.dry_thickness, grade: patent_example,
+     value_text: "dry = 5–25 % of wet thickness (low-solids wire-bar coat)", value: {min: 0.05, max: 0.25, unit: "1"}, context: ratio dry/wet,
+     sources: [tdk-us7632369], evidence: {page: tape-casting-mlcc, quote: "Dry thickness = 5–25% of wet thickness in a low-solids wire-bar coat"}}
+  - {id: claim.tape_casting.sheet_thickness, type: Claim, about: param.tape_casting.dry_thickness, grade: patent_example,
+     value_text: "0.5–30 µm; ≤ 3 µm preferred", value: {min: 0.5, max: 30, unit: µm},
+     sources: [tdk-us7632369], evidence: {page: tape-casting-mlcc, quote: "MLCC green sheet (patent claim) | 0.5–30 µm; ≤3 µm preferred"}}
+  - {id: claim.tape_casting.drying_temperature, type: Claim, about: param.tape_casting.drying_temperature, grade: patent_example,
+     value_text: "60–70 °C for 2 min (range 50–100 °C, 1–20 min)", value: {min: 50, max: 100, unit: °C},
+     sources: [tdk-us7632369], evidence: {page: tape-casting-mlcc, quote: "60–70 °C for 2 min (range 50–100 °C, 1–20 min)"}}
+  - {id: claim.sintering.bme_peak_temperature, type: Claim, about: param.sintering.peak_temperature, grade: general_practice,
+     value_text: "full density at 1100–1250 °C (modern BME)", value: {min: 1100, max: 1250, unit: °C},
+     sources: [wiki], evidence: {page: sintering-profile-mlcc, quote: "hit full density at 1100–1250 °C"}}
+  - {id: claim.sintering.shrinkage_at_rho055, type: Claim, about: param.sintering.linear_shrinkage, grade: derived,
+     value_text: "ρg 0.55 → 17.8 % linear (ρf 0.99)", value: {nominal: 17.8, unit: "%"}, context: "s = 1 − (ρg/ρf)^(1/3)",
+     sources: [wiki], evidence: {page: green-density-vs-shrinkage, quote: "| 0.55 | 0.556 | 17.8 % |"}}
+  - {id: claim.sintering.thickness_anisotropy, type: Claim, about: param.sintering.linear_shrinkage, grade: peer_reviewed,
+     value_text: "~10 % more linear shrinkage in thickness than radial direction (dielectric in a Ni stack)",
+     sources: [wiki], evidence: {page: dielectric-shrinkage-in-mlcc-stack, quote: "~10 % more linear shrinkage in the thickness direction than in the radial direction"}}
+  - {id: claim.test.class2_c_condition, type: Claim, about: meas.test.capacitance, grade: standard,
+     value_text: "Class 2, 100 pF–10 µF, ≥ 6.3 V: 1 kHz, 1.0 ± 0.2 Vrms",
+     sources: [wiki], evidence: {page: mlcc-measurement-conditions, quote: "100 pF-10 µF | ≥ 6.3 V | 1 kHz | 1.0 ± 0.2 Vrms"}}
+  - {id: claim.test.aec_life_voltage_1x, type: Claim, about: std.aec_q200, grade: standard,
+     value_text: "AEC-Q200 operational life: 1 × rated voltage, max rated T, 1000 h",
+     sources: [aec-q200-rev-e-2023], evidence: {page: prokopowicz-vaskas-equation, quote: "AEC-Q200 operational life is 1 × rated voltage at max rated temperature for 1000 h"}}
+  - {id: claim.test.aec_life_voltage_2x, type: Claim, about: std.aec_q200, grade: superseded,
+     value_text: "AEC-Q200 life: HALT at 2 × rated V × max T for 1000 h (old wiki text)",
+     sources: [wiki], evidence: {page: prokopowicz-vaskas-equation, quote: "HALT at 2× rated V × max T for 1000 h"}}
+
+edges:
+  - {from: claim.test.aec_life_voltage_2x, rel: contradicts, to: claim.test.aec_life_voltage_1x, extracted_by: manual,
+     note: "resolved in favour of 1× (AEC-Q200 Rev E Table 2 #8); 2× is the MIL-PRF-123 / ESCC level"}

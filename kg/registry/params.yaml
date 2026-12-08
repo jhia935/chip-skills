@@ -1,0 +1,63 @@
+# ParameterDef nodes (type layer only: definitions, units, aliases; values live in Claims or private tables).
+# role: design | setpoint | material | output. Names are provisional (see schema/decisions.md).
+nodes:
+  # --- slurry ---
+  - {id: param.slurry.casting_viscosity, type: ParameterDef, role: output, unit: mPa·s, described_by: slurry-preparation-mlcc,
+     label: Slurry viscosity at casting, definition: "Apparent viscosity of the finished slurry as fed to the casting head.",
+     aliases: [{term: 슬러리 점도, lang: ko, scope: wiki}, {term: casting viscosity, lang: en, scope: wiki}]}
+  - {id: param.slurry.filter_rating, type: ParameterDef, role: setpoint, unit: µm, described_by: slurry-preparation-mlcc,
+     label: Slurry filter rating, definition: "Nominal pore rating of the final cartridge filter before casting.",
+     aliases: [{term: 필터 정격, lang: ko, scope: wiki}]}
+  - {id: param.slurry.psd_d90, type: ParameterDef, role: output, unit: µm, described_by: slurry-preparation-mlcc,
+     label: Particle-size D90 after deagglomeration, definition: "90th-percentile particle size of the milled slurry (laser diffraction or DLS).",
+     aliases: [{term: 입도 D90, lang: ko, scope: wiki}]}
+  - {id: param.slurry.binder_content, type: ParameterDef, role: material, unit: wt%, described_by: slurry-preparation-mlcc,
+     label: Binder content, definition: "PVB (or other binder) mass relative to ceramic powder.",
+     aliases: [{term: 바인더 함량, lang: ko, scope: wiki}, {term: PVB content, lang: en, scope: wiki}]}
+  # --- tape casting ---
+  - {id: param.tape_casting.blade_gap, type: ParameterDef, role: setpoint, unit: µm, described_by: tape-casting-mlcc,
+     label: Doctor-blade gap, definition: "Gap between doctor blade and carrier film.",
+     aliases: [{term: 블레이드 갭, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.wet_thickness, type: ParameterDef, role: output, unit: µm, described_by: tape-casting-mlcc,
+     label: Wet sheet thickness, definition: "Cast layer thickness before drying.",
+     aliases: [{term: 습윤 두께, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.dry_thickness, type: ParameterDef, role: output, unit: µm, described_by: tape-casting-mlcc,
+     label: Dry green-sheet thickness, definition: "Dielectric green-sheet thickness after drying, before printing and lamination.",
+     aliases: [{term: 건조 시트 두께, lang: ko, scope: wiki}, {term: green sheet thickness, lang: en, scope: wiki},
+               {term: green dielectric thickness, lang: en, scope: mlcc-design}, {term: h_BT, lang: en, scope: mlcc-design},
+               {term: 그린 유전체 두께, lang: ko, scope: mlcc-design}]}
+  - {id: param.tape_casting.drying_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: tape-casting-mlcc,
+     label: Sheet drying temperature, definition: "Air temperature in the drying tunnel zone(s).",
+     aliases: [{term: 건조 온도, lang: ko, scope: wiki}]}
+  - {id: param.tape_casting.green_density, type: ParameterDef, role: output, unit: "%", described_by: green-density-vs-shrinkage,
+     label: Green density, definition: "Dried-sheet density relative to theoretical density.",
+     aliases: [{term: 성형 밀도, lang: ko, scope: wiki}, {term: rho_g, lang: en, scope: wiki}]}
+  # --- sintering ---
+  - {id: param.sintering.linear_shrinkage, type: ParameterDef, role: output, unit: "%", described_by: green-density-vs-shrinkage,
+     label: Linear firing shrinkage, definition: "Fractional length change green to fired; thickness and in-plane values differ in a stack.",
+     aliases: [{term: 소성 수축률, lang: ko, scope: wiki}, {term: shrinkage s, lang: en, scope: mlcc-design}]}
+  - {id: param.sintering.peak_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: sintering-profile-mlcc,
+     label: Peak firing temperature, definition: "Soak temperature of the co-firing profile.",
+     aliases: [{term: 소성 최고 온도, lang: ko, scope: wiki}]}
+  # --- design (cross-step; mirror mlcc-design outputs) ---
+  - {id: param.design.dielectric_thickness, type: ParameterDef, role: design, unit: µm, described_by: mlcc-capacitance-equation,
+     label: Fired dielectric thickness, definition: "Fired thickness d of one active dielectric layer between electrodes.",
+     aliases: [{term: 유전체 두께, lang: ko, scope: wiki}, {term: d, lang: en, scope: wiki}]}
+  - {id: param.design.electrode_thickness_green, type: ParameterDef, role: design, unit: µm, described_by: internal-electrode-printing,
+     label: Green inner-electrode thickness, definition: "Dried Ni print thickness.",
+     aliases: [{term: 내부전극 두께, lang: ko, scope: wiki}, {term: h_Ni, lang: en, scope: mlcc-design}]}
+  - {id: param.design.active_layers, type: ParameterDef, role: design, unit: "1", described_by: mlcc-capacitance-equation,
+     label: Active layer count, definition: "Number of dielectric layers between opposed electrodes (N).",
+     aliases: [{term: 적층 수, lang: ko, scope: wiki}, {term: N, lang: en, scope: wiki}]}
+  - {id: param.design.overlap_area, type: ParameterDef, role: design, unit: mm², described_by: mlcc-capacitance-equation,
+     label: Electrode overlap area, definition: "Fired overlap area A of opposed electrodes per layer.",
+     aliases: [{term: 전극 겹침 면적, lang: ko, scope: wiki}, {term: print overlap, lang: en, scope: mlcc-design}]}
+  - {id: param.design.side_margin, type: ParameterDef, role: design, unit: µm, described_by: green-chip-cutting-and-side-margin,
+     label: Side margin, definition: "Fired ceramic width between electrode edge and chip side face.",
+     aliases: [{term: 사이드 마진, lang: ko, scope: wiki}]}
+  - {id: param.design.permittivity_effective, type: ParameterDef, role: design, unit: "1", described_by: mlcc-capacitance-equation,
+     label: Effective permittivity, definition: "Effective εr of the fired dielectric at the measurement condition.",
+     aliases: [{term: 유효 유전율, lang: ko, scope: wiki}, {term: εr, lang: en, scope: wiki}]}
+  - {id: param.design.field_at_rated, type: ParameterDef, role: design, unit: V/µm, described_by: dc-bias-derating,
+     label: Field at rated voltage, definition: "E = V_rated / d across one active layer.",
+     aliases: [{term: 정격 전계, lang: ko, scope: wiki}, {term: design field, lang: en, scope: mlcc-design}]}

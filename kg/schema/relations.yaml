@@ -1,0 +1,27 @@
+# KG schema v0 — relation vocabulary with domain/range constraints.
+# "*" = any type. sign: + / - / ± allowed on influence relations.
+version: 0
+relations:
+  mentions:       {domain: [WikiPage], range: [WikiPage], note: "untyped wikilink"}
+  described_by:   {domain: ["*"], range: [WikiPage]}
+  part_of:        {domain: [SubStep, MeasurementItem, ParameterDef], range: [ProcessStep, SubStep]}
+  precedes:       {domain: [ProcessStep, SubStep], range: [ProcessStep, SubStep]}
+  uses_equipment: {domain: [SubStep, MeasurementItem], range: [Equipment]}
+  has_param:      {domain: [ProcessStep, SubStep], range: [ParameterDef]}
+  measured_by:    {domain: [ParameterDef, Property], range: [MeasurementItem]}
+  propagates_to:  {domain: [ParameterDef], range: [ParameterDef], signed: true, note: "upstream quantity sets a downstream quantity; optional formula"}
+  affects:        {domain: [ParameterDef, Material], range: [Property, FailureMode], signed: true}
+  can_induce:     {domain: [ProcessStep, SubStep, ParameterDef, Mitigation], range: [FailureMode]}
+  causes:         {domain: [Mechanism], range: [FailureMode, Property]}
+  mitigated_by:   {domain: [FailureMode], range: [Mitigation]}
+  detected_by:    {domain: [FailureMode], range: [Test, MeasurementItem]}
+  defines:        {domain: [Standard], range: [Test]}
+  makes:          {domain: [Company], range: [Series]}
+  contains:       {domain: [Series], range: [Part]}
+  has_class:      {domain: [Part], range: [DielectricClass]}
+  about:          {domain: [Claim], range: ["*"]}
+  supported_by:   {domain: [Claim], range: [Source, WikiPage]}
+  contradicts:    {domain: [Claim], range: [Claim]}
+  broader:        {domain: ["*"], range: ["*"], note: "SKOS-style, for splits"}
+  narrower:       {domain: ["*"], range: ["*"]}
+  same_as:        {domain: ["*"], range: ["*"]}

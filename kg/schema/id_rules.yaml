@@ -1,0 +1,6 @@
+# ID grammar (semantic, migratable). See PLAN.md §5.
+# <prefix>.<name>            e.g. step.tape_casting, prop.capacitance, company.murata
+# <prefix>.<area>.<name>     e.g. param.tape_casting.dry_thickness, meas.slurry.viscosity
+# - lowercase snake_case segments; area = process step or domain area, never the sub-step
+# - an id is never reused for another meaning; retire with status: deprecated
+pattern: '^[a-z]+(\.[a-z0-9_]+){1,2}$'
