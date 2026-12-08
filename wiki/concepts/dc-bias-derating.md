@@ -96,7 +96,7 @@ So `f_V(V_DC, T)` is a mildly non-separable function with a complex T-dependence
 |---|---|---|
 | C0G (paraelectric) | N/A | `f_V ≈ 1` always |
 | X7R/X5R, T_C ≫ T_op | 110–130 °C | Approximately T-independent in operating range; multiplicative model OK |
-| X8R/X8L | 70–90 °C | T-dependent; multiplicative model needs a bias-dependent T_C shift (+13 K/(V/µm) low-field slope; calibrate above ~1 V/µm) |
+| X8R/X8L | 130–150 °C (corrected 2026-12-08 from 70–90 °C) | T-dependent; multiplicative model needs a bias-dependent T_C shift (+13 K/(V/µm) low-field slope; calibrate above ~1 V/µm) |
 | Y5V | T_C in operating range | Strongly coupled; multiplicative model unreliable |
 
 ## Cross-references

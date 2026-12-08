@@ -35,30 +35,32 @@ The real crosswalk and any measured values live in `$MLCC_DATA_DIR/kg/` and neve
 
 ## Coverage (2026-12-08)
 
-Build: 1,882 nodes, 6,628 edges (1,130 hand-authored typed edges with evidence); lint 0 errors, 0 warnings.
-Typed nodes: 786 Claims, 295 ParameterDefs, 90 FailureModes, 76 Mitigations, 41 MeasurementItems,
-37 Tests, 37 Mechanisms, 21 Models, 44 SubSteps.
+Build: 2,365 nodes, 8,096 edges (1,794 hand-authored typed edges with evidence); lint 0 errors, 0 warnings.
+Typed nodes: 1,095 Claims, 359 ParameterDefs, 102 FailureModes, 88 Mitigations, 80 MeasurementItems,
+79 Equipment, 46 Mechanisms, 38 Tests, 23 Models, 16 DielectricClasses, 44 SubSteps.
 
 | Registry file | Area | Nodes / Claims / Edges |
 |---|---|---|
 | `concepts.yaml`, `substeps.yaml`, `params.yaml`, `measurements.yaml`, `claims.yaml`, `edges.yaml` | pilot chain (sheet thickness -> shrinkage -> capacitance, DC-bias, IR) and board flex; shared nodes consolidated from the topic files | — |
-| `proc_front.yaml` | powder, slurry, tape casting | 90 / 95 / 149 |
-| `proc_print_stack.yaml` | electrode printing, stacking and lamination, cutting; design-geometry parameters | 91 / 106 / 154 |
-| `proc_thermal.yaml` | binder burnout, sintering (incl. two-step), reoxidation, chamfering | 84 / 85 / 173 |
-| `proc_term_test.yaml` | termination and plating, electrical test, burn-in | 73 / 112 / 128 |
-| `rel_electrical.yaml` | breakdown, ESD, surge, self-heating, capacitance drift; life, Weibull and aging models; life and ESD tests | 94 / 141 / 128 |
-| `rel_mech_env.yaml` | board flex and placement cracks, thermal shock and cycling, soldering, humidity and migration, acoustic noise; environmental and inspection tests | 113 / 148 / 187 |
-| `dielectric.yaml` | dielectric physics: core-shell, Curie point, domain walls, size effect, DC-bias, TCC, aging | 55 / 85 / 168 |
+| `proc_front.yaml` | powder, slurry, tape casting | 121 / 134 / 210 |
+| `proc_print_stack.yaml` | electrode printing and paste, stacking and lamination, cutting; design-geometry parameters | 121 / 190 / 238 |
+| `proc_thermal.yaml` | binder burnout, sintering (incl. two-step), reoxidation, chamfering | 103 / 109 / 292 |
+| `proc_term_test.yaml` | termination and plating, electrical test, burn-in, taping | 91 / 148 / 183 |
+| `rel_electrical.yaml` | breakdown, ESD, surge, self-heating, capacitance drift; life, Weibull and aging models; life and ESD tests | 111 / 187 / 247 |
+| `rel_mech_env.yaml` | board flex and placement cracks, thermal shock and cycling, soldering, humidity and migration, acoustic noise; environmental and inspection tests | 134 / 176 / 285 |
+| `dielectric.yaml` | dielectric physics: core-shell, Curie point, domain walls, size effect, DC-bias, TCC, aging; 16 dielectric classes | 89 / 138 / 282 |
+| `geometry.yaml` | green-to-fired geometry: cut size, attached side-margin sheet, green stack and cover thickness (set at the final press), green margins; shrinkage to fired chip L/W/T, margins, cover, overlap | 7 / 0 / 31 |
 
-- Upstream chains (query.py `upstream`): capacitance 106 nodes, TCC 107, DC-bias loss 96,
-  IR degradation 113, short circuit 64, flex crack 12. The dielectric layer links powder and sintering
+- Upstream chains (query.py `upstream`): capacitance 280 nodes, TCC 182, DC-bias loss 176,
+  IR degradation 261, short circuit 196, flex crack 67, fired chip thickness 61. The dielectric layer links powder and sintering
   parameters (core size, shell thickness, dopants, grain size) through permittivity and domain-wall
   terms to TCC, DC-bias loss and aging.
-- 49 `contradicts` edges record disagreements between wiki pages, e.g. c/a at 200 nm grains, EIA 0.5 vs
+- 77 `contradicts` edges record disagreements between wiki pages, e.g. c/a at 200 nm grains, EIA 0.5 vs
   1.0 Vrms, Ni barrier thickness. One was a wiki arithmetic error (field-induced Curie shift given as
   +130 mK per V/um instead of +13 degC per V/um); the wiki was corrected and the old figure is kept as
   a superseded claim.
-- 206 non-design parameters still have no measurement item (lint INFO `unmeasured-param`).
+- 211 non-design parameters still have no measurement item (lint INFO `unmeasured-param`); mostly furnace and
+  line setpoints the wiki gives no method for. About 100 `gaps:` entries list what the wiki does not support yet.
 - Viewer: the causal map shows only the selected node's upstream/downstream chain; tick "모든 노드" for
   the whole map. Claims are hidden in the full graph unless "문헌 값" is ticked.
 - Names are provisional; rename with `migrate.py` once real fab terms are known.

@@ -52,7 +52,7 @@ The thermal-expansion mismatch between the still-cubic shell and the now-tetrago
 
 ## Implications for the simulator
 - The simulator must treat **bulk T_C** (≈ 120 °C) as the dividing line for Class II behavior. Above T_C: no aging, no DC-bias derating, εr peaks. Below: full Class II non-idealities.
-- For modeling X8R / X8L (T_C shifted higher by Zr substitution or other dopants), T_C becomes a material parameter.
+- For modeling X8R / X8L (T_C shifted higher by Bi-based or NaNbO₃ additions and a broadened core–shell peak; Zr and Sr substitution lower T_C), T_C becomes a material parameter. (Corrected 2026-12-08: an earlier revision said Zr raises T_C; see [[curie-temperature]] and [[x8r-x8l-x9r-high-temperature-dielectrics]].)
 - Grain-size collapse of εr below 200 nm should be modeled as a sigmoid `εr(r̄) = εr_∞ / (1 + (r_crit/r̄)^p)` with r_crit ≈ 150 nm and p ≈ 4 — anchored to data points like 100 nm BaTiO₃ → εr ≈ 2551.
 
 ## Cross-references

@@ -92,7 +92,7 @@ The epoxy is silver-filled (so still conductive) and elastomeric — it absorbs 
 ## Implications for the simulator
 - Termination contributes a fixed (small) series resistance to the part's ESR — typically < 5 mΩ for modern parts.
 - Termination geometry sets the **BW (bandwidth)** dimension in datasheets ([[samsung-cl-series-mlcc-ds]] field 8): the lateral extent of the termination wrap-around. Affects ESL and solderability margin.
-- Flex termination reduces ESL slightly (resin layer is poorer conductor) but moves the flex-crack failure point outside the ceramic active area.
+- Flex termination raises ESR slightly (the resin layer is a poorer conductor; see [[soft-termination-mlcc]]) but moves the flex-crack failure point outside the ceramic active area. (Corrected 2026-12-08: an earlier revision said it reduces ESL, which the stated reason does not support.)
 
 ## Cross-references
 - [[mlcc-manufacturing-process]]

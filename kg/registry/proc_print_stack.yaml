@@ -6,8 +6,9 @@
 # green-chip-cutting-and-side-margin, mlcc-margin-cover-design-rules,
 # layer-thickness-and-metal-ceramic-ratio, edge-vs-internal-layer-effects,
 # mlcc-dimensional-tolerance, case-size-geometry; wiki/queries/mlcc-process-substeps-and-equipment.
-# Unit note: schema units have no MPa / Pa·s / m/min; pressures use kpsi as the def unit with the
-# source wording kept in value_text, viscosities are converted to mPa·s, speeds to m/s.
+# Unit note (2026-12-08): pressures now use MPa and gravure speed m/min (added to the schema);
+# viscosities stay in mPa·s (cps). Line loads (kg/cm) and g/cm³ densities have no schema unit and
+# stay in value_text only.
 nodes:
   # ======================= electrode_printing: Ni paste =======================
   - {id: param.electrode_printing.ni_particle_size, type: ParameterDef, role: material, unit: µm, described_by: ni-electrode-paste-formulation,
@@ -42,10 +43,10 @@ nodes:
      aliases: [{term: 페이스트 필터 정격, lang: ko, scope: wiki}], status: provisional}
   - {id: param.electrode_printing.paste_shrinkage_onset_temperature, type: ParameterDef, role: output, unit: °C, described_by: ni-electrode-paste-formulation,
      label: Paste shrinkage onset temperature, definition: "Temperature at which a free (unconstrained) Ni-paste pellet starts to shrink in reducing atmosphere.",
-     aliases: [{term: 수축 개시 온도, lang: ko, scope: wiki}], status: provisional}
+     aliases: [{term: 수축 개시 온도, lang: ko, scope: wiki}, {term: 전극 수축 개시 온도, lang: ko, scope: wiki}], status: provisional}
   - {id: param.electrode_printing.paste_linear_shrinkage, type: ParameterDef, role: output, unit: "%", described_by: ni-electrode-paste-formulation,
      label: Free-paste total linear shrinkage, definition: "Total linear shrinkage of a free Ni-paste pellet fired in reducing atmosphere.",
-     aliases: [{term: 페이스트 수축률, lang: ko, scope: wiki}], status: provisional}
+     aliases: [{term: 페이스트 수축률, lang: ko, scope: wiki}, {term: 전극 페이스트 수축률, lang: ko, scope: wiki}], status: provisional}
 
   # ======================= electrode_printing: print =======================
   - {id: param.electrode_printing.screen_mesh_count, type: ParameterDef, role: setpoint, unit: "1", described_by: internal-electrode-printing,
@@ -54,7 +55,7 @@ nodes:
   - {id: param.electrode_printing.emulsion_thickness, type: ParameterDef, role: setpoint, unit: µm, described_by: internal-electrode-printing,
      label: Screen emulsion thickness, definition: "Thickness of the emulsion layer on the print screen.",
      aliases: [{term: 유제 두께, lang: ko, scope: wiki}], status: provisional}
-  - {id: param.electrode_printing.gravure_speed, type: ParameterDef, role: setpoint, unit: m/s, described_by: internal-electrode-printing,
+  - {id: param.electrode_printing.gravure_speed, type: ParameterDef, role: setpoint, unit: m/min, described_by: internal-electrode-printing,
      label: Gravure print speed, definition: "Web speed of the gravure printer.",
      aliases: [{term: 그라비아 인쇄 속도, lang: ko, scope: wiki}], status: provisional}
   - {id: param.electrode_printing.gravure_cell_depth, type: ParameterDef, role: setpoint, unit: µm, described_by: internal-electrode-printing,
@@ -97,7 +98,7 @@ nodes:
   - {id: param.stacking_lamination.transfer_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: stacking-and-lamination-mlcc,
      label: Sheet-transfer temperature, definition: "Heated plate or roll temperature when a sheet is pressed onto the stack during layer-by-layer transfer.",
      aliases: [{term: 전사 온도, lang: ko, scope: wiki}], status: provisional}
-  - {id: param.stacking_lamination.transfer_pressure, type: ParameterDef, role: setpoint, unit: kpsi, described_by: stacking-and-lamination-mlcc,
+  - {id: param.stacking_lamination.transfer_pressure, type: ParameterDef, role: setpoint, unit: MPa, described_by: stacking-and-lamination-mlcc,
      label: Sheet-transfer pressure, definition: "Pressure (or line load) applied per layer during transfer stacking; sources give MPa or kg/cm.",
      aliases: [{term: 전사 압력, lang: ko, scope: wiki}], status: provisional}
   - {id: param.stacking_lamination.adhesive_layer_thickness, type: ParameterDef, role: material, unit: µm, described_by: stacking-and-lamination-mlcc,
@@ -118,7 +119,7 @@ nodes:
   - {id: param.stacking_lamination.press_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: stacking-and-lamination-mlcc,
      label: Final press temperature, definition: "Temperature of the final lamination press (uniaxial or warm isostatic).",
      aliases: [{term: 압착 온도, lang: ko, scope: wiki}, {term: WIP temperature, lang: en, scope: wiki}], status: provisional}
-  - {id: param.stacking_lamination.press_pressure, type: ParameterDef, role: setpoint, unit: kpsi, described_by: stacking-and-lamination-mlcc,
+  - {id: param.stacking_lamination.press_pressure, type: ParameterDef, role: setpoint, unit: MPa, described_by: stacking-and-lamination-mlcc,
      label: Final press pressure, definition: "Pressure of the final lamination press; sources give MPa or kgf/cm².",
      aliases: [{term: 압착 압력, lang: ko, scope: wiki}, {term: WIP pressure, lang: en, scope: wiki}], status: provisional}
   - {id: param.stacking_lamination.press_time, type: ParameterDef, role: setpoint, unit: min, described_by: stacking-and-lamination-mlcc,
@@ -202,7 +203,7 @@ nodes:
      described_by: green-chip-cutting-and-side-margin, label: Cut-position inspection, definition: "Positional shift of the cut, made visible by a partial blank in the electrode pattern at the cut line.",
      aliases: [{term: 절단 위치 검사, lang: ko, scope: wiki}], status: provisional}
   - {id: meas.design.dpa_cross_section, type: MeasurementItem, unit: µm, method: DPA cross-section of finished (fired) parts,
-     described_by: mlcc-margin-cover-design-rules, label: DPA margin and cover measurement, definition: "Side margin, end margin and cover thickness measured on fired cross-sections.",
+     described_by: mlcc-margin-cover-design-rules, label: DPA margin and cover measurement, definition: "Side margin, end margin, cover thickness, inner-electrode thickness and active-layer count measured on fired cross-sections.",
      aliases: [{term: DPA 단면 측정, lang: ko, scope: wiki}], status: provisional}
 
   # ======================= equipment =======================
@@ -342,7 +343,7 @@ nodes:
      value_text: "10 µm emulsion (single example)", value: {nominal: 10, unit: µm},
      sources: [us6485591], evidence: {page: internal-electrode-printing, quote: "400-mesh SUS, 10 µm emulsion"}}
   - {id: claim.electrode_printing.gravure_speed, type: Claim, about: param.electrode_printing.gravure_speed, grade: patent_example,
-     value_text: "5–150 m/min (≈ 0.08–2.5 m/s); roll Ø 30–300 mm", value: {min: 0.083, max: 2.5, unit: m/s},
+     value_text: "5–150 m/min; roll Ø 30–300 mm", value: {min: 5, max: 150, unit: m/min},
      sources: [us10449795], evidence: {page: internal-electrode-printing, quote: "Roll Ø 30–300 mm, 5–150 m/min"}}
   - {id: claim.electrode_printing.gravure_cell_depth, type: Claim, about: param.electrode_printing.gravure_cell_depth, grade: patent_example,
      value_text: "cell depth 1–100 µm", value: {min: 1, max: 100, unit: µm},
@@ -418,7 +419,7 @@ nodes:
      value_text: "roll transfer 40–100 °C (e.g. 80 °C)", value: {min: 40, max: 100, unit: °C},
      sources: [us7641727], evidence: {page: stacking-and-lamination-mlcc, quote: "TDK-type roll transfer at 40–100 °C and 0.2–15 MPa (for instance 80 °C, 1 MPa)"}}
   - {id: claim.stacking_lamination.transfer_pressure_roll, type: Claim, about: param.stacking_lamination.transfer_pressure, grade: patent_example,
-     value_text: "0.2–15 MPa (e.g. 1 MPa)",
+     value_text: "0.2–15 MPa (e.g. 1 MPa)", value: {min: 0.2, max: 15, unit: MPa},
      sources: [us7641727], evidence: {page: stacking-and-lamination-mlcc, quote: "0.2–15 MPa (for instance 80 °C, 1 MPa)"}}
   - {id: claim.stacking_lamination.transfer_line_load, type: Claim, about: param.stacking_lamination.transfer_pressure, grade: patent_example,
      value_text: "80 °C at 15 kg/cm line load vs conventional 80 °C and 500 kg/cm²",
@@ -434,10 +435,10 @@ nodes:
      value_text: "40–100 °C; WIP example ~85 °C", value: {min: 40, max: 100, unit: °C},
      sources: [us7641727, us8953300], evidence: {page: stacking-and-lamination-mlcc, quote: "Temperature | 40–100 °C; warm isostatic press (WIP) example ~85 °C"}}
   - {id: claim.stacking_lamination.press_pressure, type: Claim, about: param.stacking_lamination.press_pressure, grade: patent_example,
-     value_text: "10–200 MPa; WIP example 1000 kgf/cm² (≈ 98 MPa)",
+     value_text: "10–200 MPa; WIP example 1000 kgf/cm² (≈ 98 MPa)", value: {min: 10, max: 200, unit: MPa},
      sources: [us7641727, us8953300], evidence: {page: stacking-and-lamination-mlcc, quote: "Pressure | 10–200 MPa; WIP example 1000 kgf/cm² (≈98 MPa)"}}
   - {id: claim.stacking_lamination.uniaxial_cycle, type: Claim, about: param.stacking_lamination.press_pressure, grade: patent_example,
-     value_text: "uniaxial units cycle above 100 kgf/cm² every few seconds",
+     value_text: "uniaxial units cycle above 100 kgf/cm² (≈ 9.8 MPa) every few seconds", value: {min: 9.8, unit: MPa},
      sources: [us7861759], evidence: {page: stacking-and-lamination-mlcc, quote: "Uniaxial press units cycle above 100 kgf/cm² every few seconds."}}
   - {id: claim.stacking_lamination.layer_count_range, type: Claim, about: param.design.active_layers, grade: patent_example,
      value_text: "100–1000 layers; example 560 layers in a 1.13 × 0.85 × 0.75 mm body", value: {min: 100, max: 1000, unit: "1"},
@@ -609,9 +610,350 @@ nodes:
   - {id: claim.design.discontinuity_edge_vs_internal, type: Claim, about: fail.electrode_discontinuity, grade: peer_reviewed,
      value_text: "Pd-MLCC nano-CT: top-edge electrode 56.1 % vs internal 60.4 % discontinuity",
      sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: edge-vs-internal-layer-effects, quote: "The internal electrode is 4 percentage points more discontinuous than the edge electrode."}}
+  # --- 2026-12-08 expansion: paste ---
+  - {id: claim.electrode_printing.ni_size_legacy_pme, type: Claim, about: param.electrode_printing.ni_particle_size, grade: general_practice,
+     value_text: "1–3 µm (legacy PME, 5–15 µm dielectric; Pd / Ag-Pd electrodes)", value: {min: 1, max: 3, unit: µm},
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "| Legacy (PME 1980s) | 1–3 µm | 5–15 µm |"}}
+  - {id: claim.electrode_printing.ni_size_floor, type: Claim, about: param.electrode_printing.ni_particle_size, grade: general_practice,
+     value_text: "below ~0.1 µm: diminishing returns (surface oxidation, rheology, needs sub-30 nm BT)", value: {min: 0.1, unit: µm},
+     sources: [wiki], evidence: {page: metal-electrode-shrinkage-effect, quote: "Going below ~0.1 µm Ni hits diminishing returns"}}
+  - {id: claim.electrode_printing.ni_size_bimodal, type: Claim, about: param.electrode_printing.ni_particle_size, grade: general_practice,
+     value_text: "bimodal mix, e.g. 0.2 µm + 50 nm", context: bimodal Ni powder,
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "A mix of two Ni size populations (e.g., 0.2 µm + 50 nm)"}}
+  - {id: claim.electrode_printing.bt_additive_marginal, type: Claim, about: param.electrode_printing.bt_additive_content, grade: peer_reviewed,
+     value_text: "5 mass% of Ni (30–60 nm): marginal, some retardation", value: {nominal: 5, unit: wt%},
+     sources: [sugimura-hirao-2009-batio3-additive-ni-electrode], evidence: {page: ni-electrode-paste-formulation, quote: "| 5 | 30–60 nm | Marginal; some retardation |"}}
+  - {id: claim.electrode_printing.bt_additive_diminishing, type: Claim, about: param.electrode_printing.bt_additive_content, grade: peer_reviewed,
+     value_text: "15 mass% of Ni (30 nm): diminishing returns, conductivity starts dropping", value: {nominal: 15, unit: wt%},
+     sources: [sugimura-hirao-2009-batio3-additive-ni-electrode], evidence: {page: ni-electrode-paste-formulation, quote: "| 15 | 30 nm | Diminishing returns; conductivity starts dropping |"}}
+  - {id: claim.electrode_printing.bt_size_mfg_overview, type: Claim, about: param.electrode_printing.bt_additive_size, grade: general_practice,
+     value_text: "BaTiO3 ceramic powder ≈ 50 nm added to the Ni paste", value: {nominal: 50, unit: nm},
+     sources: [wiki], evidence: {page: mlcc-manufacturing-process, quote: "Adding BaTiO₃ ceramic powder (≈50 nm) to the Ni paste"}}
+  - {id: claim.electrode_printing.v_loading, type: Claim, about: param.electrode_printing.v_dopant_content, grade: general_practice,
+     value_text: "V 0.5–2 wt%", value: {min: 0.5, max: 2, unit: wt%},
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "| V | 0.5–2 wt% |"}}
+  - {id: claim.electrode_printing.mo_loading, type: Claim, about: param.electrode_printing.mo_dopant_content, grade: general_practice,
+     value_text: "Mo 0.5–1 wt%", value: {min: 0.5, max: 1, unit: wt%},
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "| Mo | 0.5–1 wt% |"}}
+  - {id: claim.electrode_printing.re_loading, type: Claim, about: param.electrode_printing.re_dopant_content, grade: general_practice,
+     value_text: "Re 0.3–1 wt% (expensive, mostly research-stage)", value: {min: 0.3, max: 1, unit: wt%},
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "| Re | 0.3–1 wt% |"}}
+  - {id: claim.electrode_printing.dispersant_content, type: Claim, about: param.electrode_printing.vehicle_dispersant_content, grade: general_practice,
+     value_text: "polymeric dispersant 1–3 % of paste", value: {min: 1, max: 3, unit: wt%},
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "| Polymeric dispersant | 1–3 % |"}}
+  - {id: claim.electrode_printing.rheology_modifier_content, type: Claim, about: param.electrode_printing.rheology_modifier_content, grade: general_practice,
+     value_text: "rheology modifier (e.g. polyacrylate) 0.5–2 % of paste", value: {min: 0.5, max: 2, unit: wt%},
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "| Rheology modifier (e.g., polyacrylate) | 0.5–2 % |"}}
+  - {id: claim.electrode_printing.solvent_yan, type: Claim, about: param.electrode_printing.vehicle_solvent_content, grade: peer_reviewed,
+     value_text: "terpineol 41 vol% of wet paste (Yan recipe; volume basis, not wt%)",
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: ni-electrode-paste-formulation, quote: "| Terpineol (solvent) | 41 vol% |"}}
+  - {id: claim.electrode_printing.binder_yan, type: Claim, about: param.electrode_printing.vehicle_binder_content, grade: peer_reviewed,
+     value_text: "resin (binder) 4 vol% of wet paste (Yan recipe; volume basis, not wt%)",
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: ni-electrode-paste-formulation, quote: "| Resin (binder) | 4 vol% |"}}
+  - {id: claim.electrode_printing.max_rate_temperature, type: Claim, about: param.electrode_printing.paste_max_rate_temperature, grade: general_practice,
+     value_text: "~900 °C without additive; ~1000 °C with nano-BT additive", value: {min: 900, max: 1000, unit: °C},
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "Max-rate T: ~900 °C without additive; ~1000 °C with additive."}}
+  - {id: claim.electrode_printing.paste_final_density, type: Claim, about: param.electrode_printing.paste_final_density, grade: general_practice,
+     value_text: "~95 % of theoretical Ni density", value: {nominal: 95, unit: "%"},
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "Final density: ~95 % theoretical Ni density."}}
+  - {id: claim.electrode_printing.vehicle_drying_window, type: Claim, about: param.electrode_printing.drying_temperature, grade: general_practice,
+     value_text: "vehicle must evaporate cleanly between drying (60–100 °C) and BBO (250–500 °C)", value: {min: 60, max: 100, unit: °C},
+     sources: [wiki], evidence: {page: ni-electrode-paste-formulation, quote: "Evaporate cleanly between drying (60–100 °C) and BBO (250–500 °C)."}}
+
+  # --- 2026-12-08 expansion: stacking / lamination ---
+  - {id: claim.stacking_lamination.laminated_density_hagymasi, type: Claim, about: param.stacking_lamination.laminated_density, grade: peer_reviewed,
+     value_text: "2.25 g/cm³ after 80 °C, 25 MPa, 10 min vs 2.17 g/cm³ unlaminated tape (~4 % rise; LTCC tape, g/cm³ has no schema unit)",
+     context: LTCC tape lamination, sources: [hagymasi-ltcc-ferrite-dielectric-cofiring], evidence: {page: green-density-vs-shrinkage, quote: "Laminated density (after 80 °C, 25 MPa, 10 min): 2.25 g/cm³"}}
+  - {id: claim.stacking_lamination.press_pressure_typical, type: Claim, about: param.stacking_lamination.press_pressure, grade: general_practice,
+     value_text: "10–50 MPa typical for MLCC lamination", value: {min: 10, max: 50, unit: MPa},
+     sources: [wiki], evidence: {page: green-density-vs-shrinkage, quote: "values of 10–50 MPa are typical for MLCC"}}
+  - {id: claim.stacking_lamination.press_pressure_hagymasi, type: Claim, about: param.stacking_lamination.press_pressure, grade: peer_reviewed,
+     value_text: "25 MPa (LTCC lab lamination, 80 °C, 10 min)", value: {nominal: 25, unit: MPa}, context: LTCC tape lamination,
+     sources: [hagymasi-ltcc-ferrite-dielectric-cofiring], evidence: {page: green-density-vs-shrinkage, quote: "Laminated density (after 80 °C, 25 MPa, 10 min)"}}
+  - {id: claim.stacking_lamination.press_temperature_hagymasi, type: Claim, about: param.stacking_lamination.press_temperature, grade: peer_reviewed,
+     value_text: "80 °C (LTCC lab lamination, 25 MPa, 10 min)", value: {nominal: 80, unit: °C}, context: LTCC tape lamination,
+     sources: [hagymasi-ltcc-ferrite-dielectric-cofiring], evidence: {page: green-density-vs-shrinkage, quote: "Laminated density (after 80 °C, 25 MPa, 10 min)"}}
+  - {id: claim.stacking_lamination.press_time_hagymasi, type: Claim, about: param.stacking_lamination.press_time, grade: peer_reviewed,
+     value_text: "10 min (LTCC lab lamination only; no MLCC source gives a hold time)", value: {nominal: 10, unit: min}, context: LTCC tape lamination,
+     sources: [hagymasi-ltcc-ferrite-dielectric-cofiring], evidence: {page: green-density-vs-shrinkage, quote: "Laminated density (after 80 °C, 25 MPa, 10 min)"}}
+  - {id: claim.stacking_lamination.keko_ils_datasheet, type: Claim, about: equip.stacking_lamination.warm_isostatic_press, grade: vendor_spec,
+     value_text: "KEKO ILS (isostatic laminator) datasheet: 80 MPa", value: {nominal: 80, unit: MPa},
+     sources: [keko-ils], evidence: {page: mlcc-process-equipment-research-notes, quote: "KEKO's ILS datasheet and web page disagree: 80 vs 70 MPa."}}
+  - {id: claim.stacking_lamination.keko_ils_web, type: Claim, about: equip.stacking_lamination.warm_isostatic_press, grade: vendor_spec,
+     value_text: "KEKO ILS (isostatic laminator) web page: 70 MPa", value: {nominal: 70, unit: MPa},
+     sources: [keko-ils], evidence: {page: mlcc-process-equipment-research-notes, quote: "KEKO's ILS datasheet and web page disagree: 80 vs 70 MPa."}}
+  - {id: claim.stacking_lamination.sub_block_size, type: Claim, about: param.stacking_lamination.sub_block_layers, grade: patent_example,
+     value_text: "75- or 150-layer sub-laminates", value: {min: 75, max: 150, unit: "1"},
+     sources: [us5935365], evidence: {page: stacking-and-lamination-mlcc, quote: "75- or 150-layer sub-laminates are built first."}}
+  - {id: claim.stacking_lamination.layer_count_step_page, type: Claim, about: param.design.active_layers, grade: patent_example,
+     value_text: "stacks reach 400–1000 layers [us10573466] (step-height page)", value: {min: 400, max: 1000, unit: "1"},
+     sources: [us10573466], evidence: {page: step-height-compensation, quote: "Modern electrodes are ~0.5 µm but stacks reach 400–1000 layers [us10573466]"}}
+
+  # --- 2026-12-08 expansion: cutting ---
+  - {id: claim.cutting.side_margin_press_le200, type: Claim, about: param.cutting.side_margin_press_temperature, grade: patent_example,
+     value_text: "≤ 200 °C", value: {max: 200, unit: °C},
+     sources: [us8795454], evidence: {page: mlcc-process-equipment-research-notes, quote: "One patent gives ≤200 °C [us8795454], another 50–100 °C [us10453615]."}}
+  - {id: claim.cutting.side_margin_press_50_100, type: Claim, about: param.cutting.side_margin_press_temperature, grade: patent_example,
+     value_text: "50–100 °C", value: {min: 50, max: 100, unit: °C},
+     sources: [us10453615], evidence: {page: mlcc-process-equipment-research-notes, quote: "One patent gives ≤200 °C [us8795454], another 50–100 °C [us10453615]."}}
+  - {id: claim.cutting.sheet_expansion, type: Claim, about: param.cutting.sheet_expansion_ratio, grade: patent_example,
+     value_text: "expand sheet ~160 %", value: {nominal: 160, unit: "%"},
+     sources: [us8795454, us6892616, us5233669, us9039859], evidence: {page: mlcc-process-equipment-research-notes, quote: "expand sheet ~160%"}}
+
+  # --- 2026-12-08 expansion: design geometry ---
+  - {id: claim.design.side_margin_mil_10_16v, type: Claim, about: param.design.side_margin, grade: standard,
+     value_text: "MIL-PRF-32535 minimum 20 µm at 10–16 V", value: {min: 20, unit: µm}, context: "fired, DPA acceptance minimum",
+     sources: [mil-prf-32535-spec], evidence: {page: mlcc-margin-cover-design-rules, quote: "| 10–16 V | 20 µm (0.0008″) | 36 µm (0.0014″) | 36 µm (0.0014″) |"}}
+  - {id: claim.design.side_margin_mil_25v, type: Claim, about: param.design.side_margin, grade: standard,
+     value_text: "MIL-PRF-32535 minimum 25 µm at 25 V", value: {min: 25, unit: µm}, context: "fired, DPA acceptance minimum",
+     sources: [mil-prf-32535-spec], evidence: {page: mlcc-margin-cover-design-rules, quote: "| 25 V | 25 µm (0.0010″) | 40 µm (0.0016″) | 40 µm (0.0016″) |"}}
+  - {id: claim.design.side_margin_mil_25_50v, type: Claim, about: param.design.side_margin, grade: standard,
+     value_text: "MIL-PRF-32535 minimum 40 µm at >25–50 V", value: {min: 40, unit: µm}, context: "fired, DPA acceptance minimum",
+     sources: [mil-prf-32535-spec], evidence: {page: mlcc-margin-cover-design-rules, quote: "| >25–50 V | 40 µm (0.0016″) | 50 µm (0.0020″) | 50 µm (0.0020″) |"}}
+  - {id: claim.design.end_margin_mil_10_16v, type: Claim, about: param.design.end_margin, grade: standard,
+     value_text: "MIL-PRF-32535 minimum 36 µm at 10–16 V", value: {min: 36, unit: µm}, context: "fired, DPA acceptance minimum",
+     sources: [mil-prf-32535-spec], evidence: {page: mlcc-margin-cover-design-rules, quote: "| 10–16 V | 20 µm (0.0008″) | 36 µm (0.0014″) | 36 µm (0.0014″) |"}}
+  - {id: claim.design.end_margin_mil_25v, type: Claim, about: param.design.end_margin, grade: standard,
+     value_text: "MIL-PRF-32535 minimum 40 µm at 25 V", value: {min: 40, unit: µm}, context: "fired, DPA acceptance minimum",
+     sources: [mil-prf-32535-spec], evidence: {page: mlcc-margin-cover-design-rules, quote: "| 25 V | 25 µm (0.0010″) | 40 µm (0.0016″) | 40 µm (0.0016″) |"}}
+  - {id: claim.design.end_margin_mil_25_50v, type: Claim, about: param.design.end_margin, grade: standard,
+     value_text: "MIL-PRF-32535 minimum 50 µm at >25–50 V", value: {min: 50, unit: µm}, context: "fired, DPA acceptance minimum",
+     sources: [mil-prf-32535-spec], evidence: {page: mlcc-margin-cover-design-rules, quote: "| >25–50 V | 40 µm (0.0016″) | 50 µm (0.0020″) | 50 µm (0.0020″) |"}}
+  - {id: claim.design.cover_mil_10_16v, type: Claim, about: param.design.cover_thickness, grade: standard,
+     value_text: "MIL-PRF-32535 minimum 36 µm at 10–16 V", value: {min: 36, unit: µm}, context: "fired, DPA acceptance minimum",
+     sources: [mil-prf-32535-spec], evidence: {page: mlcc-margin-cover-design-rules, quote: "| 10–16 V | 20 µm (0.0008″) | 36 µm (0.0014″) | 36 µm (0.0014″) |"}}
+  - {id: claim.design.cover_mil_25v, type: Claim, about: param.design.cover_thickness, grade: standard,
+     value_text: "MIL-PRF-32535 minimum 40 µm at 25 V", value: {min: 40, unit: µm}, context: "fired, DPA acceptance minimum",
+     sources: [mil-prf-32535-spec], evidence: {page: mlcc-margin-cover-design-rules, quote: "| 25 V | 25 µm (0.0010″) | 40 µm (0.0016″) | 40 µm (0.0016″) |"}}
+  - {id: claim.design.cover_mil_25_50v, type: Claim, about: param.design.cover_thickness, grade: standard,
+     value_text: "MIL-PRF-32535 minimum 50 µm at >25–50 V", value: {min: 50, unit: µm}, context: "fired, DPA acceptance minimum",
+     sources: [mil-prf-32535-spec], evidence: {page: mlcc-margin-cover-design-rules, quote: "| >25–50 V | 40 µm (0.0016″) | 50 µm (0.0020″) | 50 µm (0.0020″) |"}}
+  - {id: claim.design.cover_eia469, type: Claim, about: param.design.cover_thickness, grade: standard,
+     value_text: "EIA-469 commercial baseline cover ≥ 40 µm (≤ 25 V)", value: {min: 40, unit: µm},
+     sources: [nasa-gsfc-liu-construction-database-2011], evidence: {page: mlcc-margin-cover-design-rules, quote: "side ≥25 µm, end ≥40 µm, cover ≥40 µm for ≤25 V"}}
+  - {id: claim.design.cover_sim_default, type: Claim, about: param.design.cover_thickness, grade: derived,
+     value_text: "simulator default ~40–60 µm per side", value: {min: 40, max: 60, unit: µm},
+     sources: [wiki], evidence: {page: mlcc-margin-cover-design-rules, quote: "cover (per side) defaults ~40–60 µm"}}
+  - {id: claim.design.cover_b08x56416, type: Claim, about: param.design.cover_thickness, grade: peer_reviewed,
+     value_text: "B08X56416 (0.56 µF / 16 V / 0805 BME): cover 365 µm, end margin 170, side margin 100, N = 82", value: {nominal: 365, unit: µm},
+     sources: [nasa-gsfc-liu-construction-database-2011], evidence: {page: nasa-gsfc-liu-construction-database-2011, quote: "end margin 170, side margin 100, cover 365 µm, N=82"}}
+  - {id: claim.design.end_margin_hv, type: Claim, about: param.design.end_margin, grade: derived,
+     value_text: "HV 0603 X7R: em = 250 µm (vs simulator default 175 µm) reconciles C prediction", value: {nominal: 250, unit: µm},
+     sources: [hernandez-lopez-2018-kemet-x7r-halt], evidence: {page: hernandez-lopez-2018-kemet-x7r-halt, quote: "If em = 250 µm (HV margin)"}}
+  - {id: claim.design.margins_cl03a475, type: Claim, about: param.design.side_margin, grade: derived,
+     value_text: "0201 4.7 µF X5R (CL03A475): tight margins ~30–40 µm, ~450 layers, d ≈ 0.3 µm (margin type not specified)", value: {min: 30, max: 40, unit: µm},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: dielectric-layer-thickness-floor, quote: "Reachable at d ≈ 0.3 µm, tight margins (~30–40 µm), ~450 layers"}}
+  - {id: claim.design.layers_cl03a475, type: Claim, about: param.design.active_layers, grade: derived,
+     value_text: "~450 layers (0201 4.7 µF X5R, CL03A475)", value: {nominal: 450, unit: "1"},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: dielectric-layer-thickness-floor, quote: "Reachable at d ≈ 0.3 µm, tight margins (~30–40 µm), ~450 layers"}}
+  - {id: claim.design.end_margin_size_rule_floor_page, type: Claim, about: param.design.end_margin, grade: derived,
+     value_text: "em = max(35 µm, 0.06·L) (cmaxEnvelope size-scaled margin)", value: {min: 35, unit: µm},
+     sources: [wiki], evidence: {page: dielectric-layer-thickness-floor, quote: "size-scaled margins (em = max(35 µm, 0.06·L), sm = max(25 µm, 0.06·W))"}}
+  - {id: claim.design.side_margin_size_rule_floor_page, type: Claim, about: param.design.side_margin, grade: derived,
+     value_text: "sm = max(25 µm, 0.06·W) (cmaxEnvelope size-scaled margin)", value: {min: 25, unit: µm},
+     sources: [wiki], evidence: {page: dielectric-layer-thickness-floor, quote: "size-scaled margins (em = max(35 µm, 0.06·L), sm = max(25 µm, 0.06·W))"}}
+  - {id: claim.design.max_footprint_gain_0201_case_page, type: Claim, about: param.design.overlap_area, grade: derived,
+     value_text: "0201 built to 0.65 × 0.35 mm vs nominal 0.6 × 0.3 mm: ~+25–35 % active area", value: {min: 25, max: 35, unit: "%"}, context: relative gain,
+     sources: [wiki], evidence: {page: case-size-geometry, quote: "an 0201 at 0.65 × 0.35 mm vs nominal 0.6 × 0.3 mm carries ~+25–35 % active area"}}
+  - {id: claim.design.max_footprint_gain_0603, type: Claim, about: param.design.overlap_area, grade: derived,
+     value_text: "0603 built to 1.75 × 0.96 mm vs nominal 1.6 × 0.81 mm: ~+30 % active area", value: {nominal: 30, unit: "%"}, context: relative gain,
+     sources: [avx-automotive-mlcc-kam-kaf], evidence: {page: mlcc-dimensional-tolerance, quote: "a 0603 at 1.75 × 0.96 mm vs 1.6 × 0.81 mm ~+30 %"}}
+  - {id: claim.design.overlap_area_0402, type: Claim, about: param.design.overlap_area, grade: derived,
+     value_text: "0402 size-scaled margins: em 120 µm, sm 50 µm → A = 0.352 mm²", value: {nominal: 0.352, unit: mm²},
+     sources: [nasa-nepp-bme-mlcc-reliability], evidence: {page: case-size-geometry, quote: "| 0402 | 1000 | 500 | 120 | 50 | 0.352 |"}}
+  - {id: claim.design.overlap_area_0603, type: Claim, about: param.design.overlap_area, grade: derived,
+     value_text: "0603 size-scaled margins: em 192 µm, sm 81 µm → A = 0.788 mm²", value: {nominal: 0.788, unit: mm²},
+     sources: [nasa-nepp-bme-mlcc-reliability], evidence: {page: case-size-geometry, quote: "| 0603 | 1600 | 810 | 192 | 81 | 0.788 |"}}
+  - {id: claim.design.overlap_area_1206, type: Claim, about: param.design.overlap_area, grade: derived,
+     value_text: "1206 size-scaled margins: em 350 µm, sm 160 µm → A = 3.277 mm²", value: {nominal: 3.277, unit: mm²},
+     sources: [nasa-nepp-bme-mlcc-reliability], evidence: {page: case-size-geometry, quote: "| 1206 | 3200 | 1600 | 350 | 160 | 3.277 |"}}
+  - {id: claim.design.overlap_area_1210, type: Claim, about: param.design.overlap_area, grade: derived,
+     value_text: "1210 size-scaled margins: em 350 µm, sm 250 µm → A = 5.000 mm²", value: {nominal: 5.0, unit: mm²},
+     sources: [nasa-nepp-bme-mlcc-reliability], evidence: {page: case-size-geometry, quote: "| 1210 | 3200 | 2500 | 350 | 250 | 5.000 |"}}
+  - {id: claim.design.overlap_area_1812, type: Claim, about: param.design.overlap_area, grade: derived,
+     value_text: "1812 size-scaled margins: em 350 µm, sm 250 µm → A = 10.508 mm²", value: {nominal: 10.508, unit: mm²},
+     sources: [nasa-nepp-bme-mlcc-reliability], evidence: {page: case-size-geometry, quote: "| 1812 | 4500 | 3200 | 350 | 250 | 10.508 |"}}
+  - {id: claim.design.overlap_area_2220, type: Claim, about: param.design.overlap_area, grade: derived,
+     value_text: "2220 size-scaled margins: em 350 µm, sm 250 µm → A = 22.275 mm²", value: {nominal: 22.275, unit: mm²},
+     sources: [nasa-nepp-bme-mlcc-reliability], evidence: {page: case-size-geometry, quote: "| 2220 | 5700 | 5000 | 350 | 250 | 22.275 |"}}
+  - {id: claim.design.hmax_0402, type: Claim, about: param.design.chip_thickness, grade: vendor_spec,
+     value_text: "0402 (1005m) H_max 0.55 mm", value: {max: 0.55, unit: mm},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: case-size-geometry, quote: "| 0402 (1005) | 0.55 |"}}
+  - {id: claim.design.hmax_0603, type: Claim, about: param.design.chip_thickness, grade: vendor_spec,
+     value_text: "0603 (1608m) H_max 0.90 mm", value: {max: 0.9, unit: mm},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: case-size-geometry, quote: "| 0603 (1608) | 0.90 |"}}
+  - {id: claim.design.hmax_1206, type: Claim, about: param.design.chip_thickness, grade: vendor_spec,
+     value_text: "1206 (3216m) H_max 1.80 mm", value: {max: 1.8, unit: mm},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: case-size-geometry, quote: "| 1206 (3216) | 1.80 |"}}
+  - {id: claim.design.hmax_1210, type: Claim, about: param.design.chip_thickness, grade: vendor_spec,
+     value_text: "1210 (3225m) H_max 2.80 mm", value: {max: 2.8, unit: mm},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: case-size-geometry, quote: "| 1210 (3225) | 2.80 |"}}
+  - {id: claim.design.hmax_1812_2220, type: Claim, about: param.design.chip_thickness, grade: vendor_spec,
+     value_text: "1812 (4532m) and 2220 (5750m) H_max 3.50 mm (option L = 3.2)", value: {max: 3.5, unit: mm},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: case-size-geometry, quote: "| 1812 (4532) | 3.50 (option L = 3.2) |"}}
+  - {id: claim.design.tol_0402, type: Claim, about: param.design.length_tolerance, grade: vendor_spec,
+     value_text: "0402 (1005m): L ±0.10 mm, W ±0.10 mm", value: {nominal: 0.1, unit: mm},
+     sources: [avx-automotive-mlcc-kam-kaf], evidence: {page: mlcc-dimensional-tolerance, quote: "| 0402 (1005) | 1.0 × 0.5 | L ±0.10 · W ±0.10 |"}}
+  - {id: claim.design.tol_0603, type: Claim, about: param.design.length_tolerance, grade: vendor_spec,
+     value_text: "0603 (1608m): L ±0.15 mm, W ±0.15 mm", value: {nominal: 0.15, unit: mm},
+     sources: [avx-automotive-mlcc-kam-kaf], evidence: {page: mlcc-dimensional-tolerance, quote: "| 0603 (1608) | 1.6 × 0.81 | L ±0.15 · W ±0.15 |"}}
+  - {id: claim.design.tol_1206, type: Claim, about: param.design.length_tolerance, grade: vendor_spec,
+     value_text: "1206 (3216m): L ±0.20 mm, W ±0.20 mm", value: {nominal: 0.2, unit: mm},
+     sources: [avx-automotive-mlcc-kam-kaf], evidence: {page: mlcc-dimensional-tolerance, quote: "| 1206 (3216) | 3.2 × 1.6 | L ±0.20 · W ±0.20 |"}}
+  - {id: claim.design.tol_1812_length, type: Claim, about: param.design.length_tolerance, grade: vendor_spec,
+     value_text: "1812 (4532m): L ±0.30 mm", value: {nominal: 0.3, unit: mm},
+     sources: [avx-automotive-mlcc-kam-kaf], evidence: {page: mlcc-dimensional-tolerance, quote: "| 1812 (4532) | 4.5 × 3.2 | L ±0.30 · W ±0.20 |"}}
+  - {id: claim.design.tol_1812_width, type: Claim, about: param.design.width_tolerance, grade: vendor_spec,
+     value_text: "1812 (4532m): W ±0.20 mm", value: {nominal: 0.2, unit: mm},
+     sources: [avx-automotive-mlcc-kam-kaf], evidence: {page: mlcc-dimensional-tolerance, quote: "| 1812 (4532) | 4.5 × 3.2 | L ±0.30 · W ±0.20 |"}}
+  - {id: claim.design.tol_2220_length, type: Claim, about: param.design.length_tolerance, grade: vendor_spec,
+     value_text: "2220 (5750m): L ±0.50 mm", value: {nominal: 0.5, unit: mm},
+     sources: [avx-automotive-mlcc-kam-kaf], evidence: {page: mlcc-dimensional-tolerance, quote: "| 2220 (5750) | 5.7 × 5.0 | L ±0.50 · W ±0.40 |"}}
+  - {id: claim.design.tol_2220_width, type: Claim, about: param.design.width_tolerance, grade: vendor_spec,
+     value_text: "2220 (5750m): W ±0.40 mm", value: {nominal: 0.4, unit: mm},
+     sources: [avx-automotive-mlcc-kam-kaf], evidence: {page: mlcc-dimensional-tolerance, quote: "| 2220 (5750) | 5.7 × 5.0 | L ±0.50 · W ±0.40 |"}}
+  - {id: claim.design.electrode_fired_modern_patent, type: Claim, about: param.design.electrode_thickness_fired, grade: patent_example,
+     value_text: "0.4–0.7 µm fired [us10573466] (process-map note)", value: {min: 0.4, max: 0.7, unit: µm},
+     sources: [us10573466], evidence: {page: mlcc-manufacturing-process, quote: "Electrode print thickness: modern patents give 0.4–0.7 µm fired [us10573466]."}}
+  - {id: claim.design.electrode_fired_liu_dpa, type: Claim, about: param.design.electrode_thickness_fired, grade: peer_reviewed,
+     value_text: "BME inner electrodes 1.2–2.5 µm fired (30-part DPA, 2011)", value: {min: 1.2, max: 2.5, unit: µm},
+     sources: [nasa-gsfc-liu-construction-database-2011], evidence: {page: nasa-gsfc-liu-construction-database-2011, quote: "BME inner electrodes measure 1.2–2.5 µm fired"}}
+  - {id: claim.design.electrode_fired_kyocera_0201, type: Claim, about: param.design.electrode_thickness_fired, grade: vendor_spec,
+     value_text: "0.45 µm internal electrode (KYOCERA 0201 10 µF, 2023)", value: {nominal: 0.45, unit: µm},
+     sources: [kyocera-thin-mlcc-roadmap], evidence: {page: kyocera-thin-mlcc-roadmap, quote: "| Internal electrode thickness | 0.45 µm |"}}
+  - {id: claim.design.coverage_kyocera_0201, type: Claim, about: param.design.electrode_coverage_fraction, grade: vendor_spec,
+     value_text: "electrode coverage raised from the 80 % range to the 90 % range (KYOCERA 0201 10 µF)", value: {min: 0.9, unit: "1"},
+     sources: [kyocera-thin-mlcc-roadmap], evidence: {page: kyocera-thin-mlcc-roadmap, quote: "| Electrode coverage | raised from \"80 % range to 90 % range\" at the same thickness ratio |"}}
+  - {id: claim.design.electrode_era_1990s_pme, type: Claim, about: param.design.electrode_thickness_fired, grade: general_practice,
+     value_text: "mid-1990s PME: 2–5 µm Pd (10–15 µm dielectric, 20–50 layers)", value: {min: 2, max: 5, unit: µm},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| Mid-1990s PME | 10–15 µm | 2–5 µm Pd | 20–50 | 0805 / 1 µF |"}}
+  - {id: claim.design.electrode_era_gen1_bme, type: Claim, about: param.design.electrode_thickness_fired, grade: general_practice,
+     value_text: "late-1990s BME Gen 1: 1.5–2 µm Ni (4–6 µm dielectric, 50–100 layers)", value: {min: 1.5, max: 2, unit: µm},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| Late-1990s BME (Gen 1) | 4–6 µm | 1.5–2 µm Ni | 50–100 | 0805 / 4.7 µF |"}}
+  - {id: claim.design.electrode_era_2000s, type: Claim, about: param.design.electrode_thickness_fired, grade: general_practice,
+     value_text: "2000s mainstream BME: 1.0–1.5 µm Ni (2–3 µm dielectric, 100–300 layers)", value: {min: 1.0, max: 1.5, unit: µm},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| 2000s mainstream BME | 2–3 µm | 1.0–1.5 µm Ni | 100–300 | 0805 / 22 µF |"}}
+  - {id: claim.design.electrode_era_2010s, type: Claim, about: param.design.electrode_thickness_fired, grade: general_practice,
+     value_text: "2010s+ thin-layer BME: 0.5–1.0 µm Ni (0.5–1.0 µm dielectric, 300–600 layers)", value: {min: 0.5, max: 1.0, unit: µm},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| 2010s+ thin-layer BME | 0.5–1.0 µm | 0.5–1.0 µm Ni | 300–600 | 0603 / 22 µF |"}}
+  - {id: claim.design.electrode_era_2020s, type: Claim, about: param.design.electrode_thickness_fired, grade: general_practice,
+     value_text: "2020s leading edge: 0.3–0.5 µm Ni (0.3 µm dielectric, 600–1000+ layers)", value: {min: 0.3, max: 0.5, unit: µm},
+     sources: [wiki], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| 2020s leading edge | 0.3 µm | 0.3–0.5 µm Ni | 600–1000+ | 0402 / 22 µF, 0201 / 1 µF |"}}
+  - {id: claim.design.layers_era_1990s_pme, type: Claim, about: param.design.active_layers, grade: general_practice,
+     value_text: "mid-1990s PME: 20–50 layers", value: {min: 20, max: 50, unit: "1"},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| Mid-1990s PME | 10–15 µm | 2–5 µm Pd | 20–50 | 0805 / 1 µF |"}}
+  - {id: claim.design.layers_era_gen1_bme, type: Claim, about: param.design.active_layers, grade: general_practice,
+     value_text: "late-1990s BME Gen 1: 50–100 layers", value: {min: 50, max: 100, unit: "1"},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| Late-1990s BME (Gen 1) | 4–6 µm | 1.5–2 µm Ni | 50–100 | 0805 / 4.7 µF |"}}
+  - {id: claim.design.layers_era_2000s, type: Claim, about: param.design.active_layers, grade: general_practice,
+     value_text: "2000s mainstream BME: 100–300 layers", value: {min: 100, max: 300, unit: "1"},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| 2000s mainstream BME | 2–3 µm | 1.0–1.5 µm Ni | 100–300 | 0805 / 22 µF |"}}
+  - {id: claim.design.layers_era_2010s, type: Claim, about: param.design.active_layers, grade: general_practice,
+     value_text: "2010s+ thin-layer BME: 300–600 layers", value: {min: 300, max: 600, unit: "1"},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| 2010s+ thin-layer BME | 0.5–1.0 µm | 0.5–1.0 µm Ni | 300–600 | 0603 / 22 µF |"}}
+  - {id: claim.design.layers_era_2020s, type: Claim, about: param.design.active_layers, grade: general_practice,
+     value_text: "2020s leading edge: 600–1000+ layers", value: {min: 600, max: 1000, unit: "1"},
+     sources: [wiki], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| 2020s leading edge | 0.3 µm | 0.3–0.5 µm Ni | 600–1000+ | 0402 / 22 µF, 0201 / 1 µF |"}}
+  - {id: claim.design.layers_liu_max, type: Claim, about: param.design.active_layers, grade: peer_reviewed,
+     value_text: "up to 750 layers (A12X22606, 22 µF / 6.3 V / 1206; 30-part DPA)", value: {max: 750, unit: "1"},
+     sources: [nasa-gsfc-liu-construction-database-2011], evidence: {page: nasa-gsfc-liu-construction-database-2011, quote: "layer count up to 750 (A12X22606, 22 µF/6.3 V/1206)"}}
+  - {id: claim.design.ratio_mainstream_2000s, type: Claim, about: param.design.electrode_dielectric_ratio, grade: general_practice,
+     value_text: "~0.3 (mainstream BME 2000s): modest BT lateral suppression", value: {nominal: 0.3, unit: "1"},
+     sources: [wiki], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| ~ 0.3 | Mainstream BME (2000s) | Modest BT lateral suppression |"}}
+  - {id: claim.design.metal_fraction_legacy, type: Claim, about: param.design.metal_volume_fraction, grade: derived,
+     value_text: "legacy 2000s mainstream (h_Ni/h_BT = 0.33, coverage 0.85): 21 %", value: {nominal: 21, unit: "%"},
+     sources: [wiki], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| Legacy 2000s mainstream | 1.0 / 3.0 µm = 0.33 | 0.85 | 21 % | 30 % |"}}
+  - {id: claim.design.metal_fraction_modern_typical, type: Claim, about: param.design.metal_volume_fraction, grade: derived,
+     value_text: "modern thin-layer typical (h_Ni/h_BT = 0.8, coverage 0.85): 38 %", value: {nominal: 38, unit: "%"},
+     sources: [wiki], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| Modern thin-layer (typical) | 0.8 / 1.0 µm = 0.8 | 0.85 | 38 % | 50 % |"}}
+  - {id: claim.design.metal_fraction_aggressive, type: Claim, about: param.design.metal_volume_fraction, grade: derived,
+     value_text: "modern thin-layer aggressive (h_Ni/h_BT = 1.0, coverage 0.85): 43 %", value: {nominal: 43, unit: "%"},
+     sources: [wiki], evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| Modern thin-layer (aggressive) | 0.5 / 0.5 µm = 1.0 | 0.85 | 43 % | 55 % |"}}
   # --- consolidated from shared_nodes of the topic files (2026-12-08) ---
   - {id: fail.stacking_lamination.knit_line_crack, type: FailureMode, label: Knit-line crack (lamination weakness), described_by: failure-modes-mlcc, status: provisional,
      aliases: [{term: 니트라인 크랙, lang: ko, scope: wiki}]}
+
+  # ======================= 2026-12-08 expansion: paste =======================
+  - {id: param.electrode_printing.v_dopant_content, type: ParameterDef, role: material, unit: wt%, described_by: ni-electrode-paste-formulation,
+     label: V dopant content in Ni paste, definition: "V loading in the Ni electrode paste or alloy powder (refractory-metal interfacial dopant).",
+     aliases: [{term: V 첨가량, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.electrode_printing.mo_dopant_content, type: ParameterDef, role: material, unit: wt%, described_by: ni-electrode-paste-formulation,
+     label: Mo dopant content in Ni paste, definition: "Mo loading in the Ni electrode paste or alloy powder (refractory-metal dopant against Ni grain coarsening).",
+     aliases: [{term: Mo 첨가량, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.electrode_printing.re_dopant_content, type: ParameterDef, role: material, unit: wt%, described_by: ni-electrode-paste-formulation,
+     label: Re dopant content in Ni paste, definition: "Re loading in the Ni electrode paste or alloy powder (most refractory interfacial dopant).",
+     aliases: [{term: Re 첨가량, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.electrode_printing.vehicle_dispersant_content, type: ParameterDef, role: material, unit: wt%, described_by: ni-electrode-paste-formulation,
+     label: Paste dispersant content, definition: "Polymeric dispersant mass fraction of the Ni paste (stabilizes the Ni-BT suspension).",
+     aliases: [{term: 페이스트 분산제 함량, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.electrode_printing.rheology_modifier_content, type: ParameterDef, role: material, unit: wt%, described_by: ni-electrode-paste-formulation,
+     label: Paste rheology-modifier content, definition: "Rheology modifier (e.g. polyacrylate) mass fraction of the Ni paste, tuning thixotropy for printing.",
+     aliases: [{term: 레올로지 조정제 함량, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.electrode_printing.paste_max_rate_temperature, type: ParameterDef, role: output, unit: °C, described_by: ni-electrode-paste-formulation,
+     label: Paste maximum shrinkage-rate temperature, definition: "Temperature of the maximum shrinkage rate of a free Ni-paste pellet fired in reducing atmosphere.",
+     aliases: [{term: 최대 수축 속도 온도, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.electrode_printing.paste_final_density, type: ParameterDef, role: output, unit: "%", described_by: ni-electrode-paste-formulation,
+     label: Free-paste final density, definition: "Final density of a free Ni-paste pellet after firing in reducing atmosphere, relative to theoretical Ni density.",
+     aliases: [{term: 페이스트 최종 밀도, lang: ko, scope: wiki}], status: provisional}
+  - {id: fail.electrode_printing.paste_agglomeration, type: FailureMode, label: Agglomerated nano-BaTiO3 in Ni paste, described_by: ni-electrode-paste-formulation,
+     aliases: [{term: 공재 응집, lang: ko, scope: wiki}], status: provisional}
+  - {id: mitig.electrode_printing.bimodal_ni_powder, type: Mitigation, label: Bimodal Ni powder (two size populations), described_by: ni-electrode-paste-formulation,
+     aliases: [{term: 바이모달 Ni 분말, lang: ko, scope: wiki}], status: provisional}
+  - {id: mitig.electrode_printing.reducing_vehicle, type: Mitigation, label: Reducing-agent additive in the paste vehicle (O2 scavenger), described_by: ni-electrode-paste-formulation,
+     aliases: [{term: 환원제 첨가 비히클, lang: ko, scope: wiki}], status: provisional}
+
+  # ======================= 2026-12-08 expansion: print =======================
+  - {id: fail.electrode_printing.impression_damage, type: FailureMode, label: Earlier-printed electrodes damaged by the impression cylinder, described_by: internal-electrode-printing,
+     aliases: [{term: 임프레션 롤 전극 손상, lang: ko, scope: wiki}], status: provisional}
+  - {id: fail.electrode_printing.print_void, type: FailureMode, label: Voids in the printed electrode, described_by: mlcc-manufacturing-process,
+     aliases: [{term: 인쇄 전극 보이드, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.electrode_printing.destaticizer, type: Equipment, label: Destaticizer on the print line, described_by: internal-electrode-printing,
+     aliases: [{term: 제전기, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.electrode_printing.epc_web_guide, type: Equipment, label: Edge-position control (EPC) and dancer web handling, described_by: internal-electrode-printing,
+     aliases: [{term: EPC 사행 제어, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.electrode_printing.inkjet_printer, type: Equipment, label: Inkjet printer for electrode and dielectric inks (research only), described_by: internal-electrode-printing,
+     aliases: [{term: 잉크젯 인쇄기, lang: ko, scope: wiki}], status: provisional}
+
+  # ======================= 2026-12-08 expansion: stacking / lamination =======================
+  - {id: param.stacking_lamination.laminated_density, type: ParameterDef, role: output, unit: "%", described_by: green-density-vs-shrinkage,
+     label: Laminated green density, definition: "Density of the pressed green laminate (block) relative to theoretical, after the final press; distinct from the dried-sheet density param.tape_casting.green_density.",
+     aliases: [{term: 적층체 성형 밀도, lang: ko, scope: wiki}, {term: 압착 밀도, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.stacking_lamination.sub_block_layers, type: ParameterDef, role: design, unit: "1", described_by: stacking-and-lamination-mlcc,
+     label: Sub-block layer count, definition: "Number of layers in one sub-laminate built, trimmed and peeled before the sub-blocks are stacked onto the cover.",
+     aliases: [{term: 서브블록 적층 수, lang: ko, scope: wiki}], status: provisional}
+  - {id: fail.stacking_lamination.trapped_air, type: FailureMode, label: Air trapped between laminated layers, described_by: stacking-and-lamination-mlcc,
+     aliases: [{term: 적층 기포, lang: ko, scope: wiki}, {term: 에어 트랩, lang: ko, scope: wiki}], status: provisional}
+  - {id: mitig.stacking_lamination.resin_pressure_sheet, type: Mitigation, label: Constant-thickness resin sheet on top during the final press, described_by: stacking-and-lamination-mlcc,
+     aliases: [{term: 수지 가압 시트, lang: ko, scope: wiki}], status: provisional}
+  - {id: mitig.stacking_lamination.smooth_sheet_stable_transfer, type: Mitigation, label: Smoother sheets and stable transfer, described_by: stacking-and-lamination-mlcc,
+     aliases: [{term: 평활 시트 및 안정 전사, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.stacking_lamination.laminated_density, type: MeasurementItem, unit: "%", method: "bulk density of the laminated green body after the press (instrument not named)",
+     described_by: green-density-vs-shrinkage, label: Laminated green density measurement, definition: "Density of the green laminate after lamination, compared with the unlaminated tape density.",
+     condition: {press_temperature: 80 °C, press_pressure: 25 MPa, press_time: 10 min},
+     aliases: [{term: 적층체 밀도 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.stacking_lamination.pre_lamination_press, type: Equipment, label: Pre-lamination press, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 가압착 프레스, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.stacking_lamination.vacuum_packer, type: Equipment, label: Vacuum packer (before isostatic press), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 진공 포장기, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.stacking_lamination.film_peeler, type: Equipment, label: Carrier-film peeler (vacuum peel), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 필름 박리기, lang: ko, scope: wiki}], status: provisional}
+
+  # ======================= 2026-12-08 expansion: cutting =======================
+  - {id: param.cutting.side_margin_press_temperature, type: ParameterDef, role: setpoint, unit: °C, described_by: mlcc-process-equipment-research-notes,
+     label: Side-margin thermo-compression temperature, definition: "Temperature at which the punched side-margin sheet is thermo-compressed onto the cut side face.",
+     aliases: [{term: 사이드 마진 열압착 온도, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.cutting.sheet_expansion_ratio, type: ParameterDef, role: setpoint, unit: "%", described_by: mlcc-process-equipment-research-notes,
+     label: Holding-sheet expansion ratio after cutting, definition: "Stretch of the holding sheet after the second cut set, which separates the cut green chips.",
+     aliases: [{term: 익스팬딩 비율, lang: ko, scope: wiki}], status: provisional}
+  - {id: fail.cutting.edge_chipping, type: FailureMode, label: Edge chipping from dicing, described_by: mlcc-manufacturing-process,
+     aliases: [{term: 절단 치핑, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.cutting.laser_cutter, type: Equipment, label: Laser cutter (named in patent lists, unverified), described_by: green-chip-cutting-and-side-margin,
+     aliases: [{term: 레이저 커터, lang: ko, scope: wiki}], status: provisional}
+
+  # ======================= 2026-12-08 expansion: design measurement =======================
+  - {id: meas.design.xray_ct_registration, type: MeasurementItem, unit: µm, method: "X-ray radiography or 3D CT of the part (non-destructive construction metrology)",
+     described_by: mlcc-failure-analysis-techniques, label: X-ray / CT electrode registration and overlap, definition: "Electrode registration (layer-to-layer offset) and overlap geometry read from X-ray or CT images of the part.",
+     aliases: [{term: X선 CT 정렬 측정, lang: ko, scope: wiki}], status: provisional}
 
 edges:
   # ---------------- where parameters live ----------------
@@ -885,22 +1227,196 @@ edges:
      formula: "V_Ni/V_stack = h_Ni·A_coverage / ((h_Ni + h_BT)·A_chip)",
      evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: 'N_e \cdot (h_\text{Ni} + h_\text{BT}) \cdot A_\text{chip}'}}
 
+  # ================ 2026-12-08 expansion ================
+  # ---- placement of new parameters, measurements, equipment ----
+  - {from: substep.electrode_printing.ni_paste_make, rel: has_param, to: param.electrode_printing.v_dopant_content, extracted_by: manual}
+  - {from: substep.electrode_printing.ni_paste_make, rel: has_param, to: param.electrode_printing.mo_dopant_content, extracted_by: manual}
+  - {from: substep.electrode_printing.ni_paste_make, rel: has_param, to: param.electrode_printing.re_dopant_content, extracted_by: manual}
+  - {from: substep.electrode_printing.ni_paste_make, rel: has_param, to: param.electrode_printing.vehicle_dispersant_content, extracted_by: manual}
+  - {from: substep.electrode_printing.ni_paste_make, rel: has_param, to: param.electrode_printing.rheology_modifier_content, extracted_by: manual}
+  - {from: substep.electrode_printing.ni_paste_make, rel: has_param, to: param.electrode_printing.paste_max_rate_temperature, extracted_by: manual}
+  - {from: substep.electrode_printing.ni_paste_make, rel: has_param, to: param.electrode_printing.paste_final_density, extracted_by: manual}
+  - {from: substep.stacking_lamination.final_press, rel: has_param, to: param.stacking_lamination.laminated_density, extracted_by: manual}
+  - {from: substep.stacking_lamination.sheet_transfer_stacking, rel: has_param, to: param.stacking_lamination.sub_block_layers, extracted_by: manual}
+  - {from: substep.cutting.attached_side_margin, rel: has_param, to: param.cutting.side_margin_press_temperature, extracted_by: manual}
+  - {from: substep.cutting.cutting_green_block, rel: has_param, to: param.cutting.sheet_expansion_ratio, extracted_by: manual}
+  - {from: param.electrode_printing.paste_max_rate_temperature, rel: measured_by, to: meas.electrode_printing.free_pellet_shrinkage, extracted_by: manual}
+  - {from: param.electrode_printing.paste_final_density, rel: measured_by, to: meas.electrode_printing.free_pellet_shrinkage, extracted_by: manual}
+  - {from: param.stacking_lamination.laminated_density, rel: measured_by, to: meas.stacking_lamination.laminated_density, extracted_by: manual}
+  - {from: param.stacking_lamination.layer_misalignment, rel: measured_by, to: meas.design.xray_ct_registration, extracted_by: manual}
+  - {from: param.design.overlap_length, rel: measured_by, to: meas.design.xray_ct_registration, extracted_by: manual}
+  - {from: param.design.overlap_width, rel: measured_by, to: meas.design.xray_ct_registration, extracted_by: manual}
+  - {from: param.design.electrode_thickness_fired, rel: measured_by, to: meas.design.dpa_cross_section, extracted_by: manual}
+  - {from: param.design.active_layers, rel: measured_by, to: meas.design.dpa_cross_section, extracted_by: manual}
+  - {from: substep.electrode_printing.drying, rel: uses_equipment, to: equip.electrode_printing.destaticizer, extracted_by: manual}
+  - {from: substep.electrode_printing.pattern_printing, rel: uses_equipment, to: equip.electrode_printing.epc_web_guide, extracted_by: manual}
+  - {from: substep.electrode_printing.pattern_printing, rel: uses_equipment, to: equip.electrode_printing.inkjet_printer, extracted_by: manual}
+  - {from: substep.stacking_lamination.final_press, rel: uses_equipment, to: equip.stacking_lamination.pre_lamination_press, extracted_by: manual}
+  - {from: substep.stacking_lamination.final_press, rel: uses_equipment, to: equip.stacking_lamination.vacuum_packer, extracted_by: manual}
+  - {from: substep.stacking_lamination.sheet_transfer_stacking, rel: uses_equipment, to: equip.stacking_lamination.film_peeler, extracted_by: manual}
+  - {from: substep.cutting.cutting_green_block, rel: uses_equipment, to: equip.cutting.laser_cutter, extracted_by: manual}
+
+  # ---- paste: shrinkage, oxidation, dopants, vehicle ----
+  - {from: param.electrode_printing.paste_shrinkage_onset_temperature, rel: propagates_to, to: param.sintering.onset_mismatch, sign: "-", extracted_by: manual,
+     formula: "ΔT_onset = T_onset,BT − T_onset,Ni",
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "The primary lever for moving Ni's shrinkage onset higher to reduce the gap to BT's onset."}}
+  - {from: param.electrode_printing.bt_additive_content, rel: propagates_to, to: param.electrode_printing.paste_max_rate_temperature, sign: "+", extracted_by: manual,
+     evidence: {page: ni-electrode-paste-formulation, quote: "Max-rate T: ~900 °C without additive; ~1000 °C with additive."}}
+  - {from: param.electrode_printing.vehicle_binder_content, rel: propagates_to, to: param.electrode_printing.paste_linear_shrinkage, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "page contrasts high-organic-vehicle paste with low-organic or pressed pellets; binder taken as the organic that survives drying",
+     evidence: {page: ni-electrode-paste-formulation, quote: "Total linear shrinkage: ~25–35 % for high-organic-vehicle paste, less for low-organic / pressed pellets."}}
+  - {from: param.electrode_printing.ni_surface_oxide_thickness, rel: affects, to: fail.binder_burnout.ni_oxidation, sign: "-", extracted_by: manual,
+     note: "non-monotonic overall: too thick raises contact resistance",
+     evidence: {page: ni-electrode-paste-formulation, quote: "too little risks fast Ni oxidation during BBO"}}
+  - {from: param.electrode_printing.ni_surface_oxide_thickness, rel: affects, to: prop.esr, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "source states contact resistance; mapped to ESR as the part-level property",
+     evidence: {page: ni-electrode-paste-formulation, quote: "too much gives a buffer against early oxidation but raises contact resistance"}}
+  - {from: param.electrode_printing.bt_additive_content, rel: affects, to: fail.binder_burnout.ni_oxidation, sign: "-", extracted_by: manual,
+     evidence: {page: ni-electrode-paste-formulation, quote: "the BT additive physically coats Ni grains, raising effective oxidation onset by 100–200 °C."}}
+  - {from: fail.binder_burnout.ni_oxidation, rel: mitigated_by, to: mitig.electrode_printing.reducing_vehicle, extracted_by: manual,
+     evidence: {page: ni-electrode-paste-formulation, quote: "some pastes use reducing-agent additives (e.g., polyols) that scavenge O₂ during BBO."}}
+  - {from: param.electrode_printing.v_dopant_content, rel: affects, to: fail.electrode_discontinuity, sign: "-", extracted_by: manual,
+     note: "slightly weaker than Cr; less IR penalty",
+     evidence: {page: ni-electrode-paste-formulation, quote: "Similar interfacial segregation effect; less aggressive on BT defect chemistry than Cr | Slightly weaker continuity improvement"}}
+  - {from: param.electrode_printing.mo_dopant_content, rel: affects, to: prop.esr, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "source states electrode conductivity; mapped to ESR",
+     evidence: {page: ni-electrode-paste-formulation, quote: "Reduces electrode conductivity slightly"}}
+  - {from: param.electrode_printing.mo_dopant_content, rel: affects, to: fail.electrode_discontinuity, sign: "-", extracted_by: manual, confidence: 0.5,
+     note: "page states refractory-metal stabilization and suppressed Ni coarsening at peak T, not continuity directly",
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "The same family includes V, Mo, W, and Re doping of Ni for refractory-metal stabilization."}}
+  - {from: param.electrode_printing.re_dopant_content, rel: affects, to: fail.electrode_discontinuity, sign: "-", extracted_by: manual, confidence: 0.5,
+     note: "page states refractory-metal stabilization, not continuity directly",
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "The same family includes V, Mo, W, and Re doping of Ni for refractory-metal stabilization."}}
+  - {from: param.electrode_printing.vehicle_dispersant_content, rel: affects, to: fail.electrode_printing.paste_agglomeration, sign: "-", extracted_by: manual,
+     evidence: {page: ni-electrode-paste-formulation, quote: "Stabilizes Ni-BT suspension against agglomeration"}}
+  - {from: fail.electrode_printing.paste_agglomeration, rel: can_induce, to: fail.electrode_discontinuity, extracted_by: manual,
+     note: "agglomerated BT loses its Ni-sintering retardation",
+     evidence: {page: ni-electrode-paste-formulation, quote: "agglomerated nano-BT loses most of the retardation benefit"}}
+  - {from: param.electrode_printing.rheology_modifier_content, rel: propagates_to, to: param.electrode_printing.paste_viscosity, sign: "±", extracted_by: manual,
+     note: "tunes thixotropy (shear dependence); direction not stated",
+     evidence: {page: ni-electrode-paste-formulation, quote: "| Rheology modifier (e.g., polyacrylate) | 0.5–2 % | Tunes thixotropy for screen-printing |"}}
+  - {from: fail.electrode_discontinuity, rel: mitigated_by, to: mitig.electrode_printing.bimodal_ni_powder, extracted_by: manual,
+     evidence: {page: ni-electrode-paste-formulation, quote: "can tighten the shrinkage curve, raise green density, and improve electrode continuity"}}
+  - {from: fail.sintering.delamination, rel: mitigated_by, to: mitig.electrode_printing.bimodal_ni_powder, extracted_by: manual,
+     evidence: {page: mlcc-manufacturing-process, quote: "Using bimodal Ni powders for tighter shrinkage profile."}}
+  - {from: param.electrode_printing.green_electrode_metal_fraction, rel: propagates_to, to: param.electrode_printing.ni_green_density, sign: "+", extracted_by: manual,
+     evidence: {page: ni-electrode-paste-formulation, quote: "| Ni vol% in dried paste | Green density, fired density, final conductivity |"}}
+  - {from: param.electrode_printing.green_electrode_metal_fraction, rel: affects, to: prop.esr, sign: "-", extracted_by: manual, confidence: 0.6,
+     note: "page states final conductivity; mapped to ESR",
+     evidence: {page: ni-electrode-paste-formulation, quote: "| Ni vol% in dried paste | Green density, fired density, final conductivity |"}}
+
+  - {from: param.electrode_printing.paste_linear_shrinkage, rel: affects, to: mech.constrained_sintering_stress, sign: "+", extracted_by: manual,
+     note: "stage 1 (~450-950 °C): the Ni layer shrinks while the BT is still rigid, so its free shrinkage becomes tensile stress in the Ni",
+     evidence: {page: metal-electrode-shrinkage-effect, quote: "Sintering, shrinking 25–35 % linearly | Cold and rigid (still green) | Tensile — Ni wants to contract but is anchored to a rigid matrix |"}}
+  # ---- stack metal fraction / ratio -> constrained shrinkage ----
+  - {from: param.design.metal_volume_fraction, rel: propagates_to, to: param.sintering.inplane_shrinkage, sign: "-", extracted_by: manual,
+     note: "simulator prediction table: 20 % metal → ~10 % lateral, 45 % → ~2 % lateral",
+     evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| Modern aggressive | 1.0 | 45 % | Maximum anisotropy; ~2% / ~30% |"}}
+  - {from: param.design.metal_volume_fraction, rel: propagates_to, to: param.sintering.thickness_shrinkage, sign: "+", extracted_by: manual,
+     note: "simulator prediction table: 20 % metal → ~12 % thickness, 45 % → ~30 %",
+     evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| Modern aggressive | 1.0 | 45 % | Maximum anisotropy; ~2% / ~30% |"}}
+  - {from: param.design.electrode_dielectric_ratio, rel: propagates_to, to: param.sintering.inplane_shrinkage, sign: "-", extracted_by: manual,
+     evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "| >> 1 | Embedded inductor / via | Ni dominates the laminate; BT lateral shrinkage approaches zero |"}}
+
+  # ---- print defects ----
+  - {from: param.electrode_printing.paste_viscosity, rel: can_induce, to: fail.electrode_printing.thickness_nonuniformity, extracted_by: manual,
+     note: "bent-wall gravure plates",
+     evidence: {page: internal-electrode-printing, quote: "Bent-wall plates make transfer depend on paste viscosity"}}
+  - {from: substep.electrode_printing.pattern_printing, rel: can_induce, to: fail.electrode_printing.impression_damage, extracted_by: manual,
+     evidence: {page: internal-electrode-printing, quote: "A conventional impression cylinder can damage electrodes printed in earlier passes"}}
+  - {from: fail.electrode_printing.thickness_nonuniformity, rel: can_induce, to: fail.electrode_discontinuity, extracted_by: manual,
+     note: "thin-electrode regime (h_Ni below ~3 Ni particles)",
+     evidence: {page: layer-thickness-and-metal-ceramic-ratio, quote: "discontinuity is set by the printing/lamination heterogeneity, not by sintering physics"}}
+  - {from: fail.electrode_printing.thickness_nonuniformity, rel: can_induce, to: fail.short_circuit, extracted_by: manual,
+     evidence: {page: kyocera-thin-mlcc-roadmap, quote: "as layers became thinner, unevenness in internal electrodes, coarse particles, impurities, and defects became larger, leading to increased short circuits"}}
+  - {from: substep.electrode_printing.pattern_printing, rel: can_induce, to: fail.electrode_printing.print_void, extracted_by: manual,
+     evidence: {page: mlcc-manufacturing-process, quote: "| Electrode print | misalignment, voids | electrode discontinuity, reduced effective area |"}}
+  - {from: fail.electrode_printing.print_void, rel: can_induce, to: fail.electrode_discontinuity, extracted_by: manual,
+     evidence: {page: mlcc-manufacturing-process, quote: "| Electrode print | misalignment, voids | electrode discontinuity, reduced effective area |"}}
+  - {from: fail.electrode_printing.misregistration, rel: can_induce, to: fail.electrode_discontinuity, extracted_by: manual,
+     evidence: {page: mlcc-manufacturing-process, quote: "| Electrode print | misalignment, voids | electrode discontinuity, reduced effective area |"}}
+  - {from: fail.electrode_printing.misregistration, rel: detected_by, to: test.xray_ct, extracted_by: manual,
+     evidence: {page: mlcc-failure-analysis-techniques, quote: "Reveals open cracks, voids, termination disconnects, and electrode registration/overlap geometry."}}
+  - {from: param.tape_casting.peel_static_charge, rel: can_induce, to: fail.electrode_printing.static_wrinkle, extracted_by: manual,
+     evidence: {page: internal-electrode-printing, quote: "Static charge wrinkles the sheet and degrades stacking accuracy"}}
+
+  # ---- lamination density, delamination, distortion ----
+  - {from: param.stacking_lamination.press_pressure, rel: propagates_to, to: param.stacking_lamination.laminated_density, sign: "+", extracted_by: manual,
+     evidence: {page: green-density-vs-shrinkage, quote: "Higher lamination pressure raises green density."}}
+  - {from: param.stacking_lamination.laminated_density, rel: propagates_to, to: param.sintering.linear_shrinkage, sign: "-", formula: "s = 1 − (ρg/ρf)^(1/3)", extracted_by: manual,
+     evidence: {page: stacking-and-lamination-mlcc, quote: "Lamination quality also sets the green density that drives sintering shrinkage and constrained sintering behavior."}}
+  - {from: param.stacking_lamination.laminated_density, rel: affects, to: fail.sintering.delamination, sign: "-", extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "Poor green lamination / low green density"}}
+  - {from: param.stacking_lamination.press_pressure, rel: can_induce, to: fail.stacking_lamination.delamination, extracted_by: manual, note: "too high a pressure",
+     evidence: {page: green-density-vs-shrinkage, quote: "lamination pressure is usually picked to maximize green density without delaminating the layers or smearing the electrodes"}}
+  - {from: param.stacking_lamination.press_pressure, rel: can_induce, to: fail.stacking_lamination.electrode_distortion, extracted_by: manual, note: "too high a pressure smears electrodes",
+     evidence: {page: green-density-vs-shrinkage, quote: "lamination pressure is usually picked to maximize green density without delaminating the layers or smearing the electrodes"}}
+  - {from: param.stacking_lamination.press_mode, rel: can_induce, to: fail.stacking_lamination.electrode_distortion, extracted_by: manual, note: "uniaxial mode (bolt fatigue, plate deflection)",
+     evidence: {page: stacking-and-lamination-mlcc, quote: "Bolt fatigue and plate deflection in those units deform the green bar"}}
+  - {from: fail.stacking_lamination.trapped_air, rel: can_induce, to: fail.stacking_lamination.delamination, extracted_by: manual,
+     evidence: {page: mlcc-manufacturing-process, quote: "| Lamination | trapped air, margin step | post-sinter delamination"}}
+  - {from: substep.stacking_lamination.sheet_transfer_stacking, rel: can_induce, to: fail.stacking_lamination.trapped_air, extracted_by: manual,
+     evidence: {page: stacking-and-lamination-mlcc, quote: "Margin step under-compression → step-height-compensation; trapped air; reduced by smoother sheets and stable transfer"}}
+  - {from: fail.stacking_lamination.trapped_air, rel: mitigated_by, to: mitig.stacking_lamination.smooth_sheet_stable_transfer, extracted_by: manual,
+     evidence: {page: stacking-and-lamination-mlcc, quote: "trapped air; reduced by smoother sheets and stable transfer"}}
+  - {from: fail.stacking_lamination.delamination, rel: mitigated_by, to: mitig.stacking_lamination.smooth_sheet_stable_transfer, extracted_by: manual,
+     evidence: {page: stacking-and-lamination-mlcc, quote: "trapped air; reduced by smoother sheets and stable transfer"}}
+  - {from: fail.tape_casting.surface_roughness, rel: can_induce, to: fail.stacking_lamination.delamination, extracted_by: manual,
+     note: "smoother sheets reduce lamination delamination",
+     evidence: {page: stacking-and-lamination-mlcc, quote: "reduced by smoother sheets and stable transfer"}}
+  - {from: fail.stacking_lamination.delamination, rel: mitigated_by, to: mitig.stacking_lamination.resin_pressure_sheet, extracted_by: manual, confidence: 0.7,
+     note: "inferred: the electrode-free margin is where under-compression delaminates (step-height-compensation)",
+     evidence: {page: stacking-and-lamination-mlcc, quote: "A constant-thickness resin sheet on top spreads pressure into electrode-free regions"}}
+  - {from: fail.stacking_lamination.delamination, rel: detected_by, to: test.csam, extracted_by: manual, note: "after firing (post-sinter delamination)",
+     evidence: {page: mlcc-failure-analysis-techniques, quote: "The preferred method for delamination detection"}}
+  - {from: step.stacking_lamination, rel: can_induce, to: fail.stacking_lamination.knit_line_crack, extracted_by: manual,
+     evidence: {page: failure-modes-mlcc, quote: "| Knit-line crack | manufacturing | green-lamination knit-line weakness |"}}
+  - {from: fail.stacking_lamination.knit_line_crack, rel: can_induce, to: fail.short_circuit, extracted_by: manual,
+     evidence: {page: failure-modes-mlcc, quote: "a crack can be latent and surface as a short or open later under thermal cycling"}}
+  - {from: fail.stacking_lamination.misalignment, rel: detected_by, to: test.xray_ct, extracted_by: manual,
+     evidence: {page: mlcc-failure-analysis-techniques, quote: "Reveals open cracks, voids, termination disconnects, and electrode registration/overlap geometry."}}
+
+  # ---- cutting ----
+  - {from: substep.cutting.cutting_green_block, rel: can_induce, to: fail.cutting.edge_chipping, extracted_by: manual,
+     evidence: {page: mlcc-manufacturing-process, quote: "| Dicing | edge chipping | reduced creepage distance |"}}
+  - {from: fail.cutting.edge_chipping, rel: can_induce, to: fail.surface_arc_over, extracted_by: manual, note: "via reduced creepage distance",
+     evidence: {page: mlcc-manufacturing-process, quote: "| Dicing | edge chipping | reduced creepage distance |"}}
+  - {from: mitig.cutting.attached_side_margin, rel: can_induce, to: fail.chamfering.side_margin_peel, extracted_by: manual, note: "when green chips are barrel-polished",
+     evidence: {page: green-chip-cutting-and-side-margin, quote: "Barrel-polishing green chips can crack or peel the chip-to-side-margin interface, because the margin is less dense before sintering"}}
+
+  # ---- design: creepage ----
+  - {from: param.design.end_margin, rel: propagates_to, to: param.design.creepage_distance, sign: "-", formula: "creepage = L − 2·em", extracted_by: manual,
+     evidence: {page: dielectric-breakdown, quote: "Creepage distance = chip length minus 2× end-margin"}}
+  - {from: param.design.chip_length, rel: propagates_to, to: param.design.creepage_distance, sign: "+", formula: "creepage = L − 2·em", extracted_by: manual,
+     evidence: {page: dielectric-breakdown, quote: "Creepage distance = chip length minus 2× end-margin"}}
+
   # ---------------- claims that disagree ----------------
   - {from: claim.design.side_margin_attached_11um, rel: contradicts, to: claim.design.side_margin_attached_avg, extracted_by: manual,
      note: "wiki Contradiction callout; different patents and dimension definitions, not directly comparable; neither superseded"}
+  - {from: claim.cutting.side_margin_press_le200, rel: contradicts, to: claim.cutting.side_margin_press_50_100, extracted_by: manual,
+     note: "listed as a conflict in the equipment research notes; different patents, neither superseded"}
+  - {from: claim.stacking_lamination.keko_ils_datasheet, rel: contradicts, to: claim.stacking_lamination.keko_ils_web, extracted_by: manual,
+     note: "same vendor, datasheet vs web page; neither superseded"}
+  - {from: claim.design.end_margin_size_rule_floor_page, rel: contradicts, to: claim.design.end_margin_size_rule, extracted_by: manual,
+     note: "two wiki pages state different size-scaled margin rules for the same simulator (0.06·L floor 35 vs 0.12·L floor 40 cap 350); no callout on either page"}
+  - {from: claim.design.side_margin_size_rule_floor_page, rel: contradicts, to: claim.design.side_margin_size_rule, extracted_by: manual,
+     note: "two wiki pages state different size-scaled margin rules for the same simulator (0.06·W vs 0.10·W cap 250); no callout on either page"}
+  - {from: claim.design.electrode_fired_modern_patent, rel: contradicts, to: claim.electrode_printing.thickness_modern, extracted_by: manual,
+     note: "same patent value [us10573466]: mlcc-manufacturing-process calls it fired, internal-electrode-printing does not say green or fired"}
+  - {from: claim.stacking_lamination.layer_count_step_page, rel: contradicts, to: claim.stacking_lamination.layer_count_range, extracted_by: manual,
+     note: "same patent [us10573466] cited as 400–1000 layers (step-height page) and 100–1000 layers (stacking page)"}
 
 gaps:
-  - "Emulsion thickness / mesh count -> wet print thickness -> green electrode thickness: implied by screen printing physics, not stated on the pages; no wet-print-thickness node created (wiki says production wet/dry print thickness was not found)."
-  - "Green electrode thickness -> fired electrode thickness (shrinkage of the Ni layer): not stated as a relation on these pages."
-  - "Electrode discontinuity -> effective overlap area A_eff via the (1 - disc) factor: stated in the overlap page formula, but no ParameterDef for discontinuity exists (it is a FailureMode here), so no propagates_to edge was written. Sintering area should own a param for the discontinuity fraction."
-  - "Lamination pressure/temperature -> ceramic green density (param.tape_casting.green_density) -> firing shrinkage: page says 'Lamination quality also sets the green density' but the existing green_density node is defined as dried-sheet density; a laminated-block density param is needed."
-  - "Resin pressure sheet on top during press (spreads pressure into electrode-free regions) -> fewer lamination delaminations: implied, not stated; no mitigated_by edge."
-  - "Destaticizer on the print line -> mitigates static wrinkling: line includes a destaticizer, but the page does not state the mitigation."
-  - "Delamination detection (C-SAM / cross-section) is not stated on these pages; no detected_by for fail.stacking_lamination.delamination."
-  - "Barrel-polishing green chips can crack or peel the attached side-margin interface [us10020117]: defect belongs to chamfering area; left to the chamfering author."
-  - "Cutting chipping / smearing, blade kerf and numeric cutting accuracy: no source gives them (green-chip-cutting page)."
-  - "Press hold time: no source states it (stacking page, query page gaps)."
-  - "Gravure plate bent-wall geometry makes transfer depend on paste viscosity; impression cylinder damage to earlier prints; trapped air and smoother sheets vs delamination; sub-block size (75/150 layers); inkjet 720 dpi; V/Mo/Re dopant loadings; dispersant and rheology-modifier contents; paste max-rate temperature and final density: numbers or relations on the pages not yet captured as separate nodes."
-  - "Ni surface-oxide thickness -> contact resistance (too thick) and Ni oxidation in BBO (too thin): non-monotonic, stated qualitatively; no property node for contact resistance."
-  - "h_Ni/h_BT ratio -> constraint stiffness / shrinkage anisotropy, cover thickness -> edge-layer asymmetry compensation: belong to the sintering area."
-  - "Schema: units MPa, Pa·s, m/min, kg/cm are missing from node_types.yaml; lamination pressures use kpsi as the def unit with source wording in value_text only."
+  - "Emulsion thickness / mesh count / gravure cell depth / gravure speed -> wet print thickness -> green electrode thickness: implied by printing physics, not stated on the pages; no wet-print-thickness node (internal-electrode-printing says production wet/dry print thickness was not found). These print setpoints stay isolated."
+  - "Green electrode thickness -> fired electrode thickness (Ni-layer shrinkage): still not stated as a relation. Related wiki inconsistency encoded as claim.design.electrode_fired_modern_patent -contradicts- claim.electrode_printing.thickness_modern (mlcc-manufacturing-process calls 0.4–0.7 µm fired, internal-electrode-printing does not say)."
+  - "Press temperature, transfer temperature/pressure, adhesive-layer thickness, sub-block layer count, cover-slurry viscosity and margin recession ratio: values only; no page states what they change (e.g. transfer temperature -> sheet adhesion or misalignment). Left isolated."
+  - "Laminated density is quoted in g/cm³ (Hagymási, LTCC tape); no g/cm³ unit in the schema, so the def uses % (relative) and the claim keeps g/cm³ in value_text. Line loads (kg/cm) also have no unit. Tape density -> laminated density (starting point) is implied, not stated."
+  - "Destaticizer on the print line -> mitigates static wrinkling: the line includes a destaticizer and static wrinkles the sheet, but no page links the two; equip.electrode_printing.destaticizer is placed with no mitigated_by. mitig.tape_casting.antistatic_agent is not stated for printing either."
+  - "Press hold time: no MLCC source states it; the only value is Hagymási's LTCC lab lamination (10 min), encoded as a claim with context."
+  - "Cutting: no numeric cut accuracy, blade kerf or chipping rate (green-chip-cutting page); side-margin thermo-compression temperature and sheet expansion ratio have values but no stated effect."
+  - "Gravure bent vs straight wall geometry and notches (categorical plate design), inkjet 720 dpi (no dpi unit), Ni powder shape (spherical vs filamentary) and solvent choice (terpineol / texanol / BCA): categorical or unit-less, not encoded as ParameterDefs."
+  - "Paste solvent content, filter rating, drying temperature/time, step-paste ceramic content and binder polymerization degree: values only, no stated effect on a defect or property."
+  - "Paste max shrinkage-rate temperature: no edge onward (only the onset is tied to onset_mismatch); paste final density: value only."
+  - "Margin-region bowing (BT in the margin shrinks more freely; vendors thicken the green margin region, dielectric-shrinkage-in-mlcc-stack) and cover thickness as edge-layer asymmetry compensation (edge-vs-internal-layer-effects): sintering-area relations, left to that file."
+  - "A_eff formula differs between pages: electrode-overlap-and-registration multiplies (1−s)²·registration·(1−disc); capacitance-simulation-from-recipe-and-geometry subtracts (1 − discontinuity − margin_loss). Not a sign conflict; no claim pair written."
+  - "Several edges map a stated electrode resistance / conductivity / contact resistance to prop.esr (confidence 0.6); no electrode-resistance property node exists."

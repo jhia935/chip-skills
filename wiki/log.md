@@ -11,9 +11,23 @@ Chronological record of wiki operations. Newest entries first.
 
 ---
 
+## [2026-12-08] lint | Numeric and direction errors found while building the KG
+
+Re-checked nine reported errors against the cited sources and sibling pages; all nine were confirmed and corrected with notes that keep the old value.
+- [[bme-sintering-atmosphere]]: debinding PO₂ for Ar + 1 vol % O₂ was ~10⁻⁴ atm; 1 vol % at 1 atm is ~10⁻² atm.
+- [[sintering-profile-mlcc]]: the "best" fast rate (60 °C/min = 3600 °C/h) was outside the stated 200–3000 °C/h range; the 3600 °C/h and 93 % connectivity figure belongs to Yoon et al. per [[yan-thesis-2013-mlcc-sintering-nanotomography]]. The Polotai paper itself was not available to check.
+- [[cubic-tetragonal-transition]], [[dielectric-class-comparison]]: Zr (and Sr) substitution was listed as raising T_C; both lower it. X8R raises T_C with Bi-based or NaNbO₃ additions and core–shell broadening.
+- [[dulkin-roth-2020-batio3-curie-shift]], [[dc-bias-derating]]: X8R/X8L T_C was given as 70–90 °C; corrected to 130–150 °C to match [[curie-temperature]] and [[x8r-x8l-x9r-high-temperature-dielectrics]].
+- [[curie-temperature]]: commercial X7R T_C was given as ~70–80 °C by Zr/Sr doping; corrected to ~120–125 °C in the core with a core–shell–flattened peak.
+- [[chun-2024-screp-batio3-mlcc-degradation]]: the summary claimed non-Arrhenius behavior, P–V under-prediction and Ea 1.0–1.5 eV. The paper (Sci Rep 14:616, checked online) reports a constant Ea ≈ 1.5 eV close to Eg/2 and argues for electronic processes alongside vacancy migration.
+- [[nasa-nepp-bme-mlcc-reliability]]: "0.999 per layer collapses to 0.13 at N = 200" — 0.999²⁰⁰ ≈ 0.82; 0.99²⁰⁰ ≈ 0.13.
+- [[termination-and-plating]]: "flex termination reduces ESL (resin is a poorer conductor)" — a poorer conductor raises ESR, not ESL; reworded per [[soft-termination-mlcc]].
+
+---
+
 ## [2026-12-08] lint | Field-induced Curie shift unit correction
 
-Fixed a 100× unit error: `+1.3 °C/(kV/cm)` had been converted to `+130 mK/(V/µm)`; the correct value is `+13 °C per V/µm` (1 V/µm = 10 kV/cm), valid only at low field (≤ ~1 V/µm) because the single-crystal data stop at 2–12 kV/cm and saturate. Removed the "negligible" conclusions and the linear MLCC-field tables; added `Correction` callouts. Found while building the knowledge graph. Pages updated: [[field-induced-curie-shift]], [[tcc-dc-bias-interaction]], [[dc-bias-derating]], [[landau-devonshire-permittivity-model]], [[dulkin-roth-2020-batio3-curie-shift]], [[index]]. Older log entries keep the wrong figure as history.
+Fixed a 100× unit error: `+1.3 °C/(kV/cm)` had been converted to `+130 mK/(V/µm)`; the correct value is `+13 °C per V/µm` (1 V/µm = 10 kV/cm), valid only at low field (≤ ~1 V/µm) because the single-crystal data stop at 2–12 kV/cm and saturate. Removed the "negligible" conclusions and the linear MLCC-field tables; added `Correction` callouts. Found while building the knowledge graph. Pages updated: [[field-induced-curie-shift]], [[tcc-dc-bias-interaction]], [[dc-bias-derating]], [[landau-devonshire-permittivity-model]], [[dulkin-roth-2020-batio3-curie-shift]], [[index]]. Older log entries keep the wrong figure as history. Follow-up the same day: the X8R/X8L note on [[dulkin-roth-2020-batio3-curie-shift]] still said "+1 K shift from typical operating bias"; corrected.
 
 ---
 

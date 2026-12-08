@@ -7,3 +7,11 @@ redirects:
   to: fail.tape_casting.crack_curl
   date: '2026-12-08'
   reason: area-scoped process defects (detailed granularity)
+- from: param.sintering.electrode_shrinkage_onset
+  to: param.electrode_printing.paste_shrinkage_onset_temperature
+  date: '2026-12-08'
+  reason: merged duplicate (same free-paste quantity declared in sintering and electrode_printing)
+- from: param.sintering.electrode_free_shrinkage
+  to: param.electrode_printing.paste_linear_shrinkage
+  date: '2026-12-08'
+  reason: merged duplicate (same free-paste quantity declared in sintering and electrode_printing)

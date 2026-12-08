@@ -85,18 +85,12 @@ nodes:
   - {id: param.sintering.camber, type: ParameterDef, role: output, unit: µm, described_by: cofiring-camber-bilayer,
      label: Co-firing camber, definition: "Out-of-plane bow of a cofired laminate caused by differential shrinkage (often normalized per cm of length).",
      aliases: [{term: 캠버, lang: ko, scope: wiki}, {term: 휨량, lang: ko, scope: wiki}]}
-  - {id: param.sintering.electrode_shrinkage_onset, type: ParameterDef, role: output, unit: °C, described_by: ni-batio3-cosintering-interface,
-     label: Electrode paste shrinkage onset temperature, definition: "Temperature at which the free inner-electrode paste (Ni or Cu) starts to densify, from dilatometry.",
-     aliases: [{term: 전극 수축 개시 온도, lang: ko, scope: wiki}]}
   - {id: param.sintering.dielectric_shrinkage_onset, type: ParameterDef, role: output, unit: °C, described_by: ni-batio3-cosintering-interface,
      label: Dielectric shrinkage onset temperature, definition: "Temperature at which the free dielectric tape starts to densify, from dilatometry.",
      aliases: [{term: 유전체 수축 개시 온도, lang: ko, scope: wiki}]}
   - {id: param.sintering.onset_mismatch, type: ParameterDef, role: output, unit: °C, described_by: ni-batio3-cosintering-interface,
      label: Electrode/dielectric shrinkage-onset mismatch, definition: "Dielectric shrinkage-onset temperature minus electrode-paste shrinkage-onset temperature.",
      aliases: [{term: 수축 개시 온도 차, lang: ko, scope: wiki}, {term: Ni/BT shrinkage mismatch, lang: en, scope: wiki}]}
-  - {id: param.sintering.electrode_free_shrinkage, type: ParameterDef, role: output, unit: "%", described_by: ni-batio3-cosintering-interface,
-     label: Free electrode-paste linear shrinkage, definition: "Linear shrinkage of the free (unconstrained) inner-electrode paste over its densification window.",
-     aliases: [{term: 전극 페이스트 수축률, lang: ko, scope: wiki}]}
   - {id: param.sintering.thickness_shrinkage, type: ParameterDef, role: output, unit: "%", described_by: dielectric-shrinkage-in-mlcc-stack,
      label: Thickness-direction firing shrinkage, definition: "Linear shrinkage of a dielectric layer in the stacking (z) direction.",
      aliases: [{term: 두께 방향 수축률, lang: ko, scope: wiki}, {term: s_z, lang: en, scope: wiki}]}
@@ -273,8 +267,9 @@ nodes:
      value_text: "Cu-electrode MLCC: no O2 during burnout", value: {nominal: 0, unit: vol%}, context: Cu inner electrode,
      sources: [wiki], evidence: {page: cu-electrode-mlcc, quote: "BBO (200–500 °C): pure inert (Ar or N₂), no O₂"}}
   - {id: claim.binder_burnout.po2, type: Claim, about: param.binder_burnout.atmosphere_po2, grade: general_practice,
-     value_text: "~1e-4 atm (Ar + 1 vol% O2) at 200–600 °C", value: {nominal: 1.0e-4, unit: atm},
-     sources: [escies-bme-mlcc-high-reliability], evidence: {page: bme-sintering-atmosphere, quote: "| Debinding | 200–600 | ~ 10⁻⁴ (Ar + 1 vol % O₂) |"}}
+     value_text: "~1e-2 atm (Ar + 1 vol% O2) at 200–600 °C", value: {nominal: 1.0e-2, unit: atm},
+     note: "corrected 2026-12-08 from 1e-4 atm, which is ~100 ppm O2, not 1 vol%",
+     sources: [escies-bme-mlcc-high-reliability], evidence: {page: bme-sintering-atmosphere, quote: "| Debinding | 200–600 | ~ 10⁻² (Ar + 1 vol % O₂) |"}}
   - {id: claim.binder_burnout.removal_fraction, type: Claim, about: param.binder_burnout.binder_removal_fraction, grade: peer_reviewed,
      value_text: "74 % binder removal with Ar + 1 vol% O2 at 200–600 °C", value: {nominal: 74, unit: "%"},
      sources: [wiki], evidence: {page: binder-burnout-debinding, quote: "gives 74 % binder removal"}}
@@ -298,9 +293,13 @@ nodes:
   - {id: claim.sintering.approach_rate_profile, type: Claim, about: param.sintering.peak_approach_heating_rate, grade: general_practice,
      value_text: "30–60 °C/min from 1100 to 1250 °C", value: {min: 30, max: 60, unit: °C/min},
      sources: [wiki], evidence: {page: sintering-profile-mlcc, quote: "~30–60 °C/min through the danger zone (1000–1250 °C)"}}
-  - {id: claim.sintering.approach_rate_polotai_best, type: Claim, about: param.sintering.peak_approach_heating_rate, grade: peer_reviewed,
+  - {id: claim.sintering.approach_rate_polotai_best, type: Claim, about: param.sintering.peak_approach_heating_rate, grade: superseded,
      value_text: "60 °C/min best for Ni continuity at 1250 °C peak", value: {nominal: 60, unit: °C/min}, context: "Polotai JACerS 2007, 0805 / 300 layers",
-     sources: [wiki], evidence: {page: sintering-profile-mlcc, quote: "| Fast (60 °C/min) | Best at 1250 °C peak — sweet spot in their study |"}}
+     note: "wiki corrected 2026-12-08: 3600 °C/h with 93 % connectivity is Yoon et al. per the Yan 2013 thesis; Polotai's own best rate unverified",
+     sources: [wiki], evidence: {page: sintering-profile-mlcc, quote: "This table gave the best rate as 60 °C/min (3600 °C/h)"}}
+  - {id: claim.sintering.approach_rate_yoon_3600, type: Claim, about: param.sintering.peak_approach_heating_rate, grade: peer_reviewed,
+     value_text: "3600 °C/h (60 °C/min) gives 93 % electrode connectivity", value: {nominal: 60, unit: °C/min}, context: "Yoon et al., cited in Yan 2013 thesis",
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: sintering-profile-mlcc, quote: "The 3600 °C/h figure, with 93 % electrode connectivity, is attributed to Yoon et al."}}
   - {id: claim.sintering.approach_rate_polotai_range, type: Claim, about: param.sintering.peak_approach_heating_rate, grade: peer_reviewed,
      value_text: "heating rates tested: 200–3000 °C/h (3.3–50 °C/min)", value: {min: 3.3, max: 50, unit: °C/min}, context: "Polotai JACerS 2007",
      sources: [wiki], evidence: {page: sintering-profile-mlcc, quote: "tested heating rates from 200 to 3000 °C/h on 0805 / 300-layer parts"}}
@@ -412,10 +411,10 @@ nodes:
   - {id: claim.sintering.inplane_constrained_ltcc, type: Claim, about: param.sintering.inplane_shrinkage, grade: peer_reviewed,
      value_text: "3.25 % (x) and 2.97 % (y) constrained vs 12.7 / 13.9 % free (LTCC DT/FT/DT sandwich)", value: {min: 2.97, max: 3.25, unit: "%"}, context: LTCC analog of a constrained stack,
      sources: [hagymasi-ltcc-ferrite-dielectric-cofiring], evidence: {page: dielectric-shrinkage-in-mlcc-stack, quote: "| x (cast) | 12.7 % | 3.25 % | 4× suppressed |"}}
-  - {id: claim.sintering.ni_onset, type: Claim, about: param.sintering.electrode_shrinkage_onset, grade: peer_reviewed,
+  - {id: claim.sintering.ni_onset, type: Claim, about: param.electrode_printing.paste_shrinkage_onset_temperature, grade: peer_reviewed,
      value_text: "pure Ni paste: onset ~450 °C, max rate ~900 °C", value: {nominal: 450, unit: °C}, context: "~0.2 µm Ni",
      sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: ni-batio3-cosintering-interface, quote: "| Pure Ni paste | ~450 °C | ~900 °C |"}}
-  - {id: claim.sintering.cu_onset, type: Claim, about: param.sintering.electrode_shrinkage_onset, grade: general_practice,
+  - {id: claim.sintering.cu_onset, type: Claim, about: param.electrode_printing.paste_shrinkage_onset_temperature, grade: general_practice,
      value_text: "Cu paste: onset ~400 °C", value: {nominal: 400, unit: °C}, context: Cu inner electrode,
      sources: [wiki], evidence: {page: cu-electrode-mlcc, quote: "| Onset of densification | ~400 °C | Below the dielectric onset |"}}
   - {id: claim.sintering.bt_onset, type: Claim, about: param.sintering.dielectric_shrinkage_onset, grade: peer_reviewed,
@@ -427,7 +426,7 @@ nodes:
   - {id: claim.sintering.onset_mismatch_cu, type: Claim, about: param.sintering.onset_mismatch, grade: general_practice,
      value_text: "Cu vs glass-aided dielectric: 300–400 °C gap", value: {min: 300, max: 400, unit: °C}, context: Cu inner electrode,
      sources: [wiki], evidence: {page: cu-electrode-mlcc, quote: "The Cu-vs-glass-aided-BT shrinkage onset gap is similar to or smaller than Ni's: 300–400 °C vs Ni's 450 °C."}}
-  - {id: claim.sintering.ni_free_shrinkage, type: Claim, about: param.sintering.electrode_free_shrinkage, grade: peer_reviewed,
+  - {id: claim.sintering.ni_free_shrinkage, type: Claim, about: param.electrode_printing.paste_linear_shrinkage, grade: peer_reviewed,
      value_text: "pure Ni paste shrinks ~25–35 % linear between 600 and 1100 °C", value: {min: 25, max: 35, unit: "%"},
      sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: ni-batio3-cosintering-interface, quote: "Pure Ni paste shrinks ~25–35 % linearly between 600 and 1100 °C"}}
   - {id: claim.sintering.camber_delam_flag, type: Claim, about: param.sintering.camber, grade: derived,
@@ -523,6 +522,134 @@ nodes:
      definition: "Thickness of the dopant-enriched paraelectric shell around each ferroelectric core after firing.",
      aliases: [{term: 쉘 두께, lang: ko, scope: wiki}]}
 
+  # ======================= expansion 2026-12-08: parameters =======================
+  - {id: param.sintering.total_linear_shrinkage, type: ParameterDef, role: output, unit: "%", described_by: green-density-vs-shrinkage,
+     label: Total green-to-fired linear shrinkage, definition: "Linear shrinkage from the wet-cast/green state to the fired chip, the sum of drying, burnout and sintering contributions (s_total ≈ s_drying + s_burnout + s_sinter).",
+     aliases: [{term: 총 수축률, lang: ko, scope: wiki}, {term: s_total, lang: en, scope: wiki}], status: provisional}
+  - {id: param.sintering.h2_h2o_ratio, type: ParameterDef, role: setpoint, unit: "1", described_by: bme-sintering-atmosphere,
+     label: H2/H2O ratio of firing atmosphere, definition: "Ratio of hydrogen to water vapour in the reducing firing gas; buffers the PO2 through the H2/H2O equilibrium (water-vapour injection).",
+     aliases: [{term: 수소/수증기 비, lang: ko, scope: wiki}, {term: 가습 비율, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.sintering.grain_growth_activation_energy, type: ParameterDef, role: material, unit: eV, described_by: sintering-kinetics-batio3,
+     label: BaTiO3 grain-growth activation energy, definition: "Apparent activation energy of grain growth in the BaTiO3 dielectric (sources give kJ/mol; 1 eV = 96.49 kJ/mol).",
+     aliases: [{term: 입성장 활성화 에너지, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.chamfering.barrel_speed, type: ParameterDef, role: setpoint, unit: rpm, described_by: barrel-chamfering-mlcc,
+     label: Barrel rotation speed, definition: "Rotation speed of the rotary barrel during corner rounding.",
+     aliases: [{term: 바렐 회전 속도, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.chamfering.prepolish_acceleration, type: ParameterDef, role: setpoint, unit: "1", described_by: barrel-chamfering-mlcc,
+     label: Centrifugal pre-polish acceleration (G), definition: "Centrifugal acceleration of the low-G first stage of a two-stage centrifugal barrel, in multiples of g (unit G is not in the schema; stored as 1).",
+     aliases: [{term: 예비 연마 G, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.chamfering.main_polish_acceleration, type: ParameterDef, role: setpoint, unit: "1", described_by: barrel-chamfering-mlcc,
+     label: Centrifugal main-polish acceleration (G), definition: "Centrifugal acceleration of the high-G main polishing stage (or of a single-stage centrifugal barrel), in multiples of g (stored as 1).",
+     aliases: [{term: 본 연마 G, lang: ko, scope: wiki}], status: provisional}
+
+  # ======================= expansion: defects and mitigations =======================
+  - {id: fail.sintering.channel_crack, type: FailureMode, label: Channel crack in a layer under sintering tension, described_by: cofiring-camber-bilayer,
+     aliases: [{term: 채널 크랙, lang: ko, scope: wiki}], status: provisional}
+  - {id: fail.chamfering.ba_leaching, type: FailureMode, label: Ba leaching in wet barrel polishing, described_by: barrel-chamfering-mlcc,
+     aliases: [{term: Ba 용출, lang: ko, scope: wiki}], status: provisional}
+  - {id: fail.chamfering.side_margin_wear, type: FailureMode, label: Side-margin wear at the corners, described_by: barrel-chamfering-mlcc,
+     aliases: [{term: 사이드 마진 마모, lang: ko, scope: wiki}], status: provisional}
+  - {id: mitig.sintering.pressure_assisted, type: Mitigation, label: Pressure-assisted sintering (HIP / SPS), described_by: cofiring-camber-bilayer,
+     aliases: [{term: 가압 소결, lang: ko, scope: wiki}], status: provisional}
+  - {id: mitig.sintering.sacrificial_constraint_layer, type: Mitigation, label: Constrained sintering against sacrificial layers, described_by: cofiring-camber-bilayer,
+     aliases: [{term: 희생층 구속 소결, lang: ko, scope: wiki}], status: provisional}
+
+  # ======================= expansion: measurement items and equipment =======================
+  - {id: meas.sintering.insitu_nano_ct, type: MeasurementItem, unit: "%", method: "in-situ synchrotron X-ray nano-CT of a representative volume during sintering; radial and axial strain per layer", described_by: dielectric-shrinkage-in-mlcc-stack,
+     label: In-situ nano-CT strain (radial / axial), definition: "Radial (in-plane) and axial (thickness) strain trajectories of the dielectric layers during firing.",
+     condition: {sample: "Pd-MLCC representative volume", mode: in-situ},
+     aliases: [{term: 나노 CT 수축 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.sintering.archimedes_density, type: MeasurementItem, unit: "%", method: "geometric or Archimedes density, relative to theoretical", described_by: skorohod-olevsky-viscous-sintering,
+     label: Relative density (geometric / Archimedes), definition: "Bulk density of a green or fired body divided by theoretical density.",
+     aliases: [{term: 아르키메데스 밀도, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.sintering.inlet_gas_mfc, type: MeasurementItem, unit: vol%, method: "inlet gas mass-flow controllers (MFC) metering the N2 / H2 / O2 / H2O feed", described_by: bme-sintering-atmosphere,
+     label: Inlet gas composition (MFC), definition: "Volume fractions of the furnace feed gases set and metered by the inlet mass-flow controllers.",
+     aliases: [{term: 유량 제어 가스 조성, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.sintering.gas_mfc, type: Equipment, label: Inlet gas mass-flow controllers with water-vapour injection, described_by: bme-sintering-atmosphere,
+     aliases: [{term: 질량 유량 제어기, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.sintering.roller_hearth_kiln, type: Equipment, label: Roller-hearth kiln, described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 롤러 하스 소성로, lang: ko, scope: wiki}], status: provisional}
+  - {id: equip.chamfering.centrifugal_dryer, type: Equipment, label: Centrifugal dryer (after wash), described_by: mlcc-process-substeps-and-equipment,
+     aliases: [{term: 원심 건조기, lang: ko, scope: wiki}], status: provisional}
+
+  # ======================= expansion: claims =======================
+  - {id: claim.sintering.total_shrinkage_free, type: Claim, about: param.sintering.total_linear_shrinkage, grade: derived,
+     value_text: "~19 % total free linear shrinkage (3 % drying + 2 % burnout + 14.5 % sinter at ρg ≈ 0.60, ρf ≈ 0.97)", value: {nominal: 19, unit: "%"},
+     context: free (unconstrained) tape, sources: [wiki], evidence: {page: green-density-vs-shrinkage, quote: "Plus 3 % drying + 2 % burnout: ~19 % total free linear shrinkage"}}
+  - {id: claim.sintering.grain_growth_ea, type: Claim, about: param.sintering.grain_growth_activation_energy, grade: peer_reviewed,
+     value_text: "119–172 kJ/mol (≈ 1.23–1.78 eV) depending on dominant mechanism", value: {min: 1.23, max: 1.78, unit: eV},
+     sources: [epfl-ceramics-sintering-microstructure], evidence: {page: sintering-kinetics-batio3, quote: "For BaTiO₃ grain-growth activation energy reported as 119–172 kJ/mol depending on dominant mechanism"}}
+  - {id: claim.sintering.peak_temperature_modern, type: Claim, about: param.sintering.peak_temperature, grade: general_practice,
+     value_text: "modern BME formulations reach full density at 1100–1250 °C", value: {min: 1100, max: 1250, unit: °C},
+     sources: [wiki], evidence: {page: sintering-profile-mlcc, quote: "to hit full density at 1100–1250 °C"}}
+  - {id: claim.sintering.glass_lowers_peak, type: Claim, about: mitig.glass_sintering_aid, grade: textbook,
+     value_text: "glass aid lowers the sintering temperature from ~1300 °C to 900–1100 °C", value: {min: 900, max: 1100, unit: °C},
+     sources: [wiki], evidence: {page: sintering-aids-glass, quote: "Lower sintering T from ~1300 °C to 900–1100 °C"}}
+  - {id: claim.sintering.glass_epsr_penalty, type: Claim, about: mitig.glass_sintering_aid, grade: textbook,
+     value_text: "5 vol% glass reduces ceramic εr by ~10–20 %", value: {min: 10, max: 20, unit: "%"},
+     sources: [wiki], evidence: {page: sintering-aids-glass, quote: "Even 5 vol% glass reduces ceramic εr by ~10–20 %."}}
+  - {id: claim.sintering.pusher_throughput, type: Claim, about: equip.sintering.pusher_furnace, grade: general_practice,
+     value_text: "~1e6 chips/day per chamber",
+     sources: [wiki], evidence: {page: sintering-profile-mlcc, quote: "Pusher furnace throughput: ~10⁶ chips/day per chamber."}}
+  - {id: claim.sintering.po2_control_high_n, type: Claim, about: mitig.sintering.closed_loop_po2_control, grade: vendor_spec,
+     value_text: "essential for ≥ 500-layer parts", value: {min: 500, unit: "1"},
+     sources: [wiki], evidence: {page: bme-sintering-atmosphere, quote: "This is essential for high-N (≥ 500-layer) parts"}}
+  - {id: claim.sintering.liquid_film_thickness, type: Claim, about: mech.interfacial_liquid_alloy, grade: peer_reviewed,
+     value_text: "~10 nm (Ni, Ba, Ti) liquid film at 1000–1100 °C under tension", value: {nominal: 10, unit: nm},
+     sources: [wiki], evidence: {page: ni-batio3-cosintering-interface, quote: "a thin (~10 nm) liquid (Ni, Ba, Ti) alloy film forms at every Ni / BaTiO₃ interface"}}
+  - {id: claim.sintering.nio_solubility, type: Claim, about: mech.zener_pinning, grade: peer_reviewed,
+     value_text: "NiO solubility in BaTiO3 ~0.13 wt% at 1250–1330 °C; above it NiO precipitates at GBs and pins them", value: {nominal: 0.13, unit: wt%},
+     sources: [wiki], evidence: {page: ni-batio3-cosintering-interface, quote: "NiO solubility in BaTiO₃: ~ 0.13 wt% at 1250–1330 °C"}}
+  - {id: claim.sintering.multistage_hold_temperature, type: Claim, about: mitig.sintering.multistage_hold, grade: peer_reviewed,
+     value_text: "low-T hold at ~1000 °C before peak", value: {nominal: 1000, unit: °C},
+     sources: [wiki], evidence: {page: ni-batio3-cosintering-interface, quote: "a low-T hold ~1000 °C lets the (Ni, Ba, Ti) liquid drain off before reaching peak T"}}
+  - {id: claim.sintering.continuity_ni_thickness, type: Claim, about: param.sintering.electrode_continuity, grade: peer_reviewed,
+     value_text: "discontinuity 24.3 % at h_Ni = 0.2 µm → 2.3 % at 1.0 µm (DEM, BT/Ni/BT trilayer)", value: {min: 75.7, max: 97.7, unit: "%"},
+     sources: [yan-thesis-2013-mlcc-sintering-nanotomography], evidence: {page: constrained-sintering-mlcc, quote: "| Electrode thickness h_Ni | 0.2 → 1.0 µm | 24.3 % → 2.3 % |"}}
+  - {id: claim.sintering.continuity_edge_vs_internal, type: Claim, about: param.sintering.electrode_continuity, grade: peer_reviewed,
+     value_text: "final discontinuity 56.1 % (edge electrode, one-sided constraint) vs 60.4 % (internal, two-sided) in a 3-layer Pd-MLCC (nano-CT)", value: {min: 39.6, max: 43.9, unit: "%"},
+     context: few-layer nano-CT sample, sources: [yan-thesis-2013-mlcc-sintering-nanotomography],
+     evidence: {page: dielectric-shrinkage-in-mlcc-stack, quote: "| E2 (internal) | Two-sided (BT above and below) | 60.4 % |"}}
+  - {id: claim.reoxidation.cu_absent, type: Claim, about: mitig.reoxidation.vacancy_refill_anneal, grade: general_practice,
+     value_text: "re-oxidation largely absent in Cu-electrode MLCC (Cu cannot tolerate the PO2)", context: Cu inner electrode,
+     sources: [wiki], evidence: {page: cu-electrode-mlcc, quote: "is largely absent in Cu-MLCC because Cu cannot tolerate the required PO₂"}}
+  - {id: claim.reoxidation.cazro3_optional, type: Claim, about: mitig.reoxidation.vacancy_refill_anneal, grade: general_practice,
+     value_text: "CaZrO3 Class I BME is inherently reduction-resistant; re-oxidation is refinement, not necessity", context: CaZrO3 C0G,
+     sources: [escies-bme-mlcc-high-reliability], evidence: {page: re-oxidation-anneal, quote: "CaZrO₃-based Class I BME formulations are inherently reduction-resistant"}}
+  - {id: claim.reoxidation.barrier_higher_better, type: Claim, about: param.reoxidation.gb_barrier_height, grade: general_practice,
+     value_text: "better re-oxidation → higher φ(0) → slower barrier decay K (monotone benefit)",
+     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: re-oxidation-anneal, quote: "the one with the better reoxidation has a higher φ(0) and slower K = K₀·exp(-E_k/kT)"}}
+  - {id: claim.reoxidation.barrier_optimum_moderate, type: Claim, about: param.reoxidation.gb_barrier_height, grade: general_practice,
+     value_text: "optimum φ(0) is moderate: too low → electronic leakage, too high → fast electromigration",
+     sources: [wiki], evidence: {page: oxygen-vacancy-migration, quote: "too low φ(0) → too much electronic leakage; too high → fast electromigration."}}
+  - {id: claim.chamfering.barrel_speed, type: Claim, about: param.chamfering.barrel_speed, grade: patent_example,
+     value_text: "78 rpm (12 h → R 0.13 mm; fired 2.0 × 1.25 × 0.6 mm chips)", value: {nominal: 78, unit: rpm},
+     sources: [us5712758], evidence: {page: barrel-chamfering-mlcc, quote: "12 h at 78 rpm → R 0.13 mm"}}
+  - {id: claim.chamfering.prepolish_g, type: Claim, about: param.chamfering.prepolish_acceleration, grade: patent_example,
+     value_text: "low G 0.3–1.0 G, then high G", value: {min: 0.3, max: 1.0, unit: "1"},
+     sources: [us9687954], evidence: {page: barrel-chamfering-mlcc, quote: "low G (0.3–1.0 G) and then high G (1.5–6.0 G)"}}
+  - {id: claim.chamfering.main_polish_g, type: Claim, about: param.chamfering.main_polish_acceleration, grade: patent_example,
+     value_text: "high G 1.5–6.0 G after a low-G stage", value: {min: 1.5, max: 6.0, unit: "1"},
+     sources: [us9687954], evidence: {page: barrel-chamfering-mlcc, quote: "low G (0.3–1.0 G) and then high G (1.5–6.0 G)"}}
+  - {id: claim.chamfering.g_single_stage, type: Claim, about: param.chamfering.main_polish_acceleration, grade: patent_example,
+     value_text: "3–25 G (urethane-lined hex container, green chips)", value: {min: 3, max: 25, unit: "1"},
+     sources: [jp2010283164a], evidence: {page: barrel-chamfering-mlcc, quote: "a media/chip mass ratio of 0.1–6, and 3–25 G"}}
+  - {id: claim.chamfering.thermal_shock_life, type: Claim, about: param.chamfering.corner_radius, grade: patent_example,
+     value_text: "R = 0.13 mm + dual-layer termination: 0 rejects after 1000 cycles (−55/125 °C); unchamfered or R = 0.08 mm failed within several hundred cycles", value: {nominal: 130, unit: µm},
+     sources: [us5712758], evidence: {page: barrel-chamfering-mlcc, quote: "R = 0.13 mm together with a dual-layer termination gave 0 rejects after 1000 cycles (−55/125 °C)"}}
+  - {id: claim.chamfering.wet_polish_murata, type: Claim, about: mitig.chamfering.dry_polishing, grade: patent_example,
+     value_text: "wet (water) polishing gives delamination and IR drop; dry centrifugal polishing preferred",
+     sources: [us6367134], evidence: {page: barrel-chamfering-mlcc, quote: "[us6367134] (Murata) reports delamination and IR drop with wet (water) polishing and prefers dry."}}
+  - {id: claim.chamfering.wet_polish_tdk, type: Claim, about: mitig.chamfering.dry_polishing, grade: patent_example,
+     value_text: "green chips polished with water; Ba leaching when wet, chipping when dry",
+     sources: [jp2010283164a], evidence: {page: barrel-chamfering-mlcc, quote: "[jp2010283164a] (TDK) polishes green chips with water: it notes Ba leaching when wet and chipping when dry."}}
+
+  # --- mechanisms first declared under shared_nodes (consolidated 2026-12-08) ---
+  - {id: mech.pyrolysis_gas_pressure, type: Mechanism, label: Binder pyrolysis gas pressure (evolution faster than diffusion out), described_by: binder-burnout-debinding,
+     aliases: [{term: 열분해 가스압, lang: ko, scope: wiki}], status: provisional}
+  - {id: mech.binder_gradient_shrinkage, type: Mechanism, label: Through-thickness binder gradient shrinkage during burnout, described_by: cofiring-camber-bilayer,
+     aliases: [{term: 바인더 편석 수축, lang: ko, scope: wiki}], status: provisional}
+
 edges:
   # ---------------- where parameters live ----------------
   - {from: substep.binder_burnout.binder_burnout, rel: has_param, to: param.binder_burnout.heating_rate_low, extracted_by: manual}
@@ -550,10 +677,8 @@ edges:
   - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.grain_size, extracted_by: manual}
   - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.electrode_continuity, extracted_by: manual}
   - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.camber, extracted_by: manual}
-  - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.electrode_shrinkage_onset, extracted_by: manual}
   - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.dielectric_shrinkage_onset, extracted_by: manual}
   - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.onset_mismatch, extracted_by: manual}
-  - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.electrode_free_shrinkage, extracted_by: manual}
   - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.thickness_shrinkage, extracted_by: manual}
   - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.inplane_shrinkage, extracted_by: manual}
   - {from: substep.reoxidation.re_oxidation, rel: has_param, to: param.reoxidation.temperature, extracted_by: manual}
@@ -574,9 +699,9 @@ edges:
   - {from: param.sintering.presinter_po2, rel: measured_by, to: meas.sintering.atmosphere_po2, extracted_by: manual}
   - {from: param.reoxidation.po2, rel: measured_by, to: meas.sintering.atmosphere_po2, extracted_by: manual}
   - {from: param.sintering.linear_shrinkage, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual}
-  - {from: param.sintering.electrode_shrinkage_onset, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual}
+  - {from: param.electrode_printing.paste_shrinkage_onset_temperature, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual}
   - {from: param.sintering.dielectric_shrinkage_onset, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual}
-  - {from: param.sintering.electrode_free_shrinkage, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual}
+  - {from: param.electrode_printing.paste_linear_shrinkage, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual}
   - {from: param.sintering.electrode_continuity, rel: measured_by, to: meas.sintering.electrode_continuity_imaging, extracted_by: manual}
   - {from: param.sintering.grain_size, rel: measured_by, to: meas.sintering.grain_size_sem, extracted_by: manual}
   - {from: param.chamfering.corner_radius, rel: measured_by, to: meas.chamfering.corner_radius_xs, extracted_by: manual}
@@ -686,7 +811,7 @@ edges:
   - {from: param.sintering.electrode_continuity, rel: propagates_to, to: param.design.overlap_area, sign: "+", extracted_by: manual,
      formula: "A_eff = A · continuity factor",
      evidence: {page: ni-batio3-cosintering-interface, quote: "Loss of electrode continuity reduces the effective overlap area A in the capacitance equation"}}
-  - {from: param.sintering.electrode_shrinkage_onset, rel: propagates_to, to: param.sintering.onset_mismatch, sign: "-", extracted_by: manual,
+  - {from: param.electrode_printing.paste_shrinkage_onset_temperature, rel: propagates_to, to: param.sintering.onset_mismatch, sign: "-", extracted_by: manual,
      formula: "ΔT_onset = T_onset,BT − T_onset,Ni",
      evidence: {page: ni-batio3-cosintering-interface, quote: "The Ni onset is 450 °C below the BT onset."}}
   - {from: param.sintering.dielectric_shrinkage_onset, rel: propagates_to, to: param.sintering.onset_mismatch, sign: "+", extracted_by: manual,
@@ -790,11 +915,12 @@ edges:
   - {from: param.reoxidation.po2, rel: propagates_to, to: param.reoxidation.gb_barrier_height, sign: "+", extracted_by: manual, confidence: 0.7,
      note: "within the Ni-safe window; wiki states that refilling vacancies raises φ(0)",
      evidence: {page: re-oxidation-anneal, quote: "Filling them raises the barrier height φ(0)."}}
-  - {from: param.reoxidation.gb_barrier_height, rel: affects, to: fail.ir_degradation, sign: "-", extracted_by: manual,
+  - {from: param.reoxidation.gb_barrier_height, rel: affects, to: fail.ir_degradation, sign: "-", extracted_by: manual, confidence: 0.6,
+     note: "holds below the optimum only: oxygen-vacancy-migration and Liu 2015 put the best φ(0) at a moderate value (too high a barrier concentrates field at grain boundaries); see the contradicts pair on the φ(0) claims",
      evidence: {page: re-oxidation-anneal, quote: "the one with the better reoxidation has a higher φ(0) and slower K = K₀·exp(-E_k/kT)"}}
-  - {from: param.design.dielectric_thickness, rel: propagates_to, to: param.reoxidation.time, extracted_by: manual,
-     note: "direction not stated (O-diffusion path length; thinner layers benefit more)",
-     evidence: {page: re-oxidation-anneal, quote: "Time: minutes to a few hours depending on dielectric thickness and grain size (limited by O-diffusion path length)."}}
+  - {from: param.design.dielectric_thickness, rel: propagates_to, to: param.reoxidation.time, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "O-diffusion path length; the sign follows 'thin-layer parts have shorter diffusion paths and benefit more'",
+     evidence: {page: re-oxidation-anneal, quote: "Modern thin-layer parts (sub-2 µm dielectric) have shorter diffusion paths and benefit more."}}
   - {from: param.sintering.grain_size, rel: propagates_to, to: param.reoxidation.time, extracted_by: manual,
      note: "direction not stated",
      evidence: {page: re-oxidation-anneal, quote: "Time: minutes to a few hours depending on dielectric thickness and grain size (limited by O-diffusion path length)."}}
@@ -836,17 +962,278 @@ edges:
      evidence: {page: barrel-chamfering-mlcc, quote: "it notes Ba leaching when wet and chipping when dry"}}
   - {from: fail.chamfering.corner_chipping, rel: detected_by, to: meas.chamfering.chipping_check, extracted_by: manual}
 
+  # ================= expansion 2026-12-08: placement, measurement, equipment =================
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.total_linear_shrinkage, extracted_by: manual}
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.h2_h2o_ratio, extracted_by: manual}
+  - {from: substep.sintering.co_firing, rel: has_param, to: param.sintering.grain_growth_activation_energy, extracted_by: manual}
+  - {from: substep.chamfering.corner_rounding, rel: has_param, to: param.chamfering.barrel_speed, extracted_by: manual}
+  - {from: substep.chamfering.corner_rounding, rel: has_param, to: param.chamfering.prepolish_acceleration, extracted_by: manual}
+  - {from: substep.chamfering.corner_rounding, rel: has_param, to: param.chamfering.main_polish_acceleration, extracted_by: manual}
+  - {from: param.sintering.relative_density, rel: measured_by, to: meas.sintering.archimedes_density, extracted_by: manual}
+  - {from: param.sintering.relative_density, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual,
+     note: "MSC procedure: ρ(t) curves from dilatometer runs"}
+  - {from: param.sintering.thickness_shrinkage, rel: measured_by, to: meas.sintering.insitu_nano_ct, extracted_by: manual}
+  - {from: param.sintering.inplane_shrinkage, rel: measured_by, to: meas.sintering.insitu_nano_ct, extracted_by: manual}
+  - {from: param.binder_burnout.shrinkage, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual}
+  - {from: param.sintering.total_linear_shrinkage, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual}
+  - {from: param.sintering.onset_mismatch, rel: measured_by, to: meas.sintering.dilatometry, extracted_by: manual,
+     note: "difference of the two free-body dilatometry onsets"}
+  - {from: param.binder_burnout.atmosphere_po2, rel: measured_by, to: meas.sintering.atmosphere_po2, extracted_by: manual}
+  - {from: param.binder_burnout.o2_concentration, rel: measured_by, to: meas.sintering.inlet_gas_mfc, extracted_by: manual}
+  - {from: param.sintering.h2_concentration, rel: measured_by, to: meas.sintering.inlet_gas_mfc, extracted_by: manual}
+  - {from: param.sintering.h2_h2o_ratio, rel: measured_by, to: meas.sintering.inlet_gas_mfc, extracted_by: manual}
+  - {from: param.electrode_printing.paste_shrinkage_onset_temperature, rel: measured_by, to: meas.electrode_printing.free_pellet_shrinkage, extracted_by: manual}
+  - {from: param.electrode_printing.paste_linear_shrinkage, rel: measured_by, to: meas.electrode_printing.free_pellet_shrinkage, extracted_by: manual}
+  - {from: meas.sintering.inlet_gas_mfc, rel: uses_equipment, to: equip.sintering.gas_mfc, extracted_by: manual}
+  - {from: substep.sintering.co_firing, rel: uses_equipment, to: equip.sintering.roller_hearth_kiln, extracted_by: manual}
+  - {from: substep.chamfering.separation_wash_dry, rel: uses_equipment, to: equip.chamfering.centrifugal_dryer, extracted_by: manual}
+
+  # ================= expansion: binder burnout =================
+  - {from: param.binder_burnout.o2_concentration, rel: propagates_to, to: param.binder_burnout.atmosphere_po2, sign: "+", formula: "PO2 ≈ x_O2 · P_total", extracted_by: manual,
+     evidence: {page: bme-sintering-atmosphere, quote: "At 1 atm total pressure, 1 vol % O₂ is a PO₂ of 10⁻² atm"}}
+  - {from: param.binder_burnout.atmosphere_po2, rel: can_induce, to: fail.binder_burnout.ni_oxidation, extracted_by: manual, note: "PO2 too high",
+     evidence: {page: binder-burnout-debinding, quote: "Ni oxidation (NiO scale) | raised ESR, capacitance drop | atmosphere too oxidizing or held at 400–600 °C too long"}}
+  - {from: param.binder_burnout.atmosphere_po2, rel: can_induce, to: fail.binder_burnout.residual_carbon, extracted_by: manual, note: "PO2 too low",
+     evidence: {page: binder-burnout-debinding, quote: "Residual carbon (black core) | discolored dielectric center, raised DF | atmosphere too reducing or heating too fast"}}
+  - {from: param.binder_burnout.atmosphere_po2, rel: propagates_to, to: param.binder_burnout.binder_removal_fraction, sign: "+", extracted_by: manual, confidence: 0.8,
+     note: "inert → incomplete, mildly oxidizing → 74 %, air → cleanest",
+     evidence: {page: binder-burnout-debinding, quote: "Air: cleanest binder removal but oxidizes Ni"}}
+  - {from: param.binder_burnout.o2_concentration, rel: propagates_to, to: param.binder_burnout.binder_removal_fraction, sign: "+", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "Pure inert (Ar / N₂): binder pyrolysis is incomplete; leaves residual carbon"}}
+  - {from: param.binder_burnout.binder_removal_fraction, rel: propagates_to, to: param.binder_burnout.residual_carbon, sign: "-", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "binder pyrolysis is incomplete; leaves residual carbon"}}
+  - {from: param.binder_burnout.binder_removal_fraction, rel: affects, to: fail.ir_degradation, sign: "-", extracted_by: manual, confidence: 0.7,
+     note: "via the defect density r of the BME reliability factor",
+     evidence: {page: binder-burnout-debinding, quote: "Recipes that under-debind: higher r → worse reliability at fixed nominal layer thickness."}}
+  - {from: param.binder_burnout.end_temperature, rel: propagates_to, to: param.binder_burnout.binder_removal_fraction, sign: "+", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "temperature high enough to thermally decompose residues without exceeding Ni oxidation onset"}}
+  - {from: param.binder_burnout.end_temperature, rel: can_induce, to: fail.binder_burnout.ni_oxidation, extracted_by: manual, note: "end temperature above the Ni oxidation onset",
+     evidence: {page: binder-burnout-debinding, quote: "temperature high enough to thermally decompose residues without exceeding Ni oxidation onset"}}
+  - {from: param.binder_burnout.heating_rate_final, rel: can_induce, to: fail.binder_burnout.crack, extracted_by: manual,
+     note: "profile Stage 1 is the whole 200 → 600 °C burnout segment",
+     evidence: {page: sintering-profile-mlcc, quote: "Stage 1 must be slow enough for clean binder removal without cracking"}}
+  - {from: param.binder_burnout.heating_rate_final, rel: can_induce, to: fail.binder_burnout.residual_carbon, extracted_by: manual, confidence: 0.7,
+     note: "the defect table does not name the segment",
+     evidence: {page: binder-burnout-debinding, quote: "Residual carbon (black core) | discolored dielectric center, raised DF | atmosphere too reducing or heating too fast"}}
+  - {from: param.binder_burnout.heating_rate_low, rel: can_induce, to: fail.binder_burnout.bloating, extracted_by: manual, confidence: 0.6,
+     note: "the max safe rate is stated for burnout in general; most gas evolves above 200 °C",
+     evidence: {page: binder-burnout-debinding, quote: "The diffusion-limited regime sets the maximum safe heating rate."}}
+  - {from: param.binder_burnout.heating_rate_main, rel: affects, to: mech.pyrolysis_gas_pressure, sign: "+", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "the danger zone where most of the binder volatilizes; slow rate gives diffusion time."}}
+  - {from: mech.pyrolysis_gas_pressure, rel: causes, to: fail.binder_burnout.bloating, extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "If gas evolves faster than it can diffuse out → bubbles → bloating → cracks."}}
+  - {from: mech.pyrolysis_gas_pressure, rel: causes, to: fail.binder_burnout.crack, extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "| Through-thickness crack | parallel-plate crack | thermal gradient + binder gas pressure mismatch |"}}
+  - {from: mech.thermal_gradient_stress, rel: causes, to: fail.binder_burnout.crack, extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "| Through-thickness crack | parallel-plate crack | thermal gradient + binder gas pressure mismatch |"}}
+  - {from: mech.pyrolysis_gas_pressure, rel: causes, to: fail.binder_burnout.delamination, extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "shear stress from gas evolution at the Ni/dielectric interface"}}
+  - {from: param.slurry.binder_content, rel: can_induce, to: fail.binder_burnout.residual_carbon, extracted_by: manual,
+     evidence: {page: slurry-preparation-mlcc, quote: "| Too much PVB | Incomplete debinding, residual carbon"}}
+  - {from: param.slurry.binder_content, rel: propagates_to, to: param.binder_burnout.binder_removal_fraction, sign: "-", extracted_by: manual, confidence: 0.8,
+     evidence: {page: slurry-preparation-mlcc, quote: "| Too much PVB | Incomplete debinding, residual carbon"}}
+  - {from: fail.binder_burnout.ni_oxidation, rel: affects, to: prop.esr, sign: "+", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "Ni oxidation (NiO scale) | raised ESR, capacitance drop"}}
+  - {from: fail.binder_burnout.ni_oxidation, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "Ni oxidation (NiO scale) | raised ESR, capacitance drop"}}
+  - {from: fail.binder_burnout.residual_carbon, rel: affects, to: prop.dissipation_factor, sign: "+", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "Residual carbon (black core) | discolored dielectric center, raised DF"}}
+  - {from: fail.binder_burnout.bloating, rel: detected_by, to: meas.test.visual_aoi, extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "| Bloating / blistering | bumps on chip surface |"}}
+  - {from: fail.binder_burnout.crack, rel: detected_by, to: test.xray_ct, extracted_by: manual,
+     evidence: {page: mlcc-failure-analysis-techniques, quote: "X-ray/CT for open cracks/voids/registration"}}
+  - {from: mech.binder_gradient_shrinkage, rel: causes, to: fail.sintering.camber_warpage, extracted_by: manual,
+     evidence: {page: cofiring-camber-bilayer, quote: "inhomogeneous binder distribution through the tape thickness"}}
+
+  # ================= expansion: total shrinkage budget =================
+  - {from: param.binder_burnout.shrinkage, rel: propagates_to, to: param.sintering.total_linear_shrinkage, sign: "+", formula: "s_total ≈ s_drying + s_burnout + s_sinter", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "Total green-to-fired linear shrinkage is roughly additive across the three stages:"}}
+  - {from: param.tape_casting.drying_shrinkage, rel: propagates_to, to: param.sintering.total_linear_shrinkage, sign: "+", formula: "s_total ≈ s_drying + s_burnout + s_sinter", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "Total green-to-fired linear shrinkage is roughly additive across the three stages:"}}
+  - {from: param.sintering.linear_shrinkage, rel: propagates_to, to: param.sintering.total_linear_shrinkage, sign: "+", formula: "s_total ≈ s_drying + s_burnout + s_sinter", extracted_by: manual,
+     evidence: {page: binder-burnout-debinding, quote: "Total green-to-fired linear shrinkage is roughly additive across the three stages:"}}
+  - {from: param.sintering.relative_density, rel: propagates_to, to: param.sintering.linear_shrinkage, sign: "+", formula: "s_sinter = 1 − (ρg/ρf)^(1/3)", extracted_by: manual,
+     evidence: {page: green-density-vs-shrinkage, quote: "the total linear shrinkage required is fixed by the gap between the green density and the final density"}}
+  - {from: param.sintering.total_linear_shrinkage, rel: propagates_to, to: param.design.chip_length, sign: "-", extracted_by: manual,
+     note: "budget statement; when chips are cut after drying, only burnout + sintering act on the cut length",
+     evidence: {page: binder-burnout-debinding, quote: "Total green-to-fired shrinkage (drying + burnout + sintering) is what the simulator's case-size and layer-count budget must use"}}
+  - {from: param.sintering.total_linear_shrinkage, rel: propagates_to, to: param.design.chip_width, sign: "-", extracted_by: manual,
+     note: "budget statement; when chips are cut after drying, only burnout + sintering act on the cut width",
+     evidence: {page: binder-burnout-debinding, quote: "Total green-to-fired shrinkage (drying + burnout + sintering) is what the simulator's case-size and layer-count budget must use"}}
+  - {from: param.sintering.total_linear_shrinkage, rel: propagates_to, to: param.design.chip_thickness, sign: "-", extracted_by: manual,
+     note: "budget statement; thickness also carries the constrained-sintering z enhancement",
+     evidence: {page: binder-burnout-debinding, quote: "Total green-to-fired shrinkage (drying + burnout + sintering) is what the simulator's case-size and layer-count budget must use"}}
+
+  # ================= expansion: sintering profile, atmosphere, microstructure =================
+  - {from: param.sintering.presinter_heating_rate, rel: propagates_to, to: param.sintering.electrode_continuity, sign: "+", extracted_by: manual,
+     evidence: {page: sintering-profile-mlcc, quote: "Stages 2–3 must be fast through the electrode-instability window"}}
+  - {from: param.sintering.peak_approach_heating_rate, rel: affects, to: mech.interfacial_liquid_alloy, sign: "-", extracted_by: manual,
+     evidence: {page: sintering-profile-mlcc, quote: "Kinetically suppresses interfacial liquid formation"}}
+  - {from: param.sintering.peak_temperature, rel: affects, to: mech.interfacial_liquid_alloy, sign: "+", extracted_by: manual,
+     evidence: {page: sintering-profile-mlcc, quote: "More interfacial liquid alloy formation → worse electrode continuity"}}
+  - {from: param.sintering.peak_temperature, rel: can_induce, to: fail.sintering.electrode_discontinuity, extracted_by: manual,
+     evidence: {page: sintering-profile-mlcc, quote: "Higher Ni-electrode grain coarsening → break-up risk"}}
+  - {from: param.sintering.peak_temperature, rel: propagates_to, to: param.dielectric.oxygen_vacancy_concentration, sign: "+", extracted_by: manual,
+     evidence: {page: sintering-profile-mlcc, quote: "More oxygen vacancy formation → more reoxidation needed"}}
+  - {from: param.sintering.peak_temperature, rel: propagates_to, to: param.reoxidation.time, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "'more reoxidation needed' read as a longer or stronger anneal",
+     evidence: {page: sintering-profile-mlcc, quote: "More oxygen vacancy formation → more reoxidation needed"}}
+  - {from: mech.interfacial_liquid_alloy, rel: causes, to: mech.rayleigh_plateau_instability, extracted_by: manual,
+     evidence: {page: ni-batio3-cosintering-interface, quote: "Accelerates Ni grain coarsening + Rayleigh-instability driven break-up of the Ni layer"}}
+  - {from: mitig.sintering.fast_heating, rel: affects, to: mech.interfacial_liquid_alloy, sign: "-", extracted_by: manual,
+     evidence: {page: ni-batio3-cosintering-interface, quote: "kinetically suppresses the interfacial liquid film formation."}}
+  - {from: mitig.sintering.multistage_hold, rel: affects, to: mech.interfacial_liquid_alloy, sign: "-", extracted_by: manual,
+     evidence: {page: ni-batio3-cosintering-interface, quote: "lets the (Ni, Ba, Ti) liquid drain off before reaching peak T"}}
+  - {from: mitig.cr_doped_ni_electrode, rel: affects, to: mech.interfacial_liquid_alloy, sign: "-", extracted_by: manual,
+     evidence: {page: ni-batio3-cosintering-interface, quote: "chemically suppresses the (Ni, Ba, Ti) alloy layer"}}
+  - {from: mech.constrained_sintering_stress, rel: causes, to: fail.sintering.electrode_discontinuity, extracted_by: manual,
+     evidence: {page: constrained-sintering-mlcc, quote: "driven partly by in-plane tension on the Ni layer"}}
+  - {from: param.sintering.onset_mismatch, rel: affects, to: mech.constrained_sintering_stress, sign: "+", extracted_by: manual,
+     evidence: {page: ni-batio3-cosintering-interface, quote: "Mismatch → in-plane tensile stress on the Ni at intermediate T"}}
+  - {from: param.electrode_printing.paste_linear_shrinkage, rel: affects, to: mech.constrained_sintering_stress, sign: "+", extracted_by: manual,
+     evidence: {page: ni-batio3-cosintering-interface, quote: "Pure Ni paste shrinks ~25–35 % linearly between 600 and 1100 °C while the BT skeleton is still rigid"}}
+  - {from: param.electrode_printing.paste_shrinkage_onset_temperature, rel: propagates_to, to: param.sintering.onset_mismatch, sign: "-", formula: "ΔT_onset = T_onset,BT − T_onset,Ni", extracted_by: manual,
+     note: "links the paste-recipe chain to the mismatch (sintering-area onset id merged into this paste id 2026-12-08)",
+     evidence: {page: ni-batio3-cosintering-interface, quote: "The Ni onset is 450 °C below the BT onset."}}
+  - {from: param.design.electrode_coverage_fraction, rel: propagates_to, to: param.sintering.inplane_shrinkage, sign: "-", extracted_by: manual, confidence: 0.8,
+     note: "the uncovered margin shrinks closer to free sintering",
+     evidence: {page: dielectric-shrinkage-in-mlcc-stack, quote: "its lateral shrinkage is much closer to the free-sintering value"}}
+  - {from: param.design.electrode_dielectric_ratio, rel: propagates_to, to: param.sintering.inplane_shrinkage, sign: "-", extracted_by: manual,
+     evidence: {page: dielectric-shrinkage-in-mlcc-stack, quote: "Ni constraints dominate; BT lateral shrinkage strongly suppressed."}}
+  - {from: param.sintering.relative_density, rel: affects, to: prop.leakage_current, sign: "-", extracted_by: manual,
+     evidence: {page: sintering-profile-mlcc, quote: "residual porosity → mechanical weakness, lower BDV, higher leakage."}}
+  - {from: param.sintering.tss_first_temperature, rel: propagates_to, to: param.sintering.relative_density, sign: "+", extracted_by: manual,
+     evidence: {page: two-step-sintering, quote: "T1 must be high enough to reach closed-pore density but not so high that grains coarsen excessively during the brief hold."}}
+  - {from: param.sintering.tss_first_temperature, rel: propagates_to, to: param.sintering.grain_size, sign: "+", extracted_by: manual,
+     evidence: {page: two-step-sintering, quote: "T1 must be high enough to reach closed-pore density but not so high that grains coarsen excessively during the brief hold."}}
+  - {from: param.sintering.tss_second_hold_time, rel: propagates_to, to: param.sintering.relative_density, sign: "+", extracted_by: manual,
+     note: "grain size stays frozen at the right T2",
+     evidence: {page: two-step-sintering, quote: "hold for 0–20 h (final density → 96+%, grain size frozen)"}}
+  - {from: param.sintering.tss_second_hold_time, rel: propagates_to, to: param.sintering.total_cycle_time, sign: "+", extracted_by: manual,
+     evidence: {page: two-step-sintering, quote: "Total cycle time longer than single-step (2–20 h second-step hold)."}}
+  - {from: param.sintering.soak_time, rel: propagates_to, to: param.sintering.total_cycle_time, sign: "+", formula: "t_cycle = Σ segment durations", extracted_by: manual,
+     note: "definitional: the profile's segment durations add up to the cycle time",
+     evidence: {page: sintering-profile-mlcc, quote: "Total cycle time: 6–18 hours."}}
+  - {from: param.binder_burnout.segment_time, rel: propagates_to, to: param.sintering.total_cycle_time, sign: "+", formula: "t_cycle = Σ segment durations", extracted_by: manual,
+     note: "definitional: burnout is Stage 1 of the firing cycle",
+     evidence: {page: sintering-profile-mlcc, quote: "Total cycle time: 6–18 hours."}}
+  - {from: param.reoxidation.time, rel: propagates_to, to: param.sintering.total_cycle_time, sign: "+", formula: "t_cycle = Σ segment durations", extracted_by: manual,
+     note: "definitional: re-oxidation is Stage 6 of the firing cycle",
+     evidence: {page: sintering-profile-mlcc, quote: "Total cycle time: 6–18 hours."}}
+  - {from: param.sintering.peak_po2, rel: propagates_to, to: param.sintering.relative_density, sign: "-", extracted_by: manual, confidence: 0.7,
+     note: "stated as reducing vs air firing, not as a PO2 slope",
+     evidence: {page: sintering-kinetics-batio3, quote: "BaTiO₃ grain growth and densification are both accelerated under reducing atmosphere compared to air firing."}}
+  - {from: param.sintering.h2_concentration, rel: propagates_to, to: param.sintering.peak_po2, sign: "-", extracted_by: manual, confidence: 0.8,
+     note: "more H2 relative to H2O lowers the equilibrium PO2",
+     evidence: {page: bme-sintering-atmosphere, quote: "sometimes with H₂O vapor for finer PO₂ buffering via the H₂/H₂O equilibrium"}}
+  - {from: param.sintering.h2_h2o_ratio, rel: propagates_to, to: param.sintering.peak_po2, sign: "-", extracted_by: manual,
+     evidence: {page: bme-sintering-atmosphere, quote: "sometimes with H₂O vapor for finer PO₂ buffering via the H₂/H₂O equilibrium"}}
+  - {from: param.sintering.presinter_po2, rel: can_induce, to: fail.sintering.ni_oxidation, extracted_by: manual, confidence: 0.6, note: "PO2 too high; window stated for peak T",
+     evidence: {page: bme-sintering-atmosphere, quote: "The PO₂ window where Ni stays metallic AND BaTiO₃ doesn't over-reduce is narrow and temperature-dependent."}}
+  - {from: param.sintering.presinter_po2, rel: can_induce, to: fail.sintering.dielectric_reduction, extracted_by: manual, confidence: 0.6, note: "PO2 too low; window stated for peak T",
+     evidence: {page: bme-sintering-atmosphere, quote: "The PO₂ window where Ni stays metallic AND BaTiO₃ doesn't over-reduce is narrow and temperature-dependent."}}
+
+  # ================= expansion: sintering defects -> properties and field failures =================
+  - {from: fail.sintering.ni_oxidation, rel: affects, to: prop.esr, sign: "+", extracted_by: manual,
+     note: "electrode resistance up",
+     evidence: {page: bme-sintering-atmosphere, quote: "oxidize to NiO → electrode resistance up, capacitance drop, eventual delamination."}}
+  - {from: fail.sintering.ni_oxidation, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     evidence: {page: bme-sintering-atmosphere, quote: "oxidize to NiO → electrode resistance up, capacitance drop, eventual delamination."}}
+  - {from: fail.sintering.ni_oxidation, rel: affects, to: mech.zener_pinning, sign: "+", extracted_by: manual,
+     note: "NiO above its ~0.13 wt% solubility precipitates at GBs",
+     evidence: {page: ni-batio3-cosintering-interface, quote: "Above this limit, NiO precipitates at GBs → Zener pinning of GB motion → finer BaTiO₃ grains."}}
+  - {from: fail.sintering.delamination, rel: can_induce, to: fail.short_circuit, extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "propagate into a crack under thermal cycling or bias, ending as an IR drop or short"}}
+  - {from: fail.sintering.delamination, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "It also reduces the active interface area (a capacitance / overlap loss)"}}
+  - {from: fail.sintering.delamination, rel: can_induce, to: fail.termination_separation, extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "can disconnect electrodes from the termination"}}
+  - {from: fail.sintering.delamination, rel: detected_by, to: test.xray_ct, extracted_by: manual, note: "open delaminations only; tight ones need C-SAM",
+     evidence: {page: mlcc-delamination, quote: "Open enough → visible by X-ray/CT (density contrast)"}}
+  - {from: fail.sintering.firing_crack, rel: can_induce, to: fail.short_circuit, extracted_by: manual,
+     evidence: {page: failure-modes-mlcc, quote: "a crack can be latent and surface as a short or open later under thermal cycling"}}
+  - {from: fail.sintering.firing_crack, rel: can_induce, to: fail.open, extracted_by: manual,
+     evidence: {page: failure-modes-mlcc, quote: "a crack can be latent and surface as a short or open later under thermal cycling"}}
+  - {from: fail.sintering.internal_void, rel: detected_by, to: test.xray_ct, extracted_by: manual,
+     evidence: {page: mlcc-failure-analysis-techniques, quote: "X-ray/CT for open cracks/voids/registration"}}
+  - {from: param.tape_casting.green_density, rel: can_induce, to: fail.sintering.delamination, extracted_by: manual, note: "low green density",
+     evidence: {page: mlcc-delamination, quote: "Poor green lamination / low green density"}}
+  - {from: param.design.electrode_thickness_green, rel: affects, to: fail.sintering.delamination, sign: "+", extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "Thicker electrodes and thinner dielectric layers raise the constraint mismatch, so aggressive thin-layer designs are more delamination-prone."}}
+  - {from: param.design.dielectric_thickness, rel: affects, to: fail.sintering.delamination, sign: "-", extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "Thicker electrodes and thinner dielectric layers raise the constraint mismatch, so aggressive thin-layer designs are more delamination-prone."}}
+  - {from: mech.constrained_sintering_stress, rel: causes, to: fail.sintering.channel_crack, extracted_by: manual,
+     evidence: {page: cofiring-camber-bilayer, quote: "At 840-900 °C, FT shrinks alone → FT is in tensile stress → channel cracks."}}
+  - {from: fail.sintering.channel_crack, rel: broader, to: fail.crack, extracted_by: manual}
+  - {from: mech.constrained_sintering_stress, rel: causes, to: fail.sintering.internal_void, extracted_by: manual, confidence: 0.8,
+     note: "cavitation in the layer under tension; LTCC DT/FT data",
+     evidence: {page: cofiring-camber-bilayer, quote: "DT is in tensile stress, cavitation forms (2 vol% pores)"}}
+  - {from: fail.sintering.camber_warpage, rel: mitigated_by, to: mitig.sintering.pressure_assisted, extracted_by: manual,
+     evidence: {page: cofiring-camber-bilayer, quote: "expensive, but eliminates the camber problem entirely"}}
+  - {from: fail.sintering.camber_warpage, rel: mitigated_by, to: mitig.sintering.sacrificial_constraint_layer, extracted_by: manual,
+     evidence: {page: cofiring-camber-bilayer, quote: "Constrained sintering with sacrificial layers: force lateral shrinkage to zero from outside"}}
+  - {from: mitig.glass_sintering_aid, rel: affects, to: prop.dissipation_factor, sign: "+", extracted_by: manual,
+     evidence: {page: sintering-aids-glass, quote: "glass contributes additional dielectric loss; tan δ rises."}}
+  - {from: mitig.glass_sintering_aid, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     note: "through the εr penalty of the glass phase",
+     evidence: {page: sintering-aids-glass, quote: "Even 5 vol% glass reduces ceramic εr by ~10–20 %."}}
+
+  # ================= expansion: re-oxidation =================
+  - {from: mitig.reoxidation.vacancy_refill_anneal, rel: affects, to: mech.oxygen_vacancy_migration, sign: "-", extracted_by: manual,
+     evidence: {page: re-oxidation-anneal, quote: "Slows the oxygen-vacancy-migration electromigration by reducing the carrier (vacancy) concentration."}}
+  - {from: mitig.reoxidation.vacancy_refill_anneal, rel: affects, to: prop.insulation_resistance, sign: "+", extracted_by: manual,
+     evidence: {page: re-oxidation-anneal, quote: "Improves IR by 1–3 orders of magnitude vs an as-fired-only part."}}
+  - {from: param.reoxidation.po2, rel: propagates_to, to: param.dielectric.oxygen_vacancy_concentration, sign: "-", extracted_by: manual, confidence: 0.7,
+     note: "within the Ni-safe window",
+     evidence: {page: re-oxidation-anneal, quote: "enough oxygen activity to react with O vacancies, not enough to oxidize Ni metal."}}
+  - {from: param.reoxidation.time, rel: propagates_to, to: param.dielectric.oxygen_vacancy_concentration, sign: "-", extracted_by: manual, confidence: 0.6,
+     note: "refill is O-diffusion-limited; longer anneal penetrates deeper",
+     evidence: {page: re-oxidation-anneal, quote: "Cannot fill all vacancies: penetration is O-diffusion-limited."}}
+  - {from: param.reoxidation.gb_barrier_height, rel: affects, to: prop.leakage_current, sign: "-", extracted_by: manual,
+     evidence: {page: oxygen-vacancy-migration, quote: "too low φ(0) → too much electronic leakage"}}
+  - {from: param.reoxidation.gb_barrier_height, rel: propagates_to, to: param.reliability.barrier_decay_rate, sign: "-", extracted_by: manual,
+     note: "contested: oxygen-vacancy-migration says too high φ(0) speeds electromigration (see contradicts below)",
+     evidence: {page: re-oxidation-anneal, quote: "has a higher φ(0) and slower K = K₀·exp(-E_k/kT)"}}
+  - {from: claim.reoxidation.barrier_optimum_moderate, rel: contradicts, to: claim.reoxidation.barrier_higher_better, extracted_by: manual,
+     note: "re-oxidation-anneal treats a higher φ(0) as monotonically better; oxygen-vacancy-migration puts the optimum at a moderate φ(0)"}
+  - {from: fail.reoxidation.over_oxidation, rel: affects, to: prop.esr, sign: "+", extracted_by: manual,
+     evidence: {page: re-oxidation-anneal, quote: "Ni inner electrode partially oxidizes → ESR rises, capacitance drops"}}
+  - {from: fail.reoxidation.over_oxidation, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     evidence: {page: re-oxidation-anneal, quote: "Ni inner electrode partially oxidizes → ESR rises, capacitance drops"}}
+  - {from: fail.reoxidation.under_oxidation, rel: affects, to: prop.dc_bias_aging_drift, sign: "+", extracted_by: manual,
+     evidence: {page: re-oxidation-anneal, quote: "residual V_O too high → IR scatter, accelerated DC-bias aging."}}
+  - {from: fail.reoxidation.nonuniform_anneal, rel: mitigated_by, to: mitig.sintering.closed_loop_po2_control, extracted_by: manual, confidence: 0.6,
+     note: "the closed loop is stated for the hot zone; the re-ox zone is part of the same kiln in many lines",
+     evidence: {page: bme-sintering-atmosphere, quote: "hold PO₂ to ± 0.1 decade across the hot zone"}}
+
+  # ================= expansion: chamfering =================
+  - {from: param.chamfering.corner_radius, rel: affects, to: fail.chamfering.corner_chipping, sign: "-", extracted_by: manual,
+     evidence: {page: barrel-chamfering-mlcc, quote: "Sharp corners chip or crack when bodies collide in later handling"}}
+  - {from: substep.chamfering.corner_rounding, rel: can_induce, to: fail.chamfering.ba_leaching, extracted_by: manual, note: "wet polishing",
+     evidence: {page: barrel-chamfering-mlcc, quote: "it notes Ba leaching when wet and chipping when dry"}}
+  - {from: fail.chamfering.ba_leaching, rel: mitigated_by, to: mitig.chamfering.dry_polishing, extracted_by: manual,
+     evidence: {page: barrel-chamfering-mlcc, quote: "it notes Ba leaching when wet and chipping when dry"}}
+  - {from: substep.chamfering.corner_rounding, rel: can_induce, to: fail.chamfering.side_margin_wear, extracted_by: manual,
+     evidence: {page: barrel-chamfering-mlcc, quote: "side margins wear at the corners"}}
+  - {from: fail.cutting.low_density_side_margin, rel: can_induce, to: fail.chamfering.side_margin_peel, extracted_by: manual,
+     evidence: {page: barrel-chamfering-mlcc, quote: "Before sintering, an attached side margin is less dense than the body."}}
+  - {from: claim.chamfering.wet_polish_murata, rel: contradicts, to: claim.chamfering.wet_polish_tdk, extracted_by: manual,
+     note: "wiki Contradiction callout 'wet vs dry polishing'; the sources do not settle which is standard"}
+  - {from: claim.sintering.approach_rate_polotai_best, rel: contradicts, to: claim.sintering.approach_rate_polotai_range, extracted_by: manual,
+     note: "same page: best rate 60 °C/min = 3600 °C/h lay outside the stated 200–3000 °C/h tested range; resolved 2026-12-08, 3600 °C/h belongs to Yoon et al."}
+
 gaps:
-  - "Polotai heating-rate study: sintering-profile-mlcc says rates of 200-3000 °C/h were tested but names 60 °C/min (3600 °C/h) as the best rate; claims approach_rate_polotai_range and approach_rate_polotai_best are inconsistent; check the paper before adding a contradicts edge."
-  - "Ramp/cooling rates need unit °C/min in schema/node_types.yaml units (not present on 2026-12-08); the centrifugal barrel G level (0.3-1.0 G then 1.5-6.0 G [us9687954], 3-25 G [jp2010283164a]) and barrel speed (78 rpm) need units G and rpm, so no ParameterDefs were made for them."
-  - "Ni oxidation (burnout, sintering, re-ox over-oxidation) raises ESR and lowers capacitance; FailureMode -> Property is not an allowed relation, so these effects are not edges. A param for NiO fraction would carry them."
-  - "Under-reoxidation accelerates DC-bias aging (re-oxidation-anneal); no generic DC-bias-aging failure node exists yet."
-  - "Firing cracks and delamination can surface later as shorts (failure-modes-mlcc); no generic short / crack failure node exists to link to."
-  - "In-plane shrinkage sets the fired overlap area A (constrained-sintering-mlcc: A and N are set post-sintering), but the wiki gives no direction; edge not added."
-  - "Glass aids lower εr (5 vol% glass: 10-20 % εr loss) and raise DF (sintering-aids-glass); the glass-content parameter belongs to the slurry/powder area."
-  - "Ni particle size lowers the Ni shrinkage onset (~450 °C for 0.2 µm Ni) and Ni green density changes discontinuity (DEM D0 0.40-0.60); both are paste parameters owned by the electrode-printing area."
-  - "Rare-earth doping and Mg co-doping mitigate grain growth and V_O migration (grain-growth-dopant-pinning, bme-vs-pme); powder/dopant area."
-  - "Re-oxidation slows oxygen-vacancy migration (re-oxidation-anneal); no relation type links a Mitigation to a Mechanism."
-  - "Lamination pressure raises green density (green-density-vs-shrinkage, 2.17 -> 2.25 g/cm³); lamination area."
-  - "Wet vs dry barrel polishing is contested ([us6367134] dry preferred; [jp2010283164a] wet with Ba leaching; [us11978592] water wash); chip state (green vs fired) at chamfering is also unresolved."
-  - "BaTiO3 grain-growth activation energy (119-172 kJ/mol, sintering-kinetics-batio3) has no unit kJ/mol in the schema and no obvious owner node."
+  - "Polotai heating-rate study (sintering-profile-mlcc): the best rate 60 °C/min (3600 °C/h) lies outside the stated 200-3000 °C/h tested range; encoded as a contradicts edge between the two claims. Resolved 2026-12-08: per the Yan 2013 thesis the 3600 °C/h, 93 % connectivity result is Yoon et al.; the wiki is corrected and Polotai's own best rate is still unchecked (paper behind a bot check)."
+  - "Centrifugal barrel acceleration in G (0.3-1.0 G then 1.5-6.0 G [us9687954], 3-25 G [jp2010283164a]) is stored with unit 1 because G is not in the schema unit list."
+  - "Activation energies are given in kJ/mol (no such unit in the schema); the grain-growth value is stored in eV (1 eV = 96.49 kJ/mol). PVB pyrolysis E_a (150-250 kJ/mol) and MSC Q (350-500 kJ/mol) stay as value_text claims on their models."
+  - "Burnout PO2 inconsistency (bme-sintering-atmosphere): 'Ar + 1 vol % O2' is listed as ~1e-4 atm, but 1 vol% O2 at 1 atm total is 1e-2 atm. Resolved 2026-12-08: wiki corrected to 1e-2 atm and the claim updated."
+  - "Glass aids: their DF and εr penalties are now edges from mitig.glass_sintering_aid; a glass-content ParameterDef (powder/slurry area) still does not exist, so content-dependent slopes are not encoded."
+  - "Lamination pressure raises green density (green-density-vs-shrinkage, 2.17 -> 2.25 g/cm³): press_pressure -> tape_casting.green_density belongs to the lamination area and is not in the graph yet."
+  - "Wet vs dry barrel polishing: encoded as claims wet_polish_murata / wet_polish_tdk with contradicts. Chip state at chamfering (green vs fired) is unresolved and has no node."
+  - "No direction stated for media size, media/size ratio, media/chip mass ratio, barrel speed or G level vs corner radius or chipping; these setpoints stay isolated."
+  - "No direction stated for re-oxidation temperature or the final cooling rate (1000 °C -> RT); both stay isolated. Burnout heating rate below 200 °C has only a generic 'maximum safe heating rate' statement (confidence 0.6)."
+  - "Furnace setpoints (heating rates, hold temperatures, times) have no measurement method named in the wiki (no thermocouple / profiler); they stay unmeasured. Fired-ceramic c/a has only a powder XRD method (meas.powder.xrd_c_a)."
+  - "Camber: no measurement method in the wiki; the Jean-Chang inverse dependence on bilayer thickness is not encoded (no bilayer-thickness parameter)."
+  - "Multi-stage sintering attribution: sintering-profile-mlcc cites Polotai et al. (JACerS 2007) while ni-batio3-cosintering-interface cites 'Yan et al.' for the same title."
+  - "Two-step sintering T1 hold (~minutes) has no parameter; slow cooling for tetragonal domain formation (Stage 5) has no domain-related parameter to link to."
+  - "Two-step sintering's mechanism (surface vs GB diffusion activation energies) has no node: causes cannot target a ParameterDef (grain size)."

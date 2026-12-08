@@ -2,7 +2,7 @@
 title: MLCC Sintering Profile (Heating Rate, Peak, Multi-Stage)
 type: concept
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-08
 status: complete
 importance: medium
 sources:
@@ -40,8 +40,11 @@ Polotai *et al.* (JACerS 2007, "Utilization of Multiple-Stage Sintering to Contr
 |---|---|---|
 | Low (200 °C/h ≈ 3.3 °C/min) | **Poor** (extensive break-up) | Long dwell in the 1000–1100 °C window where the [[ni-batio3-cosintering-interface\|(Ni,Ba,Ti) liquid alloy]] forms — Rayleigh-Plateau instability has time to play out |
 | Medium (10–30 °C/min) | Moderate | |
-| **Fast (60 °C/min)** | **Best** at 1250 °C peak — sweet spot in their study | Kinetically suppresses interfacial liquid formation |
+| **Fast (≈ 50–60 °C/min)** | **Best** at 1250 °C peak | Kinetically suppresses interfacial liquid formation |
 | Very fast (>100 °C/min) | Risk of cracking from thermal-shock stress | Thermal expansion not uniform across chip |
+
+> [!warning] Correction (2026-12-08)
+> This table gave the best rate as 60 °C/min (3600 °C/h), which is above the 200–3000 °C/h range stated for the study (3000 °C/h = 50 °C/min). The 3600 °C/h figure, with 93 % electrode connectivity, is attributed to Yoon et al. in the Yan 2013 thesis ([[yan-thesis-2013-mlcc-sintering-nanotomography]]), not to Polotai. Polotai's own best rate is not confirmed here; the paper was not available.
 
 **The standard "fast heating rate" prescription** in modern BME MLCC literature is ~30–60 °C/min through the danger zone (1000–1250 °C), achieved by short, dense, high-velocity pusher-furnace zones.
 

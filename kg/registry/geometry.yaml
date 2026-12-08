@@ -1,0 +1,107 @@
+# Green-to-fired geometry: how firing shrinkage maps green (pre-sinter) dimensions onto the fired
+# chip length, width, thickness, margins and overlap. Added 2026-12-08 because the topic files had
+# shrinkage reaching only dielectric thickness and overlap area: the green dimensions had no nodes,
+# and the edges sat between the sintering area and the cutting/stacking/design areas.
+# Sources: wiki/concepts sintering-profile-mlcc, mlcc-dimensional-tolerance, case-size-geometry,
+# mlcc-margin-cover-design-rules, electrode-overlap-and-registration, green-tape-shrinkage-anisotropy.
+
+nodes:
+  - {id: param.cutting.green_chip_length, type: ParameterDef, role: setpoint, unit: mm, described_by: green-chip-cutting-and-side-margin,
+     label: Green chip length (cut pitch), definition: "Length of the green chip as diced from the laminated block, before firing; sized so that L_green·(1 − s) lands in the fired length tolerance.",
+     aliases: [{term: 생칩 길이, lang: ko, scope: wiki}, {term: 절단 피치, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.cutting.green_chip_width, type: ParameterDef, role: setpoint, unit: mm, described_by: green-chip-cutting-and-side-margin,
+     label: Green chip width, definition: "Width of the green chip before firing. Printed-margin route: the cut pitch. Attached-margin route: the cut body width (electrodes exposed on both sides) plus two side-margin sheets.",
+     aliases: [{term: 생칩 폭, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.stacking_lamination.green_stack_thickness, type: ParameterDef, role: output, unit: mm, described_by: stacking-and-lamination-mlcc,
+     label: Green stack thickness, definition: "Thickness of the pressed green laminate (bar/block) after the final press: active layers × (sheet + electrode) plus two covers, compacted by the press. It is the green chip height; cutting does not change it.",
+     aliases: [{term: 생칩 두께, lang: ko, scope: wiki}, {term: 적층체 두께, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.electrode_printing.green_end_margin, type: ParameterDef, role: design, unit: µm, described_by: mlcc-margin-cover-design-rules,
+     label: Green end margin, definition: "End margin in the printed (green) pattern; larger than the fired end margin by about 1/(1 − s_xy).",
+     aliases: [{term: 생 엔드 마진, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.electrode_printing.green_side_margin, type: ParameterDef, role: design, unit: µm, described_by: mlcc-margin-cover-design-rules,
+     label: Green side margin (printed route), definition: "Side margin in the printed (green) pattern of the conventional route; larger than the fired side margin by about 1/(1 − s_xy). The attached-margin route has none (electrodes run to the side faces).",
+     aliases: [{term: 생 사이드 마진, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.cutting.side_margin_sheet_thickness, type: ParameterDef, role: design, unit: µm, described_by: green-chip-cutting-and-side-margin,
+     label: Attached side-margin sheet thickness, definition: "Green thickness of the ceramic side-margin sheet pressed onto each side face in the attached-margin (high-CV) route; after firing it is the side margin.",
+     aliases: [{term: 사이드 마진 시트 두께, lang: ko, scope: wiki}], status: provisional}
+
+  - {id: param.stacking_lamination.green_cover_thickness, type: ParameterDef, role: design, unit: µm, described_by: stacking-and-lamination-mlcc,
+     label: Green cover thickness (per side), definition: "Green thickness of the electrode-free cover sheets on each side of the stack, before pressing and firing; the fired cover is about t_green·(1 − s_z) after press compaction.",
+     aliases: [{term: 생 커버 두께, lang: ko, scope: wiki}, {term: 그린 커버, lang: ko, scope: wiki}], status: provisional}
+
+edges:
+  # --- where the green dimensions are set ---
+  - {from: substep.cutting.cutting_green_block, rel: has_param, to: param.cutting.green_chip_length, extracted_by: manual}
+  - {from: substep.cutting.cutting_green_block, rel: has_param, to: param.cutting.green_chip_width, extracted_by: manual}
+  - {from: substep.stacking_lamination.final_press, rel: has_param, to: param.stacking_lamination.green_stack_thickness, extracted_by: manual}
+  - {from: substep.electrode_printing.pattern_printing, rel: has_param, to: param.electrode_printing.green_end_margin, extracted_by: manual}
+  - {from: substep.electrode_printing.pattern_printing, rel: has_param, to: param.electrode_printing.green_side_margin, extracted_by: manual}
+  - {from: substep.cutting.attached_side_margin, rel: has_param, to: param.cutting.side_margin_sheet_thickness, extracted_by: manual}
+  - {from: substep.stacking_lamination.cover_sheets_step, rel: has_param, to: param.stacking_lamination.green_cover_thickness, extracted_by: manual}
+  - {from: param.stacking_lamination.green_cover_thickness, rel: propagates_to, to: param.stacking_lamination.green_stack_thickness, sign: "+", formula: "T_green = 2·t_cover,green + N·(h_green + h_e,green)", extracted_by: manual,
+     evidence: {page: stacking-and-lamination-mlcc, quote: "with cover sheets top and bottom, and pressed into one monolithic green body"}}
+  - {from: param.stacking_lamination.green_cover_thickness, rel: propagates_to, to: param.design.cover_thickness, sign: "+", formula: "t_cover = t_cover,green · (1 − s_z)", extracted_by: manual,
+     evidence: {page: green-tape-shrinkage-anisotropy, quote: "the final fired dimensions (and hence achievable layer thickness, electrode coverage, dielectric thickness d, and case-size envelope) are decoupled from the green-sheet dimensions through these direction-dependent shrinkage factors"}}
+
+  # --- green width in the attached-margin route ---
+  - {from: param.cutting.side_margin_sheet_thickness, rel: propagates_to, to: param.cutting.green_chip_width, sign: "+", formula: "W_green = W_cut + 2·t_sheet (attached route)", extracted_by: manual,
+     note: "the cut exposes the electrodes on both side faces, then one sheet is pressed onto each side",
+     evidence: {page: green-chip-cutting-and-side-margin, quote: "Press a ceramic side-margin sheet onto each side face against a rubber, PDMS, or silicone punching pad, so the sheet wraps to the corner."}}
+  - {from: param.cutting.side_margin_sheet_thickness, rel: propagates_to, to: param.design.side_margin, sign: "+", formula: "sm = t_sheet · (1 − s_xy) (attached route)", extracted_by: manual,
+     evidence: {page: green-chip-cutting-and-side-margin, quote: "Press a ceramic side-margin sheet onto each side face against a rubber, PDMS, or silicone punching pad, so the sheet wraps to the corner."}}
+
+  # --- green height is set by the pressed laminate ---
+  - {from: param.design.active_layers, rel: propagates_to, to: param.stacking_lamination.green_stack_thickness, sign: "+", formula: "T_green = 2·t_cover,green + N·(h_green + h_e,green)", extracted_by: manual,
+     evidence: {page: case-size-geometry, quote: "Thickness is the odd dimension out: it is layer-count-dependent (set by the capacitance target, not the case)"}}
+  - {from: param.tape_casting.dry_thickness, rel: propagates_to, to: param.stacking_lamination.green_stack_thickness, sign: "+", formula: "T_green = 2·t_cover,green + N·(h_green + h_e,green)", extracted_by: manual,
+     evidence: {page: tape-casting-mlcc, quote: "The green sheet becomes one dielectric layer of the stack."}}
+  - {from: param.design.electrode_thickness_green, rel: propagates_to, to: param.stacking_lamination.green_stack_thickness, sign: "+", formula: "T_green = 2·t_cover,green + N·(h_green + h_e,green)", extracted_by: manual,
+     evidence: {page: step-height-compensation, quote: "A printed inner electrode adds its thickness (~0.5–1 µm) only over the electrode area."}}
+  - {from: param.stacking_lamination.press_pressure, rel: propagates_to, to: param.stacking_lamination.green_stack_thickness, sign: "-", formula: "same mass, higher laminated density → thinner stack", extracted_by: manual,
+     note: "compaction; Hagymási 2.17 → 2.25 g/cm³ at 25 MPa is ~4 % denser, i.e. ~4 % thinner",
+     evidence: {page: green-density-vs-shrinkage, quote: "Higher lamination pressure raises green density."}}
+
+  # --- chip-scale shrinkage -> fired body dimensions ---
+  - {from: param.sintering.linear_shrinkage, rel: propagates_to, to: param.design.chip_length, sign: "-", formula: "L = L_green · (1 − s)", extracted_by: manual,
+     evidence: {page: sintering-profile-mlcc, quote: "This is what sets the green-sheet → fired-chip dimensional conversion for case-size and layer-count budgeting"}}
+  - {from: param.sintering.linear_shrinkage, rel: propagates_to, to: param.design.chip_width, sign: "-", formula: "W = W_green · (1 − s)", extracted_by: manual,
+     evidence: {page: sintering-profile-mlcc, quote: "This is what sets the green-sheet → fired-chip dimensional conversion for case-size and layer-count budgeting"}}
+  - {from: param.sintering.linear_shrinkage, rel: propagates_to, to: param.design.chip_thickness, sign: "-", formula: "T = T_green · (1 − s)", extracted_by: manual,
+     evidence: {page: sintering-profile-mlcc, quote: "This is what sets the green-sheet → fired-chip dimensional conversion for case-size and layer-count budgeting"}}
+
+  # --- direction-resolved shrinkage (constrained stack) ---
+  - {from: param.sintering.inplane_shrinkage, rel: propagates_to, to: param.design.chip_length, sign: "-", formula: "L = L_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: mlcc-dimensional-tolerance, quote: "The diced L/W are fired dimensions; the green print pattern is larger and shrinks in-plane to the fired size"}}
+  - {from: param.sintering.inplane_shrinkage, rel: propagates_to, to: param.design.chip_width, sign: "-", formula: "W = W_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: mlcc-dimensional-tolerance, quote: "The diced L/W are fired dimensions; the green print pattern is larger and shrinks in-plane to the fired size"}}
+  - {from: param.sintering.thickness_shrinkage, rel: propagates_to, to: param.design.chip_thickness, sign: "-", formula: "T = T_green · (1 − s_z)", extracted_by: manual,
+     evidence: {page: green-tape-shrinkage-anisotropy, quote: "the final fired dimensions (and hence achievable layer thickness, electrode coverage, dielectric thickness d, and case-size envelope) are decoupled from the green-sheet dimensions through these direction-dependent shrinkage factors"}}
+  - {from: param.sintering.thickness_shrinkage, rel: propagates_to, to: param.design.cover_thickness, sign: "-", formula: "t_cover = t_cover,green · (1 − s_z)", extracted_by: manual,
+     note: "cover is a fired dimension like the layer thickness; same direction-dependent conversion",
+     evidence: {page: green-tape-shrinkage-anisotropy, quote: "the final fired dimensions (and hence achievable layer thickness, electrode coverage, dielectric thickness d, and case-size envelope) are decoupled from the green-sheet dimensions through these direction-dependent shrinkage factors"}}
+  - {from: param.sintering.inplane_shrinkage, rel: propagates_to, to: param.design.side_margin, sign: "-", formula: "sm = sm_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: mlcc-margin-cover-design-rules, quote: "Green (pre-sinter) margins are larger by ~1/(1−s_xy)"}}
+  - {from: param.sintering.inplane_shrinkage, rel: propagates_to, to: param.design.end_margin, sign: "-", formula: "em = em_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: mlcc-margin-cover-design-rules, quote: "Green (pre-sinter) margins are larger by ~1/(1−s_xy)"}}
+  - {from: param.sintering.inplane_shrinkage, rel: propagates_to, to: param.design.overlap_length, sign: "-", formula: "l_fired = l_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: electrode-overlap-and-registration, quote: "A_active,fired = A_active,green · (1 − s_xy)²"}}
+  - {from: param.sintering.inplane_shrinkage, rel: propagates_to, to: param.design.overlap_width, sign: "-", formula: "w_fired = w_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: electrode-overlap-and-registration, quote: "A_active,fired = A_active,green · (1 − s_xy)²"}}
+
+  # --- green dimensions -> fired dimensions ---
+  - {from: param.cutting.green_chip_length, rel: propagates_to, to: param.design.chip_length, sign: "+", formula: "L = L_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: mlcc-dimensional-tolerance, quote: "the green pattern and dicing must be designed so the fired chip lands within the tolerance band"}}
+  - {from: param.cutting.green_chip_width, rel: propagates_to, to: param.design.chip_width, sign: "+", formula: "W = W_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: mlcc-dimensional-tolerance, quote: "the green pattern and dicing must be designed so the fired chip lands within the tolerance band"}}
+  - {from: param.stacking_lamination.green_stack_thickness, rel: propagates_to, to: param.design.chip_thickness, sign: "+", formula: "T = T_green · (1 − s_z)", extracted_by: manual,
+     evidence: {page: green-tape-shrinkage-anisotropy, quote: "the final fired dimensions (and hence achievable layer thickness, electrode coverage, dielectric thickness d, and case-size envelope) are decoupled from the green-sheet dimensions through these direction-dependent shrinkage factors"}}
+  - {from: param.electrode_printing.green_side_margin, rel: propagates_to, to: param.design.side_margin, sign: "+", formula: "sm = sm_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: mlcc-margin-cover-design-rules, quote: "Green (pre-sinter) margins are larger by ~1/(1−s_xy)"}}
+  - {from: param.electrode_printing.green_end_margin, rel: propagates_to, to: param.design.end_margin, sign: "+", formula: "em = em_green · (1 − s_xy)", extracted_by: manual,
+     evidence: {page: mlcc-margin-cover-design-rules, quote: "Green (pre-sinter) margins are larger by ~1/(1−s_xy)"}}
+
+gaps:
+  - "Shrinkage scatter -> fired L/W/T out of tolerance (mlcc-dimensional-tolerance): a variance effect, not a monotone change of a parameter; no shrinkage-variation ParameterDef exists, so no edge to param.design.*_tolerance."
+  - "Green -> fired inner-electrode thickness: no page states the conversion for the Ni layer (it shrinks differently from the ceramic and breaks up); still open, see proc_print_stack.yaml gaps."
+  - "The two side-margin routes are alternatives, not additive: green_side_margin applies to the printed route and side_margin_sheet_thickness to the attached route; the graph does not mark which route a part uses."
+  - "Loop: param.design.chip_thickness -> active_layers (design budget, H fixed: N ≤ (H − 2·d_cover)/(d + d_e)) and active_layers -> green_stack_thickness -> chip_thickness (process: more layers, taller chip). Both are true in their own direction; query.py marks the repeat as (seen above)."

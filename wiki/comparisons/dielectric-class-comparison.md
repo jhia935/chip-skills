@@ -2,7 +2,7 @@
 title: MLCC Dielectric Class Comparison (Full Family)
 type: comparison
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -42,7 +42,7 @@ The complete EIA RS-198 letter-code taxonomy with quantitative specs for every c
 | **X7S** | −55 to +125 °C | ±22 % | up to 5000 | ~ 3 % | 3.0 % | BaTiO₃, higher dopant | Larger range than X7R, **better effective C under DC bias** than X7R |
 | **X7T** | −55 to +125 °C | +22/−33 % | up to 6000 | ~ 4 % | 3.5 % | BaTiO₃, even higher dopant | **Higher CV per case** than X7R; asymmetric tolerance acceptable |
 | **X7U** | −55 to +125 °C | +22/−56 % | up to 8000 | ~ 5 % | 4 % | BaTiO₃ relaxor-ish | High-CV; bulk decoupling where stability not critical |
-| **X8R** | −55 to +150 °C | ±15 % | 1500–3500 | ~ 2 % | 2.5 % | BaTiO₃ + Sr/Zr/Bi shift (Curie raised) | Automotive under-hood standard |
+| **X8R** | −55 to +150 °C | ±15 % | 1500–3500 | ~ 2 % | 2.5 % | BaTiO₃ + Bi-based / NaNbO₃ additions (Curie raised) and core–shell broadening; Sr/Zr lower T_C | Automotive under-hood standard |
 | **X8L** | −55 to +150 °C | ±15 % (−55…+125), +15/−40 % (+125…+150) | ~3000 | ~ 2 % | 2.5 % | BaTiO₃ wider Curie peak | Most common automotive — "X7R-class behavior to 125, controlled drift to 150" |
 | **X0U** | −55 to +175 °C | ±15 % (−55…+125), +22/−56 % (+125…+175) | ~2000–3000 | 3–4 % | 3 % | BaTiO₃ + Bi₂O₃ / NaNbO₃ dopants | **New** automotive-extreme code for 175 °C |
 | **X9R** | −55 to +200 °C | ±15 % | research-grade | TBD | TBD | NaNbO₃-modified BaTiO₃-BiMg₁/₂Ti₁/₂O₃ | Research; not yet a major commercial line |
@@ -102,7 +102,7 @@ Class I codes use a different scheme (significant-figure × multiplier × tolera
 ## Why the proliferation of codes?
 Each code exists because a specific application demands a specific trade-off:
 - **X7R → X7S → X7T → X7U → Y5V**: progressively more εr but progressively worse temperature stability and aging — used when high CV is more important than precision.
-- **X7R → X8R → X9R / X9V**: extends T_op upward; needs Curie-temperature engineering (Sr/Zr substitution to shift T_C, dopants to broaden it).
+- **X7R → X8R → X9R / X9V**: extends T_op upward; needs Curie-temperature engineering (Bi-based or NaNbO₃ additions to raise T_C, dopants and core–shell to broaden it; Sr/Zr substitution lowers T_C). (Corrected 2026-12-08: the X8R row and this line had listed Sr/Zr as Curie-raising; see [[x8r-x8l-x9r-high-temperature-dielectrics]].)
 - **C0G → U2J**: increases εr in Class I by accepting larger (but linear) TCC — useful for **temperature compensation** of other circuit elements.
 
 ## Implications for the simulator

@@ -36,7 +36,7 @@ claim_grades: [standard, vendor_spec, peer_reviewed, textbook, patent_example, d
 statuses: [provisional, confirmed, deprecated]
 
 # canonical units accepted by lint (extend as needed)
-units: ["µm", "nm", "mm", "m/s", "mPa·s", "wt%", "vol%", "%", "°C", "min", "h", "V", "V/µm", "µF", "pF", "Ω", "MΩ", "kpsi", "atm", "1", "µm²", "mm²", "Vrms", "kHz", "°C/min", "°C/s", "s", "MPa", "Pa·s", "m/min", "m", "ppm", "Hz", "MHz", "m²/g", "rpm", "g/mol", "mA", "nA", "dB", "A/dm²", "mol%", "N/mm", "MPa·m^½", "eV", "%/decade", "1/h", "µm/V", "A", "µA", "N", "g", "°C/W", "V/µs", "nH", "mΩ", "kV", "ppm/°C", "ppm/K", "MΩ·µF", "FIT", "µε", "pm/V", "GHz", "kgf", "K", "°C·cm/kV", "cm/kV", "m²/V²"]
+units: ["µm", "nm", "mm", "m/s", "mPa·s", "wt%", "vol%", "%", "°C", "min", "h", "V", "V/µm", "µF", "pF", "Ω", "MΩ", "kpsi", "atm", "1", "µm²", "mm²", "Vrms", "kHz", "°C/min", "°C/s", "s", "MPa", "Pa·s", "m/min", "m", "ppm", "Hz", "MHz", "m²/g", "rpm", "g/mol", "mA", "nA", "dB", "A/dm²", "mol%", "N/mm", "MPa·m^½", "eV", "%/decade", "1/h", "µm/V", "A", "µA", "N", "g", "°C/W", "V/µs", "nH", "mΩ", "kV", "ppm/°C", "ppm/K", "MΩ·µF", "FIT", "µε", "pm/V", "GHz", "kgf", "K", "°C·cm/kV", "cm/kV", "m²/V²", "g/cm³", "L/min", "g_n", "kJ/mol", "kg/cm", "pm", "µC/cm²", "bar·cm/kV", "kV/cm"]
 
 # wiki entity class tag -> KG type (used by the base-graph builder)
 entity_class_map:

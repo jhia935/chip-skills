@@ -2,7 +2,7 @@
 title: BME MLCC Sintering Atmosphere (PO₂ Control)
 type: concept
 created: 2026-05-19
-updated: 2026-05-19
+updated: 2026-12-08
 status: complete
 importance: high
 sources:
@@ -33,11 +33,14 @@ Achieved by a controlled N₂/H₂ atmosphere (sometimes with H₂O vapor for fi
 
 | Stage | T (°C) | PO₂ (atm) | What's happening |
 |---|---|---|---|
-| Debinding | 200–600 | ~ 10⁻⁴ (Ar + 1 vol % O₂) | Organic binder + plasticizer oxidative removal; Ni mostly survives |
+| Debinding | 200–600 | ~ 10⁻² (Ar + 1 vol % O₂) | Organic binder + plasticizer oxidative removal; Ni mostly survives |
 | Pre-sintering | 600–1100 | ~ 10⁻⁸ to 10⁻¹⁰ | Transition to reducing; powder densification begins |
 | Peak sintering | 1100–1300 | 10⁻¹⁰ to 10⁻¹² | Ceramic densification; Ni grains coalesce; shrinkage |
 | Cooldown | 1300 → 1000 | gradient | Some sources slightly raise PO₂ here ("post-firing oxidation") |
 | Re-oxidation anneal | 900–1100 | slight bump (10⁻⁸–10⁻⁹) | Re-fill some O vacancies near grain boundaries |
+
+> [!warning] Correction (2026-12-08)
+> The debinding row said ~10⁻⁴ atm for Ar + 1 vol % O₂. At 1 atm total pressure, 1 vol % O₂ is a PO₂ of 10⁻² atm; 10⁻⁴ atm would be about 100 ppm O₂. Which of the two the original recipe meant is not recorded here.
 | Cool to room T | < 600 | non-critical | Phase transitions complete |
 
 ## Closed-loop control (2020s SOTA)

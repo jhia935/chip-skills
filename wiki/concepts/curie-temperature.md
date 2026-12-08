@@ -46,7 +46,7 @@ In fine-grain ([[batio3|sub-200 nm grain]]) BaTiO₃, the **effective T_C drops*
 | Material | T_C |
 |---|---|
 | BaTiO₃ (bulk, undoped) | 120 °C |
-| BaTiO₃ (commercial X7R) | shifted to ~ 70–80 °C by Zr/Sr doping (so that ±15 % εr drift falls within −55 to +125 °C window) |
+| BaTiO₃ (commercial X7R) | stays near ~ 120–125 °C in the tetragonal core; the core–shell structure flattens the peak so ±15 % εr drift fits −55 to +125 °C (corrected 2026-12-08: an earlier revision said ~ 70–80 °C by Zr/Sr doping; Zr/Sr lower T_C and are used to pull the peak toward room temperature in Y5V/Z5U) |
 | X8R-grade BaTiO₃ | shifted to ~ 130–140 °C |
 | X8L industry (KEMET) | broadened/shifted to stay within ±15 % to 150 °C, then +15/−40 % to 150 °C |
 | PbTiO₃ | 490 °C (RoHS-restricted now) |

@@ -8,10 +8,10 @@
 # Units missing from schema/node_types.yaml are listed under gaps:; such values stay in value_text only.
 nodes:
   # ------------------------------------------------------------------ properties
-  - {id: prop.leakage_current, type: Property, label: Leakage current (DCL), described_by: insulation-resistance, status: provisional,
+  - {id: prop.leakage_current, type: Property, label: Leakage current (DCL), unit: A, described_by: insulation-resistance, status: provisional,
      definition: "DC current through the dielectric at a given voltage and temperature; IR = V / I. Unit A (µA, nA).",
      aliases: [{term: 누설 전류, lang: ko, scope: wiki}, {term: DCL, lang: en, scope: wiki}, {term: leakage current, lang: en, scope: wiki}]}
-  - {id: prop.ir_rc_product, type: Property, label: IR·C time constant, described_by: insulation-resistance, status: provisional,
+  - {id: prop.ir_rc_product, type: Property, label: IR·C time constant, unit: MΩ·µF, described_by: insulation-resistance, status: provisional,
      definition: "Insulation resistance times capacitance (MΩ·µF = s = ΩF); the spec floor that governs large-C parts.",
      aliases: [{term: 절연저항·용량 곱, lang: ko, scope: wiki}, {term: RC product, lang: en, scope: wiki}, {term: ΩF, lang: en, scope: wiki}]}
   - {id: prop.breakdown_field, type: Property, label: Dielectric strength (breakdown field), unit: V/µm, described_by: dielectric-breakdown, status: provisional,
@@ -26,7 +26,7 @@ nodes:
   - {id: prop.bx_life, type: Property, label: BX life, unit: h, described_by: accelerated-life-testing-mlcc, status: provisional,
      definition: "Time by which X % of the population has failed (B1, B0.8...); preferred over MTTF for ranking parts.",
      aliases: [{term: BX 수명, lang: ko, scope: wiki}, {term: B1 life, lang: en, scope: wiki}]}
-  - {id: prop.fit_rate, type: Property, label: Failure rate (FIT), described_by: accelerated-life-testing-mlcc, status: provisional,
+  - {id: prop.fit_rate, type: Property, label: Failure rate (FIT), unit: FIT, described_by: accelerated-life-testing-mlcc, status: provisional,
      definition: "Random-failure rate per 10⁹ device-hours at a stated use condition, usually an upper confidence bound from life tests.",
      aliases: [{term: 고장률, lang: ko, scope: wiki}, {term: FIT, lang: en, scope: wiki}]}
   - {id: prop.chip_reliability, type: Property, label: Whole-chip reliability R(t), unit: "1", described_by: bme-reliability-model, status: provisional,
@@ -44,10 +44,10 @@ nodes:
   - {id: prop.esr, type: Property, label: Equivalent series resistance, unit: Ω, described_by: esr-esl-srf, status: provisional,
      definition: "Real part of the series RLC impedance; dielectric loss below SRF plus electrode resistance; frequency-dependent.",
      aliases: [{term: 등가직렬저항, lang: ko, scope: wiki}, {term: ESR, lang: en, scope: wiki}]}
-  - {id: prop.esl, type: Property, label: Equivalent series inductance, described_by: esr-esl-srf, status: provisional,
+  - {id: prop.esl, type: Property, label: Equivalent series inductance, unit: nH, described_by: esr-esl-srf, status: provisional,
      definition: "Inductance of the current loop through part, terminations and pads (nH); set mostly by geometry and mounting.",
      aliases: [{term: 등가직렬인덕턴스, lang: ko, scope: wiki}, {term: ESL, lang: en, scope: wiki}]}
-  - {id: prop.srf, type: Property, label: Self-resonant frequency, described_by: esr-esl-srf, status: provisional,
+  - {id: prop.srf, type: Property, label: Self-resonant frequency, unit: MHz, described_by: esr-esl-srf, status: provisional,
      definition: "Frequency where capacitive and inductive reactance cancel, f = 1/(2π√(ESL·C)); above it the part is inductive.",
      aliases: [{term: 자기공진주파수, lang: ko, scope: wiki}, {term: SRF, lang: en, scope: wiki}]}
   - {id: prop.impedance, type: Property, label: Impedance magnitude |Z(f)|, unit: Ω, described_by: esr-esl-srf, status: provisional,
@@ -56,7 +56,7 @@ nodes:
   - {id: prop.self_heating_temperature_rise, type: Property, label: Self-heating temperature rise, unit: °C, described_by: ripple-current-self-heating, status: provisional,
      definition: "Chip surface temperature rise above ambient caused by ripple current through ESR (or pulse dV/dt).",
      aliases: [{term: 자기발열 온도상승, lang: ko, scope: wiki}, {term: self-heating ΔT, lang: en, scope: wiki}]}
-  - {id: prop.esd_withstand, type: Property, label: ESD withstand level, unit: V, described_by: surge-esd-robustness-mlcc, status: provisional,
+  - {id: prop.esd_withstand, type: Property, label: ESD withstand level, unit: kV, described_by: surge-esd-robustness-mlcc, status: provisional,
      definition: "Highest ESD test level (contact/air, per test model) a part passes; usually stated in kV or as an AEC-Q200-002 class.",
      aliases: [{term: ESD 내성, lang: ko, scope: wiki}, {term: ESD withstand voltage, lang: en, scope: wiki}]}
 
@@ -168,10 +168,10 @@ nodes:
   - {id: param.reliability.acceleration_factor, type: ParameterDef, role: output, unit: "1", described_by: prokopowicz-vaskas-equation,
      label: Acceleration factor AF, definition: "Ratio of time to failure at use to time to failure at test, t_use/t_test, from the acceleration model.",
      aliases: [{term: 가속 계수, lang: ko, scope: wiki}], status: provisional}
-  - {id: param.reliability.aging_rate, type: ParameterDef, role: output, unit: "%", described_by: aging-class-2,
+  - {id: param.reliability.aging_rate, type: ParameterDef, role: output, unit: "%/decade", described_by: aging-class-2,
      label: Aging rate A_age, definition: "Capacitance loss per decade of time after de-aging (% per decade-hour), zero bias.",
      aliases: [{term: 에이징율, lang: ko, scope: wiki}, {term: A_age, lang: en, scope: wiki}], status: provisional}
-  - {id: param.reliability.bias_aging_rate, type: ParameterDef, role: output, unit: "%", described_by: dc-bias-aging,
+  - {id: param.reliability.bias_aging_rate, type: ParameterDef, role: output, unit: "%/decade", described_by: dc-bias-aging,
      label: DC-bias aging rate, definition: "Capacitance loss per decade of time under continuous DC bias (% per decade).",
      aliases: [{term: 바이어스 에이징율, lang: ko, scope: wiki}], status: provisional}
   - {id: param.reliability.esd_charge_voltage, type: ParameterDef, role: setpoint, unit: V, described_by: surge-esd-robustness-mlcc,
@@ -281,6 +281,78 @@ nodes:
   - {id: mitig.controlled_esr, type: Mitigation, label: Controlled-ESR damping, described_by: decoupling-design-rules, status: provisional,
      aliases: [{term: ESR 제어 감쇠, lang: ko, scope: wiki}]}
 
+  # ------------------------------------------------------------------ added 2026-12-08 (expansion pass)
+  # life-test / leakage-kinetics parameters
+  - {id: param.reliability.leakage_growth_time_constant, type: ParameterDef, role: output, unit: min, described_by: nasa-time-dependent-ir-2013-prb,
+     label: Leakage growth time constant τ_SD, definition: "Time constant of the exponential leakage rise I(t) = I(t0)·exp((t − t0)/τ_SD) of one part under constant life stress (Liu PRB 2013).",
+     aliases: [{term: 누설 증가 시정수, lang: ko, scope: wiki}, {term: τ_SD, lang: en, scope: wiki}], status: provisional}
+  - {id: param.reliability.gb_acceptor_state_density, type: ParameterDef, role: output, unit: "1", described_by: heywang-jonker-model,
+     label: GB acceptor-state density n_s, definition: "Surface density of electron-trapping acceptor states at a grain boundary; sets the Heywang barrier φ_B = e²·n_s²/(8·ε0·εr·N_d). Relative units (no absolute value on the wiki).",
+     aliases: [{term: 입계 억셉터 준위 밀도, lang: ko, scope: wiki}, {term: n_s, lang: en, scope: wiki}], status: provisional}
+  - {id: param.reliability.failure_criterion_leakage, type: ParameterDef, role: setpoint, unit: µA, described_by: accelerated-life-testing-mlcc,
+     label: Life-test failure criterion (leakage threshold), definition: "Leakage current (or equivalent IR) at which a part under life stress is counted as failed; sets the time-to-failure read from the in-situ log.",
+     aliases: [{term: 고장 판정 기준 전류, lang: ko, scope: wiki}, {term: failure criterion, lang: en, scope: wiki}], status: provisional}
+  - {id: param.reliability.confidence_level, type: ParameterDef, role: setpoint, unit: "%", described_by: accelerated-life-testing-mlcc,
+     label: Statistical confidence level (FIT bound), definition: "Confidence level CL of the χ² upper bound λ_upper = χ²(CL; 2r + 2)/(2·N·t·AF) used to state FIT from life tests.",
+     aliases: [{term: 신뢰 수준, lang: ko, scope: wiki}, {term: CL, lang: en, scope: wiki}], status: provisional}
+  - {id: param.reliability.test_unit_hours, type: ParameterDef, role: setpoint, unit: h, described_by: accelerated-life-testing-mlcc,
+     label: Accumulated test unit-hours N·t, definition: "Number of parts on life test times test duration (device-hours) entering the χ² failure-rate bound.",
+     aliases: [{term: 누적 시험 시간, lang: ko, scope: wiki}, {term: unit-hours, lang: en, scope: wiki}], status: provisional}
+
+  # design-time electrical parameters
+  - {id: param.design.voltage_per_grain, type: ParameterDef, role: design, unit: V, described_by: bme-reliability-model,
+     label: Voltage per grain boundary, definition: "Applied voltage divided by grains per layer, V/(d/r̄); Liu's invariant: parts with the same value have nearly the same MTTF.",
+     aliases: [{term: 입계당 전압, lang: ko, scope: wiki}, {term: V/grain, lang: en, scope: wiki}], status: provisional}
+  - {id: param.design.series_section_count, type: ParameterDef, role: design, unit: "1", described_by: high-voltage-and-safety-mlcc,
+     label: Serial (floating-electrode) section count, definition: "Number N of internal series sub-capacitors in a floating-electrode design; each section sees V/N and C falls to C/N.",
+     aliases: [{term: 직렬 분할 수, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.design.via_length, type: ParameterDef, role: design, unit: mm, described_by: decoupling-design-rules,
+     label: Mounting via length, definition: "Length of the vias from the capacitor pads to the power/ground planes; part of the mounting loop inductance.",
+     aliases: [{term: 비아 길이, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.design.cap_to_pin_distance, type: ParameterDef, role: design, unit: mm, described_by: decoupling-design-rules,
+     label: Capacitor-to-IC-pin distance, definition: "Board distance from a decoupling capacitor to the IC power pin it serves; sets the loop area.",
+     aliases: [{term: IC 핀 거리, lang: ko, scope: wiki}], status: provisional}
+  - {id: param.design.upper_category_temperature, type: ParameterDef, role: design, unit: °C, described_by: ripple-current-self-heating,
+     label: Upper category temperature T_upper, definition: "Maximum rated surface temperature of the part (125 °C X7R, 85 °C X5R); ambient plus self-heating must stay at or below it.",
+     aliases: [{term: 상한 범주 온도, lang: ko, scope: wiki}, {term: T_upper, lang: en, scope: wiki}], status: provisional}
+
+  # measurement items
+  - {id: meas.test.esd_hbm, type: MeasurementItem, unit: kV, method: "AEC-Q200-002 human-body-model discharge from 150 pF through 2 kΩ; contact to 8 kV, then air 12–25 kV; pass = initial limits",
+     described_by: surge-esd-robustness-mlcc, label: ESD withstand (AEC-Q200-002 HBM),
+     definition: "Highest HBM discharge level (kV) after which the part still meets its initial limits; reported as an AEC-Q200-002 class (1A … 6).",
+     condition: {network: "150 pF / 2 kΩ", contact: "to 8 kV", air: "12–25 kV", pass: "initial limits (AEC-Q200 test 17)"},
+     aliases: [{term: HBM ESD 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.test.esd_iec_61000_4_2, type: MeasurementItem, unit: kV, method: "IEC 61000-4-2 system-level discharge from 150 pF through 330 Ω; contact 2/4/6/8 kV, air 2/4/8/15 kV",
+     described_by: surge-esd-robustness-mlcc, label: ESD withstand (IEC 61000-4-2),
+     definition: "Highest IEC 61000-4-2 level (L1–L4) the part survives without characteristic shift.",
+     condition: {network: "150 pF / 330 Ω", contact: "2/4/6/8 kV", air: "2/4/8/15 kV"},
+     aliases: [{term: IEC ESD 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.test.aging_rate_zero_bias, type: MeasurementItem, unit: "%/decade", method: "de-age above T_C (150 °C, 1 h), then measure C at log-spaced times from t_ref = 1 h; slope of ΔC vs log10 t",
+     described_by: aging-class-2, label: Natural aging rate (zero bias),
+     definition: "Capacitance loss per decade of time after de-aging, no DC bias, at room temperature.",
+     condition: {deaging: "150 °C × 1 h", t_ref: "1 h", dc_bias: none},
+     aliases: [{term: 에이징율 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.test.bias_aging_drift, type: MeasurementItem, unit: "%", method: "capacitance logged under continuous DC bias for up to 1 000 h (Vishay: 0603 X7R 100 nF 50 V at 40 % and 100 % U_R)",
+     described_by: dc-bias-aging, label: DC-bias aging drift under continuous bias,
+     definition: "Capacitance change after the immediate VCC step, logged against log time under constant DC bias; rate in % per decade.",
+     condition: {bias: "40 % and 100 % U_R (2.5 and 6 V/µm)", duration: "1 000 h"},
+     aliases: [{term: 바이어스 에이징 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.test.weibull_ttf_fit, type: MeasurementItem, unit: h, method: "TTF per part to the failure criterion; median rank F_i = (i − 0.3)/(N + 0.4); slope of ln ln(1/(1 − F)) vs ln TTF = β, intercept gives η; failure modes fitted separately",
+     described_by: weibull-distribution, label: Weibull fit of life-test TTF,
+     definition: "Weibull shape β and scale η (and from them MTTF, BX life) fitted to time-to-failure data of one stress cell.",
+     condition: {ranking: "median rank (i − 0.3)/(N + 0.4)", modes: "catastrophic and slow degradation fitted separately (BME)"},
+     aliases: [{term: 와이블 적합, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.test.life_stress_matrix_fit, type: MeasurementItem, unit: "1", method: "life tests at several voltages and temperatures; MTTF or η per cell; n from ln t vs ln V, Ea (E_k) from the Arrhenius slope of ln(1/MTTF) vs 1/T, b from ln η vs E; fit per part and per failure mode",
+     described_by: accelerated-life-testing-mlcc, label: Acceleration-model fit over a V-T stress matrix,
+     definition: "Fitted acceleration coefficients (n, Ea, b, α, K) and the resulting acceleration factor from a multi-cell life-test matrix.",
+     condition: {failure_modes: "separated by leakage-curve shape", stress: "≈ 10 × U_R, 125–200 °C max (HALT)"},
+     aliases: [{term: 가속 모델 적합, lang: ko, scope: wiki}], status: provisional}
+
+  # mitigation
+  - {id: mitig.low_inductance_geometry, type: Mitigation, label: Low-inductance construction (reverse geometry, interdigitated LICC), described_by: esr-esl-srf, status: provisional,
+     aliases: [{term: 저인덕턴스 구조, lang: ko, scope: wiki}, {term: reverse geometry, lang: en, scope: wiki}]}
+
+
   # ================================================================== claims
   # --- insulation resistance / leakage ---
   - {id: claim.reliability.ir_abs_floor, type: Claim, about: prop.insulation_resistance, grade: vendor_spec,
@@ -296,7 +368,7 @@ nodes:
      value_text: "IR falls ~3 orders of magnitude from 25 °C to 150 °C (BaTiO₃-based)",
      sources: [wiki], evidence: {page: insulation-resistance, quote: "IR decreases by ~ 3 orders of magnitude going from 25 °C to 150 °C"}}
   - {id: claim.reliability.fail_crit_100ua, type: Claim, about: fail.ir_degradation, grade: peer_reviewed, context: failure criterion (NASA HALST, BME),
-     value_text: "failure = leakage reaches a fixed 100 µA",
+     value_text: "failure = leakage reaches a fixed 100 µA", value: {nominal: 100, unit: µA},
      sources: [nasa-ir-degradation-ni-batio3-2015], evidence: {page: accelerated-life-testing-mlcc, quote: "Fixed leakage 100 µA | NASA HALST (BME)"}}
   - {id: claim.reliability.fail_crit_mil_decades, type: Claim, about: fail.ir_degradation, grade: standard, context: failure criterion (MIL-PRF-123 PME),
      value_text: "failure = IR drop of 3–4 decades below initial",
@@ -594,25 +666,25 @@ nodes:
 
   # --- aging ---
   - {id: claim.reliability.aging_x7r, type: Claim, about: param.reliability.aging_rate, grade: general_practice, context: X7R,
-     value_text: "1–2 %/decade", value: {min: 1, max: 2, unit: "%"}, sources: [psma-ceramic-capacitor-basics],
+     value_text: "1–2 %/decade", value: {min: 1, max: 2, unit: "%/decade"}, sources: [psma-ceramic-capacitor-basics],
      evidence: {page: aging-class-2, quote: "X7R | 1–2 %/decade"}}
   - {id: claim.reliability.aging_x5r, type: Claim, about: param.reliability.aging_rate, grade: general_practice, context: X5R,
-     value_text: "~5 %/decade", value: {nominal: 5, unit: "%"}, sources: [psma-ceramic-capacitor-basics],
+     value_text: "~5 %/decade", value: {nominal: 5, unit: "%/decade"}, sources: [psma-ceramic-capacitor-basics],
      evidence: {page: aging-class-2, quote: "X5R | ~5 %/decade"}}
   - {id: claim.reliability.aging_y5v, type: Claim, about: param.reliability.aging_rate, grade: general_practice, context: Y5V,
-     value_text: "5–7 %/decade", value: {min: 5, max: 7, unit: "%"}, sources: [psma-ceramic-capacitor-basics],
+     value_text: "5–7 %/decade", value: {min: 5, max: 7, unit: "%/decade"}, sources: [psma-ceramic-capacitor-basics],
      evidence: {page: aging-class-2, quote: "Y5V | 5–7 %/decade"}}
   - {id: claim.reliability.aging_x7r_psma_limit, type: Claim, about: param.reliability.aging_rate, grade: vendor_spec, context: "X7R limit, reference 1 h after heat",
-     value_text: "1.5 %/decade-hour", value: {nominal: 1.5, unit: "%"}, sources: [psma-ceramic-capacitor-basics],
+     value_text: "1.5 %/decade-hour", value: {nominal: 1.5, unit: "%/decade"}, sources: [psma-ceramic-capacitor-basics],
      evidence: {page: aging-class-2, quote: "the X7R limit specified as 1.5 %/decade-hour"}}
   - {id: claim.reliability.aging_100kh_total, type: Claim, about: prop.capacitance_aging, grade: derived, context: "1.5 %/decade X7R, 1 h → 100 000 h",
      value_text: "~7.5 % total by 100 000 h (~11 years)", value: {nominal: 7.5, unit: "%"}, sources: [wiki],
      evidence: {page: aging-class-2, quote: "By 100 000 h (~11 years) that is ~7.5 % total."}}
   - {id: claim.reliability.bias_aging_range, type: Claim, about: param.reliability.bias_aging_rate, grade: peer_reviewed,
-     value_text: "−2.8 %/decade (best) to −13.8 %/decade (worst) on real parts", value: {min: 2.8, max: 13.8, unit: "%"}, sources: [electrical-integrity-dce11-200],
+     value_text: "−2.8 %/decade (best) to −13.8 %/decade (worst) on real parts", value: {min: 2.8, max: 13.8, unit: "%/decade"}, sources: [electrical-integrity-dce11-200],
      evidence: {page: dc-bias-aging, quote: "Rates from −2.8 %/decade (best) up to −13.8 %/decade (worst)"}}
   - {id: claim.reliability.bias_aging_bme_avg, type: Claim, about: param.reliability.bias_aging_rate, grade: vendor_spec,
-     value_text: "BME competitors > 7 %/decade after 3 decades vs natural 1–2 %/decade (0603 X7R 100 nF 50 V)", value: {min: 7, unit: "%"}, sources: [vishay-x7r-cap-drift-dc-bias],
+     value_text: "BME competitors > 7 %/decade after 3 decades vs natural 1–2 %/decade (0603 X7R 100 nF 50 V)", value: {min: 7, unit: "%/decade"}, sources: [vishay-x7r-cap-drift-dc-bias],
      evidence: {page: dc-bias-aging, quote: "Average BME competitor rate after 3 decades: > 7 %/decade."}}
   - {id: claim.reliability.bias_aging_pme_1000h, type: Claim, about: prop.dc_bias_aging_drift, grade: vendor_spec, context: "0603 X7R 100 nF 50 V, 40 % rated V, 1 000 h",
      value_text: "PME ~5 % vs BME > 20–30 %", sources: [vishay-x7r-cap-drift-dc-bias],
@@ -692,9 +764,9 @@ nodes:
 
   # --- TCC ---
   - {id: claim.electrical.tcc_c0g, type: Claim, about: prop.tcc, grade: standard, context: C0G / NP0,
-     value_text: "0 ± 30 ppm/°C", sources: [psma-ceramic-capacitor-basics], evidence: {page: temperature-coefficient-of-capacitance, quote: "| C0G / NP0 | 0 | ±30 |"}}
+     value_text: "0 ± 30 ppm/°C", value: {min: -30, max: 30, unit: ppm/°C}, sources: [psma-ceramic-capacitor-basics], evidence: {page: temperature-coefficient-of-capacitance, quote: "| C0G / NP0 | 0 | ±30 |"}}
   - {id: claim.electrical.tcc_u2j, type: Claim, about: prop.tcc, grade: standard, context: U2J,
-     value_text: "−750 ± 120 ppm/°C", sources: [psma-ceramic-capacitor-basics], evidence: {page: temperature-coefficient-of-capacitance, quote: "| U2J | −750 | ±120 |"}}
+     value_text: "−750 ± 120 ppm/°C", value: {nominal: -750, unit: ppm/°C}, sources: [psma-ceramic-capacitor-basics], evidence: {page: temperature-coefficient-of-capacitance, quote: "| U2J | −750 | ±120 |"}}
   - {id: claim.electrical.tcc_x7r_envelope, type: Claim, about: prop.tcc, grade: standard, context: X7R,
      value_text: "±15 % over −55 to +125 °C", value: {min: -15, max: 15, unit: "%"}, sources: [psma-ceramic-capacitor-basics],
      evidence: {page: temperature-coefficient-of-capacitance, quote: "X7R = ±15 % over −55 to +125 °C"}}
@@ -710,7 +782,7 @@ nodes:
      value_text: "10 µF ~7 MHz; 100 nF ~22 MHz; 10 nF ~70 MHz", sources: [kyocera-avx-esr-esl-decoupling],
      evidence: {page: esr-esl-srf, quote: "| 100 nF · 0.5 nH ESL MLCC | ~22 MHz |"}}
   - {id: claim.electrical.esl_standard_0402, type: Claim, about: prop.esl, grade: general_practice, context: standard 0402 X7R,
-     value_text: "0.5–1.0 nH", sources: [kyocera-avx-esr-esl-decoupling], evidence: {page: esr-esl-srf, quote: "| Standard 0402 X7R | 0.5–1.0 nH |"}}
+     value_text: "0.5–1.0 nH", value: {min: 0.5, max: 1.0, unit: nH}, sources: [kyocera-avx-esr-esl-decoupling], evidence: {page: esr-esl-srf, quote: "| Standard 0402 X7R | 0.5–1.0 nH |"}}
   - {id: claim.electrical.esl_low_inductance, type: Claim, about: prop.esl, grade: general_practice, context: "reverse geometry / LICC",
      value_text: "reverse geometry 0.2–0.5 nH; LICC 8-terminal 0.1–0.3 nH; through-hole leaded 5–10 nH", sources: [kyocera-avx-esr-esl-decoupling],
      evidence: {page: esr-esl-srf, quote: "LICC (low-inductance chip caps, interdigitated 8-terminal) | 0.1–0.3 nH"}}
@@ -718,7 +790,7 @@ nodes:
      value_text: "inner-electrode resistivity Cu-BME < Ni-BME < Pd-PME < Ag-PME", sources: [psma-ceramic-capacitor-basics],
      evidence: {page: esr-esl-srf, quote: "Cu-BME < Ni-BME < Pd-PME < Ag-PME"}}
   - {id: claim.electrical.z_target_example, type: Claim, about: param.design.target_impedance, grade: general_practice, context: "automotive PDN, 46 mV AC budget, 1 A step",
-     value_text: "Z_target ≈ 46 mΩ", value: {nominal: 0.046, unit: Ω}, sources: [wiki],
+     value_text: "Z_target ≈ 46 mΩ", value: {nominal: 46, unit: mΩ}, sources: [wiki],
      evidence: {page: decoupling-design-rules, quote: "Z_target ≈ 46 mΩ"}}
   - {id: claim.electrical.z_target_markets, type: Claim, about: param.design.target_impedance, grade: general_practice,
      value_text: "MCU ~Ω; application processor 10–100 mΩ; server CPU/GPU < 10 mΩ; network processor < 10 µΩ", sources: [wiki],
@@ -732,6 +804,163 @@ nodes:
   - {id: claim.electrical.controlled_esr_rule, type: Claim, about: mitig.controlled_esr, grade: general_practice,
      value_text: "ESR_required ≥ √(L1/C2) to damp the anti-resonance", sources: [kyocera-avx-esr-esl-decoupling],
      evidence: {page: decoupling-design-rules, quote: "This is sometimes called the controlled-ESR approach"}}
+
+  # ================================================================== claims added 2026-12-08 (expansion pass)
+  # --- IR / barrier ---
+  - {id: claim.reliability.ir_iec_class2_post, type: Claim, about: prop.insulation_resistance, grade: standard,
+     value_text: "IEC 60384-22 Class 2: ≥ 1 000 MΩ or 25 s after damp heat; ≥ 2 000 MΩ or 50 s after endurance",
+     sources: [iec-60384], evidence: {page: insulation-resistance, quote: "Class 2 (60384-22) | ≥ 1 000 MΩ or 25 s | ≥ 2 000 MΩ or 50 s"}}
+  - {id: claim.reliability.ir_electrification_time, type: Claim, about: meas.test.ir, grade: vendor_spec,
+     value_text: "rated voltage applied for 60–120 s before reading (vendor-dependent)", value: {min: 60, max: 120, unit: s},
+     sources: [samsung-cl-series-mlcc-ds], evidence: {page: insulation-resistance, quote: "Apply rated voltage for 60–120 s (different vendors)."}}
+  - {id: claim.reliability.ir_vendor_rc_initial, type: Claim, about: prop.ir_rc_product, grade: vendor_spec,
+     value_text: "initial: Samsung 10 GΩ or 500 s; KEMET 10 GΩ or 500 MΩ·µF; Murata 10 µF 6.3 V X5R ≥ 50 ΩF (≈ 5 MΩ)", value: {nominal: 500, unit: MΩ·µF},
+     sources: [mlcc-standards-measurement-research-notes], evidence: {page: insulation-resistance, quote: "Samsung 10 GΩ or 500 s; KEMET 10 GΩ or 500 MΩ·µF"}}
+  - {id: claim.reliability.ir_cazro3_rises, type: Claim, about: prop.insulation_resistance, grade: vendor_spec, context: "BME C0G (CaZrO₃) vs PME C0G",
+     value_text: "BME C0G IR rises beyond 120 °C; > 2 orders of magnitude above PME at 200 °C",
+     sources: [escies-bme-mlcc-high-reliability], evidence: {page: escies-bme-mlcc-high-reliability, quote: "giving >2 orders of magnitude higher IR than PME at 200 °C"}}
+  - {id: claim.reliability.ptcr_jump, type: Claim, about: model.heywang_jonker, grade: textbook, context: "donor-doped BaTiO₃ (PTCR thermistor)",
+     value_text: "resistance jumps 3–7 orders of magnitude through T_C",
+     sources: [nasa-ir-degradation-ni-batio3-2015], evidence: {page: heywang-jonker-model, quote: "shows resistance jumping 3–7 orders of magnitude going through T_C"}}
+  - {id: claim.reliability.tau_sd_range, type: Claim, about: param.reliability.leakage_growth_time_constant, grade: peer_reviewed, context: "commercial BME 0805 0.47 µF 50 V at 165 °C / 72 V, 20 parts",
+     value_text: "τ_SD 1 705–2 279 min (average ≈ 1 850 min); TTF 377–1 235 min", value: {min: 1705, max: 2279, unit: min},
+     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "Range across 20 samples: 1705–2279 min"}}
+  - {id: claim.reliability.tau_sd_ttf_ratio, type: Claim, about: param.reliability.leakage_growth_time_constant, grade: peer_reviewed,
+     value_text: "τ_SD / TTF ≈ 1.5–2", value: {min: 1.5, max: 2, unit: "1"}, context: "ratio τ_SD / TTF",
+     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "τ_SD / TTF ≈ 1.5–2× (i.e., leakage doubles in about half the time-to-failure)"}}
+  - {id: claim.reliability.ek_arrhenius_fit, type: Claim, about: meas.test.life_stress_matrix_fit, grade: peer_reviewed, context: "BME A automotive 0805 0.47 µF 50 V, Arrhenius slope",
+     value_text: "ln(1/MTTF) slope −32.616 K⁻¹·1000 → E_k ≈ 2.81 eV (R² > 0.99)", value: {nominal: 2.81, unit: eV},
+     sources: [nasa-time-dependent-ir-2013-prb], evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "| BME A (automotive) | y = −32.616/T·1000 + 69.53 | ~2.81 eV | predicts ≥1000 h at rated stress |"}}
+  - {id: claim.reliability.phi0_higher_better, type: Claim, about: param.reoxidation.gb_barrier_height, grade: general_practice,
+     value_text: "better re-oxidation → higher φ(0) and slower K (monotone: higher is better)", sources: [wiki],
+     evidence: {page: re-oxidation-anneal, quote: "the one with the better reoxidation has a higher φ(0) and slower K = K₀·exp(-E_k/kT)"}}
+  - {id: claim.reliability.phi0_optimum_moderate, type: Claim, about: param.reoxidation.gb_barrier_height, grade: peer_reviewed,
+     value_text: "intermediate φ(0) is best: too low → electronic leakage; too high → fast V_O electromigration and rapid barrier collapse",
+     sources: [nasa-ir-degradation-ni-batio3-2015], evidence: {page: nasa-ir-degradation-ni-batio3-2015, quote: "Counterintuitively, an intermediate barrier height gives the best reliability"}}
+
+  # --- acceleration / life-model fits ---
+  - {id: claim.reliability.n_liu_2014, type: Claim, about: param.reliability.voltage_acceleration_exponent, grade: peer_reviewed, context: "BME 0805 X7R, single-mode P-V fit (Liu 2014 Table V)",
+     value_text: "n = 4.524", value: {nominal: 4.524, unit: "1"},
+     sources: [nasa-general-reliability-model-ni-batio3], evidence: {page: nasa-general-reliability-model-ni-batio3, quote: "Fitted n = 4.524 (the voltage acceleration exponent)"}}
+  - {id: claim.reliability.ea_liu_2014, type: Claim, about: param.reliability.activation_energy, grade: peer_reviewed, context: "same sample, single-mode P-V fit",
+     value_text: "Ea = 2.60 eV", value: {nominal: 2.60, unit: eV},
+     sources: [nasa-general-reliability-model-ni-batio3], evidence: {page: nasa-general-reliability-model-ni-batio3, quote: "Fitted E_a = 2.60 eV (the activation energy)"}}
+  - {id: claim.reliability.ea_chun_slow_mode, type: Claim, about: param.reliability.activation_energy, grade: peer_reviewed, context: "SEMCO RE-doped X7R prototypes, slow-degradation mode",
+     value_text: "Ea constant at ~1.5 eV (close to Eg/2 ≈ 1.6 eV)", value: {nominal: 1.5, unit: eV},
+     note: "corrected 2026-12-08 from 1.0–1.5 eV after checking the paper",
+     sources: [chun-2024-screp-batio3-mlcc-degradation], evidence: {page: chun-2024-screp-batio3-mlcc-degradation, quote: "The activation energy comes out constant at ~1.5 eV"}}
+  - {id: claim.reliability.pv_underprediction_chun, type: Claim, about: model.prokopowicz_vaskas, grade: superseded, context: "modern thin-layer X7R (Chun 2024)",
+     value_text: "single-mode Arrhenius / P-V under-predicts measured TTF (non-Arrhenius behavior)",
+     sources: [chun-2024-screp-batio3-mlcc-degradation], note: "wiki summary error, corrected 2026-12-08: the paper uses Arrhenius-based P-V and makes no under-prediction claim",
+     evidence: {page: chun-2024-screp-batio3-mlcc-degradation, quote: "An earlier revision said the paper reports non-Arrhenius behavior, that single-mode P–V under-predicts time-to-failure"}}
+  - {id: claim.reliability.n_temperature_trend, type: Claim, about: param.reliability.voltage_acceleration_exponent, grade: peer_reviewed, context: "BME X7R (Yousefian 2023)",
+     value_text: "n 7.1 → 5.9 as T rises 135 → 165 °C", value: {min: 5.9, max: 7.1, unit: "1"},
+     sources: [mlcc-life-humidity-reliability-research-notes], evidence: {page: mlcc-life-humidity-reliability-research-notes, quote: "7.1 → 5.9 as T rises 135 → 165 °C"}}
+  - {id: claim.reliability.structure_alpha_fit, type: Claim, about: meas.test.life_stress_matrix_fit, grade: peer_reviewed,
+     value_text: "α fitted from accelerated life-test data on commercial BMEs (6 for ≤ 50 V, 5 above)", sources: [nasa-nepp-bme-mlcc-reliability],
+     evidence: {page: bme-reliability-model, quote: "fitted from accelerated life-test data on commercial BMEs"}}
+
+  # --- structure factor, N amplifier, chip size, voltage per grain ---
+  - {id: claim.reliability.ri_099_table, type: Claim, about: model.structure_reliability, grade: peer_reviewed,
+     value_text: "per-layer Ri 0.99 → whole chip 0.81791 (N 20), 0.13398 (N 200), 0.00657 (N 500)", sources: [nasa-batio3-mlcc-failure-mechanisms],
+     evidence: {page: bme-reliability-model, quote: "| 0.99000 | 0.81791 | 0.13398 | 0.00657 |"}}
+  - {id: claim.reliability.ri_n200_summary_error, type: Claim, about: model.structure_reliability, grade: superseded,
+     value_text: "\"per-layer reliability of 0.999 collapses to 0.13 at N=200\" (summary sentence; Table I gives 0.81865 for 0.999 and 0.13398 for 0.99)",
+     sources: [nasa-nepp-bme-mlcc-reliability], note: "wiki error: 0.999^200 = 0.819; 0.13 belongs to Ri = 0.99",
+     evidence: {page: nasa-nepp-bme-mlcc-reliability, quote: 'corrected 2026-12-08 from "0.999 collapses to 0.13"'}}
+  - {id: claim.reliability.chip_size_invariance, type: Claim, about: prop.chip_reliability, grade: peer_reviewed,
+     value_text: "layer area ×6.76 (0402 → 0805), ×103 (→ 2220), but thicker d compensates: reliability roughly chip-size independent",
+     sources: [nasa-nepp-bme-mlcc-reliability], evidence: {page: bme-reliability-model, quote: "overall MLCC reliability is roughly chip-size independent"}}
+  - {id: claim.reliability.voltage_per_grain_cluster, type: Claim, about: param.design.voltage_per_grain, grade: peer_reviewed, context: "three AEC-Q200 BME 0805 0.47 µF 50 V parts at 250 V / 175 °C",
+     value_text: "12.45–14.75 V per grain", value: {min: 12.45, max: 14.75, unit: V},
+     sources: [nasa-ir-degradation-ni-batio3-2015], evidence: {page: nasa-ir-degradation-ni-batio3-2015, quote: "V/grain values are tightly clustered (12.5–14.8)"}}
+  - {id: claim.reliability.commercial_layer_count, type: Claim, about: param.design.active_layers, grade: peer_reviewed, context: commercial BME,
+     value_text: "N > 250 layers typical", value: {min: 250, unit: "1"},
+     sources: [nasa-general-reliability-model-ni-batio3], evidence: {page: nasa-general-reliability-model-ni-batio3, quote: "| Commercial BME typical N | > 250 layers | Liu 2014 |"}}
+
+  # --- MTTF / life data ---
+  - {id: claim.reliability.halt_bme_vs_pme_c0g, type: Claim, about: prop.mttf, grade: vendor_spec, context: "C0G 1206 10 nF at 175 °C / 400 V",
+     value_text: "BME C0G 869.6 min vs PME C0G 62.6 min (13.9×)", value: {nominal: 869.6, unit: min},
+     sources: [escies-bme-mlcc-high-reliability], evidence: {page: escies-bme-mlcc-high-reliability, quote: "| BME C0G 1206 / 10 nF | 869.6 minutes (13.9× longer) |"}}
+  - {id: claim.reliability.halt_ca_content, type: Claim, about: prop.mttf, grade: peer_reviewed, context: "KEMET Y-doped X7R, 7.5 µm, 68 layers, 140 °C / 400 V",
+     value_text: "Ca-poor 37 h; Ca-intermediate (~2.8 mol%) catastrophic < 1 s; Ca-rich intermediate", value: {nominal: 37, unit: h},
+     sources: [hernandez-lopez-2018-kemet-x7r-halt], evidence: {page: hernandez-lopez-2018-kemet-x7r-halt, quote: "Ca-poor (MLCC-1): longest HALT life, 37 hours at 140 °C / 400 V before failure."}}
+  - {id: claim.reliability.intel_life_drop, type: Claim, about: prop.mttf, grade: peer_reviewed, context: "Intel 2010 report cited by Liu 2012",
+     value_text: "usable life fell from thousands of years (model) to as low as 5 years as volumetric efficiency rose",
+     sources: [nasa-batio3-mlcc-failure-mechanisms], evidence: {page: nasa-batio3-mlcc-failure-mechanisms, quote: "to as low as 5 years as volumetric efficiency increased"}}
+  - {id: claim.reliability.life_4000h_zero_fail, type: Claim, about: test.mil_life_test, grade: vendor_spec, context: "KEMET BME C0G and X7R portfolios, 2 × U_R, 125 °C, 4 000 h",
+     value_text: "zero failures across multiple part types (one X7R 0805 2.2 µF outlier failed at 2 000–3 000 h)", value: {nominal: 4000, unit: h},
+     sources: [escies-bme-mlcc-high-reliability], evidence: {page: escies-bme-mlcc-high-reliability, quote: "Both BME C0G and BME X7R portfolios passed with zero failures across multiple part types"}}
+  - {id: claim.reliability.bx_ranking_125c, type: Claim, about: prop.bx_life, grade: peer_reviewed,
+     value_text: "rank parts by BX life at 125 °C / 2 × U_R rather than extrapolating to room temperature", sources: [dr-03],
+     evidence: {page: accelerated-life-testing-mlcc, quote: "Liu proposes ranking parts by BX life at 125 °C / 2 × U_R instead of extrapolating to room temperature."}}
+  - {id: claim.reliability.beta_tight, type: Claim, about: param.reliability.weibull_shape, grade: textbook,
+     value_text: "β > 10: very tight distribution, one dominant deterministic mechanism", value: {min: 10, unit: "1"}, sources: [nasa-nepp-bme-mlcc-reliability],
+     evidence: {page: weibull-distribution, quote: "| > 10 | Very tight failure-time distribution; usually one dominant deterministic mechanism. |"}}
+  - {id: claim.reliability.beta_random_esd, type: Claim, about: param.reliability.weibull_shape, grade: textbook,
+     value_text: "β = 1: random / memoryless failures from an external cause, e.g. ESD", value: {nominal: 1, unit: "1"}, sources: [nasa-nepp-bme-mlcc-reliability],
+     evidence: {page: weibull-distribution, quote: "| = 1 | Random / memoryless failures (exponential distribution). External cause, e.g., ESD. |"}}
+  - {id: claim.reliability.early_failures_extrinsic, type: Claim, about: fail.dielectric_breakdown, grade: peer_reviewed,
+     value_text: "early failures in thin-layer BME have β > 1 and are extrinsic-defect-driven catastrophic failures, not infant mortality",
+     sources: [nasa-batio3-mlcc-failure-mechanisms], evidence: {page: weibull-distribution, quote: "These are not infant-mortality defects — they're extrinsic-defect-driven catastrophic failures"}}
+  - {id: claim.reliability.fit_tdk_two_fail, type: Claim, about: prop.fit_rate, grade: vendor_spec, context: "χ²-type coefficient for two failures",
+     value_text: "TDK two-failure coefficient 1.55 (snippet)", value: {nominal: 1.55, unit: "1"}, sources: [dr-03],
+     evidence: {page: mlcc-life-humidity-reliability-research-notes, quote: "TDK two-failure coefficient 1.55 (snippet) vs χ² value ≈ 3.1."}}
+  - {id: claim.reliability.fit_chi2_two_fail, type: Claim, about: prop.fit_rate, grade: derived, context: "χ² value for two failures",
+     value_text: "χ² value ≈ 3.1", value: {nominal: 3.1, unit: "1"}, sources: [dr-03],
+     evidence: {page: mlcc-life-humidity-reliability-research-notes, quote: "TDK two-failure coefficient 1.55 (snippet) vs χ² value ≈ 3.1."}}
+
+  # --- aging ---
+  - {id: claim.reliability.aging_c0g, type: Claim, about: param.reliability.aging_rate, grade: general_practice, context: C0G / NP0,
+     value_text: "≈ 0 %/decade (paraelectric, no domains)", value: {nominal: 0, unit: "%/decade"}, sources: [psma-ceramic-capacitor-basics],
+     evidence: {page: aging-class-2, quote: "| C0G / NP0 | ≈ 0 |"}}
+  - {id: claim.reliability.aging_reversible, type: Claim, about: prop.capacitance_aging, grade: general_practice,
+     value_text: "fully reversible by heating above T_C (typ. 150 °C × 1 h); the aging clock restarts", sources: [wiki],
+     evidence: {page: aging-class-2, quote: "Aging is fully reversible by heating above T_c (typically 150 °C × 1 h)."}}
+  - {id: claim.reliability.bias_aging_vs_natural, type: Claim, about: param.reliability.bias_aging_rate, grade: vendor_spec,
+     value_text: "bias aging 5–10× faster than natural aging (BME); ≈ 1× on PME", value: {min: 5, max: 10, unit: "1"}, context: "ratio to natural rate",
+     sources: [vishay-x7r-cap-drift-dc-bias], evidence: {page: dc-bias-aging, quote: "Under bias: an accelerated rate (typically 5–10× faster on BME, 1× on PME)"}}
+  - {id: claim.reliability.bias_aging_test_fields, type: Claim, about: meas.test.bias_aging_drift, grade: vendor_spec, context: "0603 X7R 100 nF 50 V",
+     value_text: "40 % U_R (20 V, 2.5 V/µm) and 100 % U_R (50 V, 6 V/µm), 1 000 h", value: {nominal: 1000, unit: h},
+     sources: [vishay-x7r-cap-drift-dc-bias], evidence: {page: dc-bias-aging, quote: "at 40 % rated V (20 V_dc, 2.5 V/µm field) and 100 % rated V (50 V_dc, 6 V/µm field) for 1000 hours"}}
+  - {id: claim.design.bias_loss_after_life_derating, type: Claim, about: prop.dc_bias_loss, grade: general_practice,
+     value_text: "a voltage that passes life derating can still lose 60–80 % of C", value: {min: 60, max: 80, unit: "%"}, sources: [wiki],
+     evidence: {page: voltage-derating-mlcc, quote: "a voltage choice that passes life derating can still lose 60-80 % of C"}}
+
+  # --- ESR / ESL / PDN ---
+  - {id: claim.electrical.esr_rc_rule, type: Claim, about: prop.esr, grade: general_practice,
+     value_text: "1/(ESR·C) ≳ f_operating: the RC time constant must be shorter than the switching period", sources: [kyocera-avx-esr-esl-decoupling],
+     evidence: {page: esr-esl-srf, quote: "the RC time constant must be shorter than the switching period"}}
+  - {id: claim.electrical.esl_value_independent, type: Claim, about: prop.esl, grade: general_practice, context: "10 µF vs 100 nF MLCC in the same footprint",
+     value_text: "essentially the same ESL, ~0.5–1 nH", value: {min: 0.5, max: 1.0, unit: nH}, sources: [wiki],
+     evidence: {page: decoupling-design-rules, quote: "have essentially the same ESL (~0.5–1 nH)"}}
+  - {id: claim.electrical.via_length_rule, type: Claim, about: param.design.via_length, grade: general_practice,
+     value_text: "via length ≤ board thickness; thinner stack-ups or buried vias where possible", sources: [wiki],
+     evidence: {page: decoupling-design-rules, quote: "Via length: ≤ board thickness"}}
+  - {id: claim.electrical.pdn_band, type: Claim, about: param.design.target_impedance, grade: general_practice,
+     value_text: "Z_target must hold from DC to f_clk × 3–5", sources: [wiki],
+     evidence: {page: decoupling-design-rules, quote: "(typically DC to f_clk × 3–5)"}}
+  - {id: claim.electrical.ac_rms_500v_c0g, type: Claim, about: param.design.applied_voltage, grade: vendor_spec, context: "500 V C0G 1210, pure AC",
+     value_text: "≈ 176 V_rms from V_rms < U_R/(2√2)", value: {nominal: 176, unit: Vrms}, sources: [dr-02],
+     evidence: {page: mlcc-electrical-stress-research-notes, quote: "Example: 500 V C0G 1210 → 176 V_rms."}}
+  - {id: claim.electrical.hv_heat_limited, type: Claim, about: param.design.ripple_current_rms, grade: vendor_spec, context: HV X7R,
+     value_text: "heat-limited above a few tens of kHz", sources: [dr-02],
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "HV X7R parts are usually heat-limited above a few tens of kHz"}}
+
+  # --- surge / DWV / pulse / HV ---
+  - {id: claim.reliability.dwv_vishay_vj, type: Claim, about: test.dwv, grade: vendor_spec, context: Vishay VJ,
+     value_text: "250 % for ≤ 250 V; ≥ 150 % at 500 V; ≥ 120 % at 630/1 000 V", sources: [dr-02],
+     evidence: {page: surge-esd-robustness-mlcc, quote: "Vishay VJ: 250 % for ≤ 250 V, ≥ 150 % at 500 V, ≥ 120 % at 630/1 000 V"}}
+  - {id: claim.design.hot_plug_ecss, type: Claim, about: param.design.applied_voltage, grade: standard, context: "space, hot-plugged inputs (ECSS)",
+     value_text: "peak ≤ derated value + 10 % or 80 % U_R, whichever is lower", sources: [dr-02],
+     evidence: {page: surge-esd-robustness-mlcc, quote: "space: ≤ derated value + 10 % or 80 % U_R, whichever is lower, per ECSS"}}
+  - {id: claim.reliability.pulse_discharge_series, type: Claim, about: param.design.dv_dt, grade: vendor_spec, context: KEMET C0G pulse-discharge series,
+     value_text: "1 000–3 500 V, ≈ 100 ns pulses, 2824–3640 cases", sources: [dr-02],
+     evidence: {page: surge-esd-robustness-mlcc, quote: "KEMET C0G pulse-discharge series, 1 000-3 500 V, ≈ 100 ns pulses, 2824-3640 cases"}}
+  - {id: claim.reliability.safety_part_creepage, type: Claim, about: param.design.creepage_distance, grade: vendor_spec, context: "Knowles SYX/UYX Y2/X1 safety MLCC",
+     value_text: "4 mm guaranteed creepage; 100 % DWV at 4 kV", value: {nominal: 4, unit: mm}, sources: [dr-02],
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "4 mm guaranteed creepage, 100 % DWV at 4 kV"}}
+
 
 edges:
   # ------------------------------------------------------------------ mechanisms -> failures / properties
@@ -1017,17 +1246,246 @@ edges:
   - {from: claim.design.surge_12_15x_myth, rel: contradicts, to: claim.design.surge_within_ur, extracted_by: manual,
      note: "resolved: no vendor source for a 1.2–1.5 × U_R surge allowance"}
 
+  # ================================================================== edges added 2026-12-08 (expansion pass)
+  # --- mechanism chain (Mechanism -> Mechanism now allowed) ---
+  - {from: mech.oxygen_vacancy_migration, rel: causes, to: mech.schottky_barrier_lowering, extracted_by: manual,
+     evidence: {page: oxygen-vacancy-migration, quote: "They pile up at grain boundaries, reducing the Schottky depletion-barrier height (Heywang-Jonker model)."}}
+  - {from: mech.schottky_barrier_lowering, rel: causes, to: mech.gb_thermionic_emission, extracted_by: manual,
+     note: "a lower barrier passes more thermionic current; conduction is set by the GB barriers in series",
+     evidence: {page: heywang-jonker-model, quote: "Conduction through the polycrystal goes through the GB barriers, not the grain interiors"}}
+  - {from: mech.defect_field_concentration, rel: causes, to: prop.breakdown_field, extracted_by: manual, note: "lowers the effective breakdown field below the intrinsic limit",
+     evidence: {page: dielectric-breakdown, quote: "breakdown happens there well below the bulk intrinsic limit"}}
+  - {from: param.reliability.test_voltage_ratio, rel: affects, to: mech.thermal_runaway, sign: "+", extracted_by: manual,
+     note: "over-voltage stress shifts the runaway threshold and creates a mode absent at use voltage; temperature moves it far less",
+     evidence: {page: accelerated-life-testing-mlcc, quote: "a 50 V BME part tested at 500 V instead of 100 V doubles the critical barrier height (0.26 → 0.52 eV)"}}
+
+  # --- IR, leakage and barrier ---
+  - {from: prop.leakage_current, rel: affects, to: prop.insulation_resistance, sign: "-", extracted_by: manual, formula: "IR = V / I",
+     evidence: {page: insulation-resistance, quote: "IR = V / I."}}
+  - {from: prop.insulation_resistance, rel: affects, to: prop.ir_rc_product, sign: "+", extracted_by: manual, formula: "RC = IR · C",
+     evidence: {page: insulation-resistance, quote: "1 s = 1 MΩ·µF = 1 ΩF"}}
+  - {from: prop.capacitance, rel: affects, to: prop.ir_rc_product, sign: "+", extracted_by: manual, formula: "RC = IR · C",
+     note: "at fixed IR; in practice IR falls with electrode area, so RC is roughly area-independent",
+     evidence: {page: insulation-resistance, quote: "1 s = 1 MΩ·µF = 1 ΩF"}}
+  - {from: param.design.overlap_area, rel: affects, to: prop.insulation_resistance, sign: "-", extracted_by: manual,
+     evidence: {page: insulation-resistance, quote: "Big caps have lower IR specs because the dielectric has more area (more parallel leakage paths) at the same thickness."}}
+  - {from: param.reliability.gb_acceptor_state_density, rel: propagates_to, to: param.reliability.barrier_height, sign: "+", extracted_by: manual,
+     formula: "φ_B = e²·n_s²/(8·ε0·εr·N_d)",
+     evidence: {page: heywang-jonker-model, quote: "A higher acceptor state density n_s → higher barrier → higher IR."}}
+  - {from: param.dielectric.oxygen_vacancy_concentration, rel: propagates_to, to: param.reliability.barrier_decay_rate, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "residual V_O feeds the electromigration that decays φ_B; the page states the dependence, not its slope",
+     evidence: {page: defect-chemistry-batio3, quote: "The simulator's f_age and reliability degradation factors depend on residual [V_O] which is set by:"}}
+  - {from: param.reliability.leakage_growth_time_constant, rel: affects, to: prop.leakage_current, sign: "-", extracted_by: manual,
+     formula: "I(t) = I(t0) · exp((t − t0)/τ_SD)", note: "at a given time under stress",
+     evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "I(t) = I_0 · exp((t-t_0)/τ_SD)"}}
+  - {from: param.reliability.leakage_growth_time_constant, rel: propagates_to, to: param.reliability.weibull_scale, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "TTF tracks τ_SD (ratio 1.5–2 in one data set)",
+     evidence: {page: nasa-time-dependent-ir-2013-prb, quote: "τ_SD / TTF ≈ 1.5–2× (i.e., leakage doubles in about half the time-to-failure)"}}
+  - {from: param.reliability.failure_criterion_leakage, rel: propagates_to, to: param.reliability.weibull_scale, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "a higher threshold is reached later; the shift depends on each part's initial leakage, which biases comparisons",
+     evidence: {page: accelerated-life-testing-mlcc, quote: "The TTF / degradation-time-constant ratio depends on the threshold and the initial leakage"}}
+  - {from: param.design.dielectric_thickness, rel: affects, to: fail.ir_degradation, sign: "-", extracted_by: manual,
+     evidence: {page: chun-2024-screp-batio3-mlcc-degradation, quote: "HALT pass/fail tied to geometry: thinner dielectric + higher CV → more HALT failures."}}
+
+  # --- life models: fitted coefficients (Model -> ParameterDef) ---
+  - {from: model.prokopowicz_vaskas, rel: has_param, to: param.reliability.voltage_acceleration_exponent, extracted_by: manual}
+  - {from: model.prokopowicz_vaskas, rel: has_param, to: param.reliability.activation_energy, extracted_by: manual}
+  - {from: model.prokopowicz_vaskas, rel: has_param, to: param.reliability.acceleration_factor, extracted_by: manual}
+  - {from: model.bme_two_mode, rel: has_param, to: param.reliability.voltage_acceleration_exponent, extracted_by: manual}
+  - {from: model.bme_two_mode, rel: has_param, to: param.reliability.activation_energy, extracted_by: manual}
+  - {from: model.bme_two_mode, rel: has_param, to: param.reliability.field_acceleration_coefficient, extracted_by: manual}
+  - {from: model.weibull, rel: has_param, to: param.reliability.weibull_shape, extracted_by: manual}
+  - {from: model.weibull, rel: has_param, to: param.reliability.weibull_scale, extracted_by: manual}
+  - {from: model.structure_reliability, rel: has_param, to: param.reliability.structure_exponent, extracted_by: manual}
+  - {from: model.barrier_decay, rel: has_param, to: param.reliability.barrier_decay_rate, extracted_by: manual}
+  - {from: model.barrier_decay, rel: has_param, to: param.reliability.barrier_height, extracted_by: manual}
+  - {from: model.barrier_decay, rel: has_param, to: param.reliability.activation_energy, extracted_by: manual}
+  - {from: model.barrier_decay, rel: has_param, to: param.reliability.leakage_growth_time_constant, extracted_by: manual}
+  - {from: model.heywang_jonker, rel: has_param, to: param.reliability.barrier_height, extracted_by: manual}
+  - {from: model.heywang_jonker, rel: has_param, to: param.reliability.gb_acceptor_state_density, extracted_by: manual}
+  - {from: model.aging_log_law, rel: has_param, to: param.reliability.aging_rate, extracted_by: manual}
+  - {from: model.vcc_sigmoid, rel: has_param, to: param.design.vcc_e0, extracted_by: manual}
+  - {from: model.vcc_sigmoid, rel: has_param, to: param.design.vcc_exponent, extracted_by: manual}
+
+  # --- life models: influences ---
+  - {from: param.reliability.acceleration_factor, rel: affects, to: prop.mttf, sign: "+", extracted_by: manual, formula: "t_use = AF · t_test",
+     note: "life at the use condition", evidence: {page: voltage-derating-mlcc, quote: "1 000 h at 85 °C / 20 V corresponds to ≈ 362 000 h (≈ 41 years) at 65 °C / 5 V"}}
+  - {from: param.reliability.acceleration_factor, rel: affects, to: prop.fit_rate, sign: "-", extracted_by: manual, formula: "λ_upper = χ²(CL; 2r + 2) / (2·N·t·AF)",
+     evidence: {page: accelerated-life-testing-mlcc, quote: "λ_upper = χ²(CL; 2r + 2) / (2·N·t·AF); FIT = λ × 10⁹ h."}}
+  - {from: param.reliability.test_unit_hours, rel: affects, to: prop.fit_rate, sign: "-", extracted_by: manual, formula: "λ_upper = χ²(CL; 2r + 2) / (2·N·t·AF)",
+     note: "the demonstrable upper bound falls with more unit-hours",
+     evidence: {page: accelerated-life-testing-mlcc, quote: "λ_upper = χ²(CL; 2r + 2) / (2·N·t·AF); FIT = λ × 10⁹ h."}}
+  - {from: param.reliability.confidence_level, rel: affects, to: prop.fit_rate, sign: "+", extracted_by: manual, note: "stated upper bound at higher confidence",
+     evidence: {page: accelerated-life-testing-mlcc, quote: "0.001 %/1 000 h needs 91.6 × 10⁶ unit-hours (230 × 10⁶ at 90 % CL)"}}
+  - {from: param.reliability.test_temperature, rel: propagates_to, to: param.reliability.voltage_acceleration_exponent, sign: "-", extracted_by: manual, note: "BME X7R (Yousefian 2023)",
+     evidence: {page: mlcc-life-humidity-reliability-research-notes, quote: "7.1 → 5.9 as T rises 135 → 165 °C"}}
+  - {from: param.reliability.test_voltage_ratio, rel: propagates_to, to: param.reliability.activation_energy, sign: "+", extracted_by: manual, note: "BME X7R (Yousefian 2023)",
+     evidence: {page: mlcc-life-humidity-reliability-research-notes, quote: "Ea 1.45 → 2.20 eV as V rises"}}
+  - {from: param.reliability.structure_exponent, rel: affects, to: prop.chip_reliability, sign: "+", extracted_by: manual, confidence: 0.7,
+     formula: "P = 1 − (r̄/d)^α, R_chip = P^N", note: "sign from the formula with r̄/d < 1",
+     evidence: {page: bme-reliability-model, quote: "α ≈ 6 for V ≤ 50 V, α ≈ 5 for V > 50 V — fitted from accelerated life-test data on commercial BMEs."}}
+  - {from: param.design.rated_voltage, rel: propagates_to, to: param.reliability.structure_exponent, sign: "-", extracted_by: manual, note: "step: 6 up to 50 V, 5 above",
+     evidence: {page: bme-reliability-model, quote: "α ≈ 6 for V ≤ 50 V, α ≈ 5 for V > 50 V — fitted from accelerated life-test data on commercial BMEs."}}
+  - {from: param.sintering.grain_size, rel: affects, to: prop.chip_reliability, sign: "-", extracted_by: manual, formula: "P = 1 − (r̄/d)^α, R_chip = P^N",
+     evidence: {page: bme-reliability-model, quote: "where r̄ is the average BaTiO₃ grain size, d the dielectric thickness, N the active layer count."}}
+  - {from: param.design.applied_voltage, rel: propagates_to, to: param.design.voltage_per_grain, sign: "+", extracted_by: manual, formula: "V_grain = V / (d/r̄)",
+     evidence: {page: bme-reliability-model, quote: "parts with the same V/(d/r̄) have nearly identical MTTF regardless of total d"}}
+  - {from: param.design.grains_per_layer, rel: propagates_to, to: param.design.voltage_per_grain, sign: "-", extracted_by: manual, formula: "V_grain = V / (d/r̄)",
+     evidence: {page: bme-reliability-model, quote: "parts with the same V/(d/r̄) have nearly identical MTTF regardless of total d"}}
+  - {from: param.design.voltage_per_grain, rel: affects, to: prop.mttf, sign: "-", extracted_by: manual,
+     evidence: {page: bme-reliability-model, quote: 'The "voltage per grain boundary" is the truly invariant quantity'}}
+
+  # --- breakdown, arc-over, HV construction ---
+  - {from: prop.breakdown_field, rel: affects, to: fail.dielectric_breakdown, sign: "-", extracted_by: manual,
+     evidence: {page: dielectric-breakdown, quote: "The catastrophic loss of insulating capability of a dielectric when the electric field exceeds a material-specific threshold."}}
+  - {from: mitig.dielectric_defect_control, rel: affects, to: prop.breakdown_field, sign: "+", extracted_by: manual,
+     evidence: {page: dielectric-breakdown, quote: "Pushes the defect-localized breakdown closer to intrinsic."}}
+  - {from: fail.internal_void, rel: can_induce, to: fail.dielectric_breakdown, extracted_by: manual,
+     evidence: {page: failure-modes-mlcc, quote: "Inter-electrode voids from ceramic porosity reduce active overlap area and concentrate field."}}
+  - {from: mitig.conformal_coating, rel: affects, to: mech.surface_ionization, sign: "-", extracted_by: manual,
+     evidence: {page: dielectric-breakdown, quote: "low-K coating over the chip lengthens creepage path and suppresses surface ionization"}}
+  - {from: param.design.creepage_distance, rel: affects, to: prop.surface_arc_over_voltage, sign: "+", extracted_by: manual,
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "Space the pads, radius the corners, maximize creepage."}}
+  - {from: mitig.flux_cleaning, rel: affects, to: prop.surface_arc_over_voltage, sign: "+", extracted_by: manual,
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "Humidity, flux residue and solder balls lower the inception voltage."}}
+  - {from: prop.surface_arc_over_voltage, rel: affects, to: fail.surface_arc_over, sign: "-", extracted_by: manual,
+     note: "a lower inception voltage means arc-over at a lower working voltage",
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "Humidity, flux residue and solder balls lower the inception voltage."}}
+  - {from: prop.capacitance, rel: affects, to: fail.surface_arc_over, sign: "+", extracted_by: manual,
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "High-K and high-C parts are more susceptible; C0G is usually not affected (Knowles)"}}
+  - {from: fail.surface_arc_over, rel: mitigated_by, to: mitig.class1_dielectric, extracted_by: manual,
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "High-K and high-C parts are more susceptible; C0G is usually not affected (Knowles)"}}
+  - {from: mitig.series_floating_electrode, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "C drops to C/N, voltage capability rises"}}
+  - {from: mitig.series_floating_electrode, rel: affects, to: prop.breakdown_voltage, sign: "+", extracted_by: manual,
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "C drops to C/N, voltage capability rises"}}
+  - {from: param.design.series_section_count, rel: propagates_to, to: param.design.operating_field, sign: "-", extracted_by: manual, formula: "E = V / (N_s · d)",
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "N internal series sections cut the field per section"}}
+  - {from: param.design.series_section_count, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual, formula: "C → C / N_s",
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "C drops to C/N, voltage capability rises"}}
+  - {from: param.design.series_section_count, rel: affects, to: prop.breakdown_voltage, sign: "+", extracted_by: manual,
+     evidence: {page: dielectric-breakdown, quote: "Serial / cascade electrode designs — split chip into N series sub-caps so each sees V/N"}}
+  - {from: prop.capacitance, rel: affects, to: prop.breakdown_voltage, sign: "-", extracted_by: manual, note: "2220 X7R 250 VAC X1/Y2 impulse breakdown, four vendors",
+     evidence: {page: high-voltage-and-safety-mlcc, quote: "averaged 6.1 to > 8.5 kV impulse breakdown, falling as C rose from 1 to 4.7 nF"}}
+
+  # --- ESD ---
+  - {from: prop.capacitance, rel: affects, to: prop.esd_withstand, sign: "+", extracted_by: manual, formula: "V_DUT ≈ V_ch · C_gun / (C_gun + C_DUT)",
+     evidence: {page: surge-esd-robustness-mlcc, quote: "Small-C, small-size parts take most of the gun voltage"}}
+  - {from: param.design.dielectric_thickness, rel: affects, to: prop.esd_withstand, sign: "±", extracted_by: manual, note: "direction not given; the C trend is not universal",
+     evidence: {page: surge-esd-robustness-mlcc, quote: "Dielectric thickness and type matter too, so the trend is not universal."}}
+  - {from: prop.esd_withstand, rel: affects, to: fail.esd_damage, sign: "-", extracted_by: manual,
+     evidence: {page: surge-esd-robustness-mlcc, quote: "For connector-side ESD caps, use a part with a published ESD rating, or a TVS, rather than relying on U_R."}}
+
+  # --- self-heating ---
+  - {from: prop.esr, rel: affects, to: prop.self_heating_temperature_rise, sign: "+", extracted_by: manual, formula: "ΔT = I_rms² · ESR(f) · R_th",
+     evidence: {page: ripple-current-self-heating, quote: "ΔT = I_rms² · ESR(f) · R_th"}}
+  - {from: prop.self_heating_temperature_rise, rel: affects, to: fail.self_heating_overstress, sign: "+", extracted_by: manual, formula: "T_amb,max = T_upper − ΔT_self",
+     evidence: {page: ripple-current-self-heating, quote: "The surface temperature including self-heating must stay at or below the upper category temperature:"}}
+  - {from: param.design.operating_temperature, rel: affects, to: fail.self_heating_overstress, sign: "+", extracted_by: manual, formula: "T_amb,max = T_upper − ΔT_self",
+     evidence: {page: ripple-current-self-heating, quote: "T_amb,max = T_upper − ΔT_self"}}
+  - {from: param.design.upper_category_temperature, rel: affects, to: fail.self_heating_overstress, sign: "-", extracted_by: manual, formula: "T_amb,max = T_upper − ΔT_self",
+     evidence: {page: ripple-current-self-heating, quote: "T_amb,max = T_upper − ΔT_self"}}
+  - {from: param.design.chip_length, rel: propagates_to, to: param.design.thermal_resistance, sign: "-", extracted_by: manual,
+     note: "but the same C in a bigger case can raise ESR; check per part",
+     evidence: {page: ripple-current-self-heating, quote: "Larger cases radiate more and run cooler at the same power"}}
+  - {from: mitig.class1_dielectric, rel: affects, to: prop.esr, sign: "-", extracted_by: manual,
+     evidence: {page: ripple-current-self-heating, quote: "Class 1 dielectrics handle far more AC current because their ESR is lower across frequency"}}
+
+  # --- ESR / ESL / SRF / PDN ---
+  - {from: prop.dissipation_factor, rel: affects, to: prop.esr, sign: "+", extracted_by: manual, formula: "R_d = tan δ / (ω·C)", note: "dielectric-loss part, below SRF",
+     evidence: {page: esr-esl-srf, quote: "Dielectric loss (below SRF): R_d = tan δ / (ω·C)."}}
+  - {from: prop.esl, rel: affects, to: prop.srf, sign: "-", extracted_by: manual, formula: "f_SRF = 1/(2π·√(ESL·C))",
+     evidence: {page: esr-esl-srf, quote: "At SRF the capacitive and inductive reactances cancel; total impedance equals ESR (its minimum)."}}
+  - {from: prop.capacitance, rel: affects, to: prop.srf, sign: "-", extracted_by: manual, formula: "f_SRF = 1/(2π·√(ESL·C))",
+     evidence: {page: esr-esl-srf, quote: "| 10 µF · 0.5 nH ESL MLCC | ~7 MHz |"}}
+  - {from: prop.esr, rel: affects, to: prop.impedance, sign: "+", extracted_by: manual, formula: "Z = √(ESR² + (ωL − 1/ωC)²)", note: "sets the floor at SRF",
+     evidence: {page: esr-esl-srf, quote: "At SRF the capacitive and inductive reactances cancel; total impedance equals ESR (its minimum)."}}
+  - {from: prop.esl, rel: affects, to: prop.impedance, sign: "+", extracted_by: manual, formula: "Z = √(ESR² + (ωL − 1/ωC)²)", note: "above SRF",
+     evidence: {page: esr-esl-srf, quote: "Above SRF the part behaves as an inductor."}}
+  - {from: prop.capacitance, rel: affects, to: prop.impedance, sign: "-", extracted_by: manual, formula: "Z = √(ESR² + (ωL − 1/ωC)²)", note: "below SRF only; ESR sets the floor",
+     evidence: {page: esr-esl-srf, quote: "Adding capacitance does not always reduce ripple — at fixed ESR, the ESR sets the floor."}}
+  - {from: prop.esr, rel: affects, to: fail.pdn_antiresonance, sign: "-", extracted_by: manual, formula: "Z_peak,damped = Z_peak · 1/(1 + 2ζ·√(C2/C1)), ζ = R_d/(2·√(L1/C2))",
+     evidence: {page: decoupling-design-rules, quote: "Adding ESR R_d flattens the peak:"}}
+  - {from: prop.esl, rel: affects, to: fail.pdn_antiresonance, sign: "+", extracted_by: manual, formula: "Z_peak ≈ √(L1/C2)",
+     evidence: {page: decoupling-design-rules, quote: "where L_1 is ESL of the smaller-cap and C_2 is the larger-cap."}}
+  - {from: param.design.target_impedance, rel: propagates_to, to: param.design.parallel_cap_count, sign: "-", extracted_by: manual, confidence: 0.7,
+     formula: "N ≥ |Z_single| / Z_target", note: "with Z_N = Z_single / N",
+     evidence: {page: decoupling-design-rules, quote: "The decoupling network must keep |Z_PDN(f)| ≤ Z_target across the operating frequency range"}}
+  - {from: param.design.via_length, rel: affects, to: prop.esl, sign: "+", extracted_by: manual,
+     evidence: {page: decoupling-design-rules, quote: "minimizing via length and keeping vias close together reduces ESL significantly"}}
+  - {from: param.design.cap_to_pin_distance, rel: affects, to: prop.esl, sign: "+", extracted_by: manual, note: "mounted loop inductance",
+     evidence: {page: decoupling-design-rules, quote: "Place capacitor as close as possible to IC pin (loop area is dominant)."}}
+  - {from: mitig.low_inductance_geometry, rel: affects, to: prop.esl, sign: "-", extracted_by: manual,
+     evidence: {page: esr-esl-srf, quote: "| Reverse-geometry (0306, 0204 — long side at the terminal) | 0.2–0.5 nH |"}}
+
+  # --- aging ---
+  - {from: prop.capacitance_aging, rel: affects, to: fail.capacitance_drift, sign: "+", extracted_by: manual,
+     evidence: {page: aging-class-2, quote: "the effective aging rate is the natural rate plus the dc-bias-aging component"}}
+  - {from: prop.dc_bias_aging_drift, rel: affects, to: fail.capacitance_drift, sign: "+", extracted_by: manual,
+     evidence: {page: dc-bias-aging, quote: "The slow tail can dominate the long-term capacitance budget."}}
+  - {from: mitig.pme_electrode, rel: affects, to: prop.dc_bias_aging_drift, sign: "-", extracted_by: manual,
+     evidence: {page: dc-bias-aging, quote: "The PME advantage (no reducing-atmosphere firing → fewer vacancies) is consistent with Vishay PME's much smaller drift."}}
+
+  # --- measurement and detection ---
+  - {from: prop.esd_withstand, rel: measured_by, to: meas.test.esd_hbm, extracted_by: manual}
+  - {from: prop.esd_withstand, rel: measured_by, to: meas.test.esd_iec_61000_4_2, extracted_by: manual}
+  - {from: param.reliability.esd_charge_voltage, rel: measured_by, to: meas.test.esd_hbm, extracted_by: manual, note: "the test level is the charge voltage"}
+  - {from: param.reliability.esd_charge_voltage, rel: measured_by, to: meas.test.esd_iec_61000_4_2, extracted_by: manual, note: "the test level is the charge voltage"}
+  - {from: test.esd_hbm, rel: measured_by, to: meas.test.esd_hbm, extracted_by: manual}
+  - {from: test.esd_iec_61000_4_2, rel: measured_by, to: meas.test.esd_iec_61000_4_2, extracted_by: manual}
+  - {from: fail.esd_damage, rel: detected_by, to: meas.test.esd_hbm, extracted_by: manual}
+  - {from: fail.esd_damage, rel: detected_by, to: meas.test.esd_iec_61000_4_2, extracted_by: manual}
+  - {from: param.reliability.aging_rate, rel: measured_by, to: meas.test.aging_rate_zero_bias, extracted_by: manual}
+  - {from: prop.capacitance_aging, rel: measured_by, to: meas.test.aging_rate_zero_bias, extracted_by: manual}
+  - {from: meas.test.aging_rate_zero_bias, rel: uses_equipment, to: equip.test.deaging_oven, extracted_by: manual}
+  - {from: param.reliability.bias_aging_rate, rel: measured_by, to: meas.test.bias_aging_drift, extracted_by: manual}
+  - {from: prop.dc_bias_aging_drift, rel: measured_by, to: meas.test.bias_aging_drift, extracted_by: manual}
+  - {from: fail.capacitance_drift, rel: detected_by, to: meas.test.bias_aging_drift, extracted_by: manual}
+  - {from: param.reliability.weibull_shape, rel: measured_by, to: meas.test.weibull_ttf_fit, extracted_by: manual}
+  - {from: param.reliability.weibull_scale, rel: measured_by, to: meas.test.weibull_ttf_fit, extracted_by: manual}
+  - {from: prop.mttf, rel: measured_by, to: meas.test.weibull_ttf_fit, extracted_by: manual}
+  - {from: prop.bx_life, rel: measured_by, to: meas.test.weibull_ttf_fit, extracted_by: manual}
+  - {from: param.reliability.voltage_acceleration_exponent, rel: measured_by, to: meas.test.life_stress_matrix_fit, extracted_by: manual}
+  - {from: param.reliability.activation_energy, rel: measured_by, to: meas.test.life_stress_matrix_fit, extracted_by: manual}
+  - {from: param.reliability.field_acceleration_coefficient, rel: measured_by, to: meas.test.life_stress_matrix_fit, extracted_by: manual}
+  - {from: param.reliability.barrier_decay_rate, rel: measured_by, to: meas.test.life_stress_matrix_fit, extracted_by: manual, note: "K ∝ 1/MTTF, Arrhenius slope gives E_k"}
+  - {from: param.reliability.structure_exponent, rel: measured_by, to: meas.test.life_stress_matrix_fit, extracted_by: manual}
+  - {from: param.reliability.acceleration_factor, rel: measured_by, to: meas.test.life_stress_matrix_fit, extracted_by: manual}
+  - {from: param.reliability.leakage_growth_time_constant, rel: measured_by, to: meas.test.leakage_in_situ, extracted_by: manual}
+  - {from: param.reliability.failure_criterion_leakage, rel: measured_by, to: meas.test.leakage_in_situ, extracted_by: manual}
+  - {from: test.halt, rel: measured_by, to: meas.test.leakage_in_situ, extracted_by: manual}
+  - {from: test.halt, rel: measured_by, to: meas.test.weibull_ttf_fit, extracted_by: manual}
+  - {from: test.dwv, rel: measured_by, to: meas.test.dwv_qualification, extracted_by: manual}
+  - {from: test.dwv, rel: measured_by, to: meas.test.flash, extracted_by: manual}
+  - {from: fail.ir_degradation, rel: detected_by, to: meas.test.ir, extracted_by: manual, note: "IR-decade criteria (MIL-PRF-123: 3–4 decades)"}
+
+  - {from: param.design.vcc_exponent, rel: affects, to: prop.dc_bias_loss, sign: "±", extracted_by: manual, formula: "f_VCC(E) = 1/(1 + (E/E0)^p)",
+     note: "higher p: less loss below E0, more above it",
+     evidence: {page: dc-bias-derating, quote: "(E₀ = 4, p = 2) over-predicted DC-bias loss"}}
+
+  # --- contradictions (added) ---
+  - {from: claim.reliability.pv_underprediction_chun, rel: contradicts, to: claim.reliability.pv_overprediction, extracted_by: manual,
+     note: "old Chun summary said single-mode P-V under-predicts TTF against Liu 2014's 6.6× over-prediction; resolved 2026-12-08, the paper makes no such claim"}
+  - {from: claim.reliability.ri_n200_summary_error, rel: contradicts, to: claim.reliability.n_amplifier_table, extracted_by: manual,
+     note: "wiki error on nasa-nepp-bme-mlcc-reliability: 0.13 at N = 200 is the Ri = 0.99 row; resolved 2026-12-08"}
+  - {from: claim.reliability.fit_tdk_two_fail, rel: contradicts, to: claim.reliability.fit_chi2_two_fail, extracted_by: manual,
+     note: "conflict recorded in the dr-03 note; TDK value is snippet-level"}
+  - {from: claim.reliability.phi0_higher_better, rel: contradicts, to: claim.reliability.phi0_optimum_moderate, extracted_by: manual,
+     note: "re-oxidation-anneal treats higher φ(0) as monotonically better (proc_thermal encodes sign −); Liu 2015 finds an optimum"}
+
 gaps:
-  - "Units missing from schema/node_types.yaml (values kept in value_text, unit set to '1' on ParameterDefs): eV (activation_energy, barrier_height), 1/h (barrier_decay_rate), µm/V (field_acceleration_coefficient), A / µA / nA (leakage_current, ripple_current_rms, meas.test.leakage_in_situ), °C/W (thermal_resistance), V/µs (dv_dt), nH (ESL), MHz (SRF), mΩ (ESR, Z_target given as 0.046 Ω), kV (ESD and impulse levels), ppm/°C (Class 1 TCC), %/decade (aging_rate and bias_aging_rate use '%'), MΩ·µF or s (ir_rc_product), FIT (fit_rate)."
-  - "No Mechanism→Mechanism relation: oxygen_vacancy_migration → schottky_barrier_lowering → gb_thermionic_emission is stated on oxygen-vacancy-migration and heywang-jonker-model but cannot be typed."
-  - "No Property→Property / Property→FailureMode influence: ESR → self_heating_temperature_rise (ΔT = I²·ESR·R_th), ESL and capacitance → SRF (f = 1/2π√(LC)), leakage_current ↔ insulation_resistance (IR = V/I), capacitance → esd_voltage_on_part (charge sharing), self_heating_temperature_rise → fail.self_heating_overstress, prop.dc_bias_loss → fail.capacitance_drift. Needs a Property-domain relation or the properties re-cast as output ParameterDefs."
-  - "No Model→ParameterDef relation: model parameters are tied to their model only via described_by (same wiki page) — e.g. n, Ea, AF ↔ model.prokopowicz_vaskas; β, η ↔ model.weibull; A_age ↔ model.aging_log_law; E0, p ↔ model.vcc_sigmoid."
-  - "Structure factor (1 − (r̄/d)^α)^N also needs param.sintering.grain_size → prop.chip_reliability (sign −); not added because the wiki states it only through the formula and the grains-per-layer edge already carries d/r̄."
-  - "Sintering PO2 → residual [V_O] → IR degradation (defect-chemistry-batio3: 'lowering PO₂ drives the reaction right → more V_O') has no residual-vacancy ParameterDef to land on; the re-oxidation file covers PO2 → φ(0)."
-  - "param.reoxidation.gb_barrier_height (φ(0), unit V in proc_thermal.yaml) and param.reliability.barrier_height (φ_B(t), unit '1' here, eV) are linked by propagates_to; consider a common eV unit."
-  - "test.dwv (Test, for defines edges) and meas.test.dwv_qualification / meas.test.flash (MeasurementItems in proc_term_test.yaml) describe the same voltage-proof check; there is no Test ↔ MeasurementItem relation in the schema."
+  # Resolved 2026-12-08 and removed: missing units (eV, 1/h, µm/V, A, °C/W, V/µs, nH, MHz, mΩ, kV, ppm/°C, %/decade, MΩ·µF, FIT now in the
+  # schema and used), Mechanism→Mechanism chain, Model→ParameterDef (has_param), most Property→Property links, grain size → chip
+  # reliability, residual V_O node (param.dielectric.oxygen_vacancy_concentration), φ(0)/φ_B unit mismatch, test.dwv ↔ meas.test.dwv_* link.
+  - "Capacitance → ESD voltage on the part (V_DUT ≈ V_ch·C_gun/(C_gun + C_DUT)) cannot be typed: Property → ParameterDef is not an allowed relation. Encoded instead as prop.capacitance -affects(+)-> prop.esd_withstand."
   - "tcc-dc-bias-interaction worked example uses X5R E0 = 3.0 V/µm, p = 2 while dc-bias-derating gives X5R E0 ≈ 5.7, p ≈ 1.45 (offset, not measured); the wiki does not flag it. Encoded as a contradicts pair without superseding either."
-  - "Chip size: bme-reliability-model says overall reliability is roughly chip-size independent (area 6.76× 0402→0805, 103× to 2220, compensated by thicker d); no case-size ParameterDef exists to attach it to."
+  - "Chip size: bme-reliability-model says overall reliability is roughly chip-size independent (layer area ×6.76 0402→0805, ×103 to 2220, compensated by thicker d). A null effect has no sign, so it is a Claim on prop.chip_reliability, not an edge from param.design.chip_length."
   - "Humidity-bias conditions on insulation-resistance (rated V + 1.3–1.5 V, 100 kΩ, 85 °C/85 % RH, 1000 h) belong to test.humidity_bias (humidity file); not duplicated here."
-  - "IR measurement at elevated temperature, breakdown-voltage ramp test and impedance-analyzer ESR/ESL measurement are implied (IR drops with T, BDV numbers, ESR/ESL tables) but the pages give no method, so no MeasurementItem was created."
-  - "Weibull β < 1 / = 1 / > 1 interpretation (infant mortality, random e.g. ESD, wear-out) is qualitative; could become broader links between β ranges and failure modes if the schema allowed ParameterDef→FailureMode classification."
+  - "No measurement method on the wiki for: IR at elevated temperature, breakdown-voltage ramp (BDV), impedance-analyzer ESR/ESL/SRF, GB barrier height φ_B, GB acceptor-state density n_s, and V_DUT (computed, lossless). These stay unmeasured."
+  - "Weibull β < 1 / = 1 / > 1 interpretation (infant mortality, random e.g. ESD, wear-out) is qualitative; encoded as Claims on weibull_shape. A classification link from β ranges to failure modes would need a ParameterDef→FailureMode non-causal relation."
+  - "φ(0) optimum: oxygen-vacancy-migration and nasa-ir-degradation-ni-batio3-2015 say an intermediate φ(0) is best (too high → fast electromigration), while re-oxidation-anneal treats higher φ(0) as better and proc_thermal.yaml encodes param.reoxidation.gb_barrier_height -affects(−)-> fail.ir_degradation. Encoded here as two contradicting Claims; the signed edge should become ± or carry a note."
+  - "Vendor differences in E_k (1.6 vs 2.8 eV) are traced to 'dopant pairing and re-oxidation completeness' (defect-chemistry-batio3) without direction; no signed edge from param.powder.mg_re_ratio or param.reoxidation.* to param.reliability.activation_energy was added."
+  - "Hernández-López 2018: A-site Ca content changes HALT life non-monotonically (0 mol% 37 h, ~2.8 mol% catastrophic < 1 s, ~8.1 mol% intermediate). The graph has only param.dielectric.ca_b_site_content (B site); an A-site Ca ParameterDef belongs to the dielectric file. Recorded as a Claim on prop.mttf."
+  - "Burn-in voltage contradiction (2 × U_R MIL/ESCC vs 4 × U_R NASA BME plan) concerns param.test.bi_voltage_ratio in proc_term_test.yaml; not duplicated here."
+  - "Wiki inconsistencies found: (1) chun-2024-screp-batio3-mlcc-degradation says single-mode P-V under-predicts TTF and calls this consistent with Liu 2014, who measured a 6.6× over-prediction; (2) nasa-nepp-bme-mlcc-reliability summary says Ri 0.999 collapses to 0.13 at N = 200, but its own Table I gives 0.81865 (0.13398 is the Ri 0.99 row). Both encoded as contradicts pairs. Resolved 2026-12-08: both wiki pages corrected (Chun 2024 reports constant Ea ≈ 1.5 eV and no under-prediction); the old statements are kept as superseded claims."
+  - "Test setpoints param.reliability.test_voltage_ratio, test_temperature, confidence_level and test_unit_hours have no measurement item: they are chosen conditions, and the wiki names no verification method (only the ≥ 95 %-of-voltage-on-part resistor sizing)."

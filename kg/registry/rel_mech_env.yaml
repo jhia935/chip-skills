@@ -12,8 +12,11 @@
 # Ids aligned with parallel files (defined here, also declared as shared elsewhere): fail.crack, fail.open,
 # fail.short_circuit, fail.tin_whisker, test.csam, test.tin_whisker. Whisker mitigation lives in proc_term_test
 # (mitig.plating.matte_sn_anneal).
-# Units not in schema/node_types.yaml (MPa, N, s, °C/s, ppm/K, µε, dB, pm/V, g, MPa·m^½) are kept in
-# value_text only; see gaps.
+# Units: the schema list now holds MPa, MPa·m^½, N, s, °C/s, ppm/K, µε, dB, pm/V and Hz, so claims carry
+# structured values in them. Shock acceleration (g = 9.81 m/s²) stays in value_text: the schema "g" is grams.
+# Expansion 2026-12-08: soldering ΔT chain, depaneling / assembly flex mechanisms, bend-test and humidity
+# measurement items, delamination / void consequences, soft-termination side effects, acoustic SPL chain,
+# termination-plating links (Ni thickness, plating crack, band width, whiskers).
 
 nodes:
   # ======================= failure modes (field / assembly) =======================
@@ -290,19 +293,98 @@ nodes:
      label: Humidity test duration, definition: "Exposure time of a humidity test.",
      aliases: [{term: 내습 시험 시간, lang: ko, scope: wiki}], status: provisional}
 
+  # ======================= expansion 2026-12-08: failure modes, mechanisms, mitigations, tests =======================
+  - {id: fail.weak_solder_adhesion, type: FailureMode, label: Weak solder-joint / termination adhesion, described_by: solder-joint-thermal-cycling-mlcc, status: provisional,
+     aliases: [{term: 접합 강도 부족, lang: ko, scope: wiki}, {term: weak adhesion, lang: en, scope: wiki}]}
+  - {id: mech.depaneling_bend, type: Mechanism, label: Board bending during depaneling, described_by: board-flex-cracking-mlcc, status: provisional,
+     aliases: [{term: 기판 분할 굽힘, lang: ko, scope: wiki}, {term: depaneling stress, lang: en, scope: wiki}]}
+  - {id: mech.assembly_flex_loading, type: Mechanism, label: "Assembly flex loading (ICT fixtures, straightening, press-fit, screw torque, enclosures)", described_by: board-flex-cracking-mlcc, status: provisional,
+     aliases: [{term: 조립 공정 휨 하중, lang: ko, scope: wiki}, {term: other flex sources, lang: en, scope: wiki}]}
+  - {id: mitig.no_ultrasonic_cleaning, type: Mitigation, label: No ultrasonic cleaning of populated boards, described_by: mlcc-design-rule-checklist, status: provisional,
+     aliases: [{term: 실장 기판 초음파 세정 금지, lang: ko, scope: wiki}]}
+  - {id: mitig.nozzle_maintenance, type: Mitigation, label: Clean placement nozzles and replace worn centering claws, described_by: board-flex-cracking-mlcc, status: provisional,
+     aliases: [{term: 노즐·센터링 클로 관리, lang: ko, scope: wiki}]}
+  - {id: mitig.coating_off_standoff, type: Mitigation, label: "Keep coating out of the stand-off gap (underfill or top coat only)", described_by: solder-joint-thermal-cycling-mlcc, status: provisional,
+     aliases: [{term: 스탠드오프 코팅 유입 방지, lang: ko, scope: wiki}]}
+  - {id: mitig.low_hygroscopic_coating, type: Mitigation, label: "Low-hygroscopic, low-shrinkage coating resin with chip-matched CTE", described_by: board-flex-cracking-mlcc, status: provisional,
+     aliases: [{term: 저흡습 저응력 코팅 수지, lang: ko, scope: wiki}]}
+  - {id: test.vism, type: Test, label: Visual inspection for migration (VISM) after thermal shock, described_by: aec-q104-rev-a-2025, status: provisional,
+     aliases: [{term: 마이그레이션 육안 검사, lang: ko, scope: wiki}, {term: VISM, lang: en, scope: wiki}]}
+
+  # ======================= expansion 2026-12-08: parameters =======================
+  - {id: param.board.sound_pressure_level, type: ParameterDef, role: output, unit: dB, described_by: mlcc-acoustic-noise,
+     label: Acoustic sound pressure level (SPL), definition: "Sound pressure level radiated by the MLCC and its PCB under AC drive, in dB; correlated with the PCB vibration RMS velocity.",
+     aliases: [{term: 음압 레벨, lang: ko, scope: wiki}, {term: SPL, lang: en, scope: wiki}], status: provisional}
+  - {id: param.board.time_above_liquidus, type: ParameterDef, role: setpoint, unit: s, described_by: mlcc-pcb-layout-rules,
+     label: Reflow time above liquidus, definition: "Time the joint spends above the solder liquidus (217 °C for SAC305) in the reflow or soldering-heat profile, in s.",
+     aliases: [{term: 액상선 이상 유지 시간, lang: ko, scope: wiki}, {term: TAL, lang: en, scope: wiki}], status: provisional}
+  - {id: param.board.solder_liquidus, type: ParameterDef, role: material, unit: °C, described_by: solder-joint-thermal-cycling-mlcc,
+     label: Solder alloy liquidus temperature, definition: "Liquidus temperature of the assembly solder alloy; Pb-free SAC is above 200 °C, eutectic Sn-Pb is lower.",
+     aliases: [{term: 솔더 액상선 온도, lang: ko, scope: wiki}, {term: Pb-free solder, lang: en, scope: wiki}], status: provisional}
+  - {id: param.board.glue_amount, type: ParameterDef, role: setpoint, unit: "1", described_by: board-flex-cracking-mlcc,
+     label: Flow-solder adhesive amount, definition: "Amount of adhesive dispensed under the chip to hold it for flow (wave) soldering; relative, the wiki gives no unit.",
+     aliases: [{term: 플로우 솔더용 접착제 양, lang: ko, scope: wiki}], status: provisional}
+
+  # ======================= expansion 2026-12-08: measurement items =======================
+  - {id: meas.reliability.bend_delta_c_iec, type: MeasurementItem, unit: "%", described_by: board-flex-cracking-mlcc,
+     label: ΔC under substrate bending (IEC), definition: "Capacitance change of a mounted part while held at the set substrate-bending deflection, compared with the ΔC pass criterion.",
+     method: "Capacitance monitored during the bend hold (IEC 60384-21/-22 substrate bending)",
+     condition: {jig_radius: "5 mm (230 mm allowed ≤ 2 mm)", hold: "5 s", deflection: "1, 2 or 3 mm", pass: "ΔC ≤ 5 % Class 1, ≤ 10 % Class 2"},
+     aliases: [{term: 휨 시험 용량 변화, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.reliability.bend_to_failure_aec, type: MeasurementItem, unit: mm, described_by: board-flex-cracking-mlcc,
+     label: Bend capability on a 90 mm FR-4 span (AEC-Q200-005), definition: "Deflection reached by a mounted part before it cracks or exceeds the ΔC criterion in the AEC-Q200 board-flex test.",
+     method: "Board deflection ramped on an FR-4 board over a 90 mm span with capacitance monitored (AEC-Q200-005)",
+     condition: {board: FR-4, span: "90 mm", sample: "30/10/4 parts by family size", requirement: "supplier states ≥ x mm; vendors quote 2 mm (3 mm Class 1)"},
+     aliases: [{term: AEC 휨 강도 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.reliability.bend_to_first_crack_2pct, type: MeasurementItem, unit: mm, described_by: board-flex-cracking-mlcc,
+     label: Deflection at first crack (2 % ΔC threshold), definition: "Deflection at which crack initiation is first resolved, using a 2 % ΔC threshold instead of 10 %.",
+     method: "Bend test with a 2 % ΔC crack-initiation threshold (KEMET, via NASA)",
+     condition: {criterion: "ΔC 2 %"},
+     aliases: [{term: 초기 크랙 휨량, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.board.strain_rosette, type: MeasurementItem, unit: "µε", described_by: board-flex-cracking-mlcc,
+     label: Assembly strain by three-axis rosette, definition: "Board surface strain at an (empty) part site during each assembly, test or depaneling step.",
+     method: "Three-axis rosette strain gauge on the empty site (IPC/JEDEC-9704A methods, no limits)",
+     condition: {gauge: three-axis rosette, site: empty part site},
+     aliases: [{term: 로젯 스트레인 게이지 측정, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.reliability.ir_after_damp_heat, type: MeasurementItem, unit: MΩ, described_by: humidity-reliability-mlcc,
+     label: IR after damp heat steady state (IEC), definition: "Insulation resistance after the IEC 60384 damp heat steady-state exposure, judged as ≥ 1 000 MΩ or 25 s (Class 2).",
+     method: "IR at U_R, 60 ± 5 s, ≤ 50 mA after recovery from damp heat",
+     condition: {temperature: "40 °C", rh: "93 %", duration: "4, 10, 21 or 56 days", bias: "none unless detail spec"},
+     aliases: [{term: 고온고습 후 절연저항, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.reliability.ir_after_accelerated_damp_heat, type: MeasurementItem, unit: MΩ, described_by: humidity-reliability-mlcc,
+     label: IR after accelerated damp heat 85/85 (IEC), definition: "Insulation resistance after the MLCC-only IEC accelerated damp heat, judged against the initial IR (pass ≥ 0.1 × initial).",
+     method: "IR after biased 85 °C / 85 % RH exposure with a 1.5 V check",
+     condition: {temperature: "85 °C", rh: "85 %", bias: "50 V or U_R (lower) via 100 kΩ / 6.8 kΩ", duration: "168, 500 or 1 000 h"},
+     aliases: [{term: 가속 고온고습 후 절연저항, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.reliability.ir_dwv_after_cycling, type: MeasurementItem, unit: MΩ, described_by: solder-joint-thermal-cycling-mlcc,
+     label: IR and DWV after mounted temperature cycling, definition: "IR and dielectric-withstanding check of board-mounted parts after temperature cycling, read in addition to ΔC.",
+     method: "IR and DWV after mounted cycling (NASA ≥ 300 cycles)",
+     condition: {cycles: "≥ 300", mounting: board-mounted},
+     aliases: [{term: 온도사이클 후 IR·DWV, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.reliability.joint_shear_strength, type: MeasurementItem, unit: "%", described_by: solder-joint-thermal-cycling-mlcc,
+     label: Joint shear strength retained after cycling, definition: "Shear strength of the soldered part after temperature cycling, as a percentage of its initial value.",
+     method: "Shear test of soldered parts after temperature cycling (Vishay SAC 3 000 cycles; KEMET −55/+165 °C)",
+     condition: {solder: SAC, cycles: "1 000–3 000"},
+     aliases: [{term: 접합부 전단강도 잔존율, lang: ko, scope: wiki}], status: provisional}
+  - {id: meas.board.acoustic_sweep_response, type: MeasurementItem, unit: "1", described_by: acoustic-ml-crack-detection-mlcc,
+     label: Acoustic response to an AC frequency sweep, definition: "Emitted vibration spectrum of a soldered part driven by an AC frequency sweep, recorded before and after mechanical stress.",
+     method: "AC voltage frequency sweep with the acoustic response recorded and classified by an SVM",
+     condition: {drive: AC frequency sweep, part: soldered 2220},
+     aliases: [{term: AC 스윕 음향 응답, lang: ko, scope: wiki}], status: provisional}
+
   # ======================= claims =======================
   # --- crack signature, strength ---
   - {id: claim.board.flex_crack_angle, type: Claim, about: fail.flex_crack, grade: vendor_spec,
      value_text: "starts at the bottom edge of the termination and runs at ≈ 45° into the body", value: {nominal: 45, unit: "1"}, context: "crack angle in degrees",
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "runs at ≈ 45° into the body toward the chip end (AVX, Knowles, NASA)"}}
   - {id: claim.board.ceramic_tensile_strength, type: Claim, about: fail.flex_crack, grade: peer_reviewed,
-     value_text: "ceramic strength: tensile ≈ 69 MPa, compressive ≈ 103 MPa", context: "why cracks start where the chip is in tension",
+     value_text: "ceramic strength: tensile ≈ 69 MPa, compressive ≈ 103 MPa", value: {nominal: 69, unit: MPa}, context: "why cracks start where the chip is in tension",
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "Strength: tensile ≈ 69 MPa, compressive ≈ 103 MPa"}}
   - {id: claim.board.fracture_toughness_x7r, type: Claim, about: fail.flex_crack, grade: peer_reviewed,
-     value_text: "fracture toughness X7R 0.9–1.55 MPa·m^½", context: X7R body,
+     value_text: "fracture toughness X7R 0.9–1.55 MPa·m^½", value: {min: 0.9, max: 1.55, unit: "MPa·m^½"}, context: X7R body,
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "fracture toughness X7R 0.9-1.55"}}
   - {id: claim.board.fracture_toughness_c0g, type: Claim, about: fail.flex_crack, grade: peer_reviewed,
-     value_text: "fracture toughness C0G ≈ 2.8 MPa·m^½", context: C0G body,
+     value_text: "fracture toughness C0G ≈ 2.8 MPa·m^½", value: {nominal: 2.8, unit: "MPa·m^½"}, context: C0G body,
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "C0G ≈ 2.8 MPa·m^½"}}
 
   # --- bend-test conditions ---
@@ -436,7 +518,7 @@ nodes:
      value_text: "1 000 µε for consumer products (Murata)", value: {nominal: 1000, unit: "µε"},
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "1 000 µε for consumer products"}}
   - {id: claim.board.placement_load, type: Claim, about: param.board.placement_force, grade: vendor_spec,
-     value_text: "nozzle static load 1–3 N (KYOCERA, Murata)",
+     value_text: "nozzle static load 1–3 N (KYOCERA, Murata)", value: {min: 1, max: 3, unit: N},
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "Nozzle static load 1-3 N"}}
   - {id: claim.board.placement_hidden, type: Claim, about: fail.placement_crack, grade: vendor_spec,
      value_text: "90–95 % of placement damage is hidden inside the part", value: {min: 90, max: 95, unit: "%"},
@@ -530,7 +612,7 @@ nodes:
      value_text: "keep neighbouring joints below 125–135 °C during rework", value: {min: 125, max: 135, unit: °C}, context: "neighbouring joints, not the outlet",
      sources: [dr-04], evidence: {page: soldering-thermal-shock-mlcc, quote: "keep below 125-135 °C during rework"}}
   - {id: claim.board.rework_rate_ipc, type: Claim, about: param.board.rework_heating_rate, grade: standard,
-     value_text: "IPC-7711C/7721C, J-STD-001G rework: heating rate < 2–4 °C/s; do not touch the part with the iron",
+     value_text: "IPC-7711C/7721C, J-STD-001G rework: heating rate < 2–4 °C/s; do not touch the part with the iron", value: {max: 4, unit: "°C/s"},
      sources: [dr-04], evidence: {page: soldering-thermal-shock-mlcc, quote: "heating rate < 2-4 °C/s; do not touch the part with the iron"}}
   - {id: claim.board.reflow_jstd020, type: Claim, about: param.board.reflow_peak_temperature, grade: standard,
      value_text: "J-STD-020E SAC305: peak 245–260 °C, time above 217 °C 60–150 s", value: {min: 245, max: 260, unit: °C},
@@ -542,7 +624,7 @@ nodes:
      value_text: "Murata GCM flow solder 240–250 °C (Sn-Pb) / 250–260 °C (SAC)", value: {min: 240, max: 260, unit: °C},
      sources: [dr-04], evidence: {page: soldering-thermal-shock-mlcc, quote: "solder 240-250 / 250-260 °C"}}
   - {id: claim.board.reflow_ramp, type: Claim, about: param.board.reflow_ramp_rate, grade: standard,
-     value_text: "J-STD-020E: ramp-up ≤ 3 °C/s; cool-down ≤ 6 °C/s",
+     value_text: "J-STD-020E: ramp-up ≤ 3 °C/s; cool-down ≤ 6 °C/s", value: {max: 3, unit: "°C/s"},
      sources: [wiki], evidence: {page: mlcc-pcb-layout-rules, quote: "Ramp rate: ≤ 3 °C/s during ramp-up"}}
   - {id: claim.board.msl_bake, type: Claim, about: mitig.moisture_bake, grade: standard,
      value_text: "MSL-3 parts: bake 125 °C for 24 h before reflow if exposed > 168 h", value: {nominal: 125, unit: °C},
@@ -598,25 +680,25 @@ nodes:
      value_text: "regular terminations start failing after ≈ 1 000 cycles, soft terminations none at 3 000 (NASA)", value: {nominal: 1000, unit: "1"},
      sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "regular terminations start failing after ≈ 1 000 cycles, soft terminations none at 3 000"}}
   - {id: claim.board.cte_batio3, type: Claim, about: param.board.cte, grade: peer_reviewed,
-     value_text: "BaTiO₃ MLCC 9.5–11.5 ppm/K (one X7R 9.6 and 12.4 by direction or phase)", context: chip body,
+     value_text: "BaTiO₃ MLCC 9.5–11.5 ppm/K (one X7R 9.6 and 12.4 by direction or phase)", value: {min: 9.5, max: 11.5, unit: ppm/K}, context: chip body,
      sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "9.5-11.5 (one X7R measured 9.6 and 12.4 by direction or phase)"}}
   - {id: claim.board.cte_fr4, type: Claim, about: param.board.cte, grade: peer_reviewed,
-     value_text: "FR-4 in-plane ≈ 17–18 ppm/K (out-of-plane ≈ 55)", context: FR-4 laminate,
+     value_text: "FR-4 in-plane ≈ 17–18 ppm/K (out-of-plane ≈ 55)", value: {min: 17, max: 18, unit: ppm/K}, context: FR-4 laminate,
      sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "FR-4 in-plane | ≈ 17-18 (out-of-plane ≈ 55)"}}
   - {id: claim.board.cte_fr4_avx, type: Claim, about: param.board.cte, grade: vendor_spec,
-     value_text: "FR-4 ≈ 18 ppm/K (AVX)", context: FR-4 laminate,
+     value_text: "FR-4 ≈ 18 ppm/K (AVX)", value: {nominal: 18, unit: ppm/K}, context: FR-4 laminate,
      sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Values found are ≈ 18 (AVX) and 17.0 in-plane (Sandia FEA)"}}
   - {id: claim.board.cte_fr4_sandia, type: Claim, about: param.board.cte, grade: peer_reviewed,
-     value_text: "FR-4 17.0 ppm/K in-plane (Sandia FEA)", context: FR-4 laminate,
+     value_text: "FR-4 17.0 ppm/K in-plane (Sandia FEA)", value: {nominal: 17.0, unit: ppm/K}, context: FR-4 laminate,
      sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Values found are ≈ 18 (AVX) and 17.0 in-plane (Sandia FEA)"}}
   - {id: claim.board.cte_copper, type: Claim, about: param.board.cte, grade: textbook,
-     value_text: "copper 17.6 ppm/K", context: copper,
+     value_text: "copper 17.6 ppm/K", value: {nominal: 17.6, unit: ppm/K}, context: copper,
      sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "| Copper | 17.6 |"}}
   - {id: claim.board.cte_snpb, type: Claim, about: param.board.cte, grade: textbook,
-     value_text: "Sn-Pb solder ≈ 25–27 ppm/K", context: Sn-Pb solder,
+     value_text: "Sn-Pb solder ≈ 25–27 ppm/K", value: {min: 25, max: 27, unit: ppm/K}, context: Sn-Pb solder,
      sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Sn-Pb solder | ≈ 25-27"}}
   - {id: claim.board.cte_alumina, type: Claim, about: param.board.cte, grade: textbook,
-     value_text: "alumina 6.7 ppm/K", context: alumina substrate,
+     value_text: "alumina 6.7 ppm/K", value: {nominal: 6.7, unit: ppm/K}, context: alumina substrate,
      sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "| Alumina | 6.7 |"}}
   - {id: claim.board.joint_displacement_1812, type: Claim, about: param.board.joint_displacement, grade: derived,
      value_text: "4.5 mm 1812 on FR-4 (ΔCTE ≈ 7 ppm/K) over −55/+125 °C → ≈ 5.7 µm per cycle", value: {nominal: 5.7, unit: µm},
@@ -710,7 +792,7 @@ nodes:
 
   # --- delamination, FA ---
   - {id: claim.reliability.vapor_vs_adhesion, type: Claim, about: fail.reflow_delamination, grade: peer_reviewed,
-     value_text: "reflow vapor pressure 6.23 MPa exceeds ~6 MPa interface adhesion strength",
+     value_text: "reflow vapor pressure 6.23 MPa exceeds ~6 MPa interface adhesion strength", value: {nominal: 6.23, unit: MPa},
      sources: [hygrothermal-reflow-delamination-mlcc], evidence: {page: mlcc-delamination, quote: "generating 6.23 MPa vapor pressure — which exceeds the ~6 MPa adhesion strength"}}
   - {id: claim.reliability.reflow_void_size, type: Claim, about: fail.reflow_delamination, grade: peer_reviewed,
      value_text: "voids 0.15–0.55 µm at the Cu / Cu-epoxy interface", value: {min: 0.15, max: 0.55, unit: µm},
@@ -739,13 +821,13 @@ nodes:
      value_text: "Murata GCM shock: half-sine 1 500 g, 0.5 ms, 18 shocks (labelled Condition F by others)",
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "half-sine 1 500 g, 0.5 ms, 18 shocks"}}
   - {id: claim.reliability.vibration_aec, type: Claim, about: test.vibration, grade: standard,
-     value_text: "AEC-Q200 #14: M204, 5 g, 10–2 000 Hz, 20 min sweeps, 12 per axis",
+     value_text: "AEC-Q200 #14: M204, 5 g, 10–2 000 Hz, 20 min sweeps, 12 per axis", value: {min: 10, max: 2000, unit: Hz},
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "M204, 5 g, 10-2 000 Hz, 20 min sweeps, 12 per axis"}}
   - {id: claim.reliability.vibration_murata, type: Claim, about: test.vibration, grade: vendor_spec,
-     value_text: "Murata GRM vibration (commercial): 10–55 Hz, 1.5 mm, 2 h per axis",
+     value_text: "Murata GRM vibration (commercial): 10–55 Hz, 1.5 mm, 2 h per axis", value: {min: 10, max: 55, unit: Hz},
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "10-55 Hz, 1.5 mm, 2 h per axis"}}
   - {id: claim.reliability.terminal_strength, type: Claim, about: test.terminal_strength, grade: vendor_spec,
-     value_text: "terminal strength: GCM 18 N 60 s; GRM 10 N 10 s",
+     value_text: "terminal strength: GCM 18 N 60 s; GRM 10 N 10 s", value: {min: 10, max: 18, unit: N},
      sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "GCM 18 N 60 s; GRM 10 N 10 s"}}
 
   # --- acoustic ---
@@ -753,14 +835,105 @@ nodes:
      value_text: "SPL [dB] = 0.57 · V_cb + 127.30 (Covaci & Gontean 2022)",
      sources: [covaci-gontean-2022-singing-mlcc], evidence: {page: mlcc-acoustic-noise, quote: "where V_cb is PCB vibration RMS velocity."}}
   - {id: claim.board.audible_band, type: Claim, about: fail.acoustic_noise, grade: peer_reviewed,
-     value_text: "audible when driven by AC in ~ 20 Hz – 20 kHz",
+     value_text: "audible when driven by AC in ~ 20 Hz – 20 kHz", value: {min: 20, max: 20000, unit: Hz},
      sources: [covaci-gontean-2022-singing-mlcc], evidence: {page: mlcc-acoustic-noise, quote: "(~ 20 Hz – 20 kHz)"}}
   - {id: claim.board.soft_term_spl, type: Claim, about: mitig.soft_termination, grade: peer_reviewed,
-     value_text: "soft termination drops singing SPL by 10–20 dB",
+     value_text: "soft termination drops singing SPL by 10–20 dB", value: {min: 10, max: 20, unit: dB},
      sources: [covaci-gontean-2022-singing-mlcc], evidence: {page: soft-termination-mlcc, quote: "dropping the \"singing\" SPL by 10–20 dB"}}
   - {id: claim.board.d33_single_crystal, type: Claim, about: param.design.piezo_d33, grade: textbook,
-     value_text: "tetragonal BaTiO₃ single crystal d_33 ≈ 90 pm/V; poly-domain ceramic lower",
+     value_text: "tetragonal BaTiO₃ single crystal d_33 ≈ 90 pm/V; poly-domain ceramic lower", value: {nominal: 90, unit: pm/V},
      sources: [covaci-gontean-2022-singing-mlcc], evidence: {page: piezoelectricity-batio3, quote: "d_33 ≈ 90 pm/V (single crystal)"}}
+
+  # ======================= expansion 2026-12-08: claims =======================
+  # --- crack detection and signatures ---
+  - {id: claim.board.cap_check_misses_cracks, type: Claim, about: fail.flex_crack, grade: vendor_spec,
+     value_text: "cracks often pass a capacitance check: electrodes touch again when the load is removed",
+     sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "Cracks often pass a capacitance check: electrodes touch again when the load is removed."}}
+  - {id: claim.board.crack_signatures, type: Claim, about: fail.thermal_shock_crack, grade: vendor_spec,
+     value_text: "thermal-shock cracks at the top surface, usually single; placement damage under the termination with multiple fractures; flex cracks angle in from the termination edge (AVX)",
+     sources: [dr-04], evidence: {page: soldering-thermal-shock-mlcc, quote: "thermal-shock cracks are at the top surface and usually single; placement damage is under the termination with multiple fractures"}}
+  - {id: claim.board.placement_signatures, type: Claim, about: fail.placement_crack, grade: vendor_spec,
+     value_text: "circular crush in the cover layer (Z-force), mid-bottom tensile cracks when paste supports only the ends, jaw-impact cracks near the top",
+     sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "mid-bottom tensile cracks when paste supports only the ends, jaw-impact cracks near the top"}}
+  - {id: claim.reliability.ln2_quench, type: Claim, about: test.quench_shock, grade: vendor_spec,
+     value_text: "liquid N₂ from room temperature does less damage than an ice-water quench (vapour film)",
+     sources: [dr-04], evidence: {page: soldering-thermal-shock-mlcc, quote: "Liquid N₂ from room temperature does less damage (vapour film)."}}
+  - {id: claim.reliability.solder_dip_lot_specific, type: Claim, about: test.solder_dip_shock, grade: peer_reviewed,
+     value_text: "solder-dip fracture rate unrelated to hardness or toughness; susceptibility is lot-specific",
+     sources: [dr-04], evidence: {page: soldering-thermal-shock-mlcc, quote: "unrelated to hardness or toughness — susceptibility is lot-specific"}}
+  - {id: claim.reliability.thermography_limit, type: Claim, about: test.thermography, grade: peer_reviewed,
+     value_text: "limit voltage / current during thermography to avoid enlarging the defect under study",
+     sources: [nasa-cracking-low-voltage-mlcc], evidence: {page: mlcc-failure-analysis-techniques, quote: "Must limit voltage/current to avoid enlarging the very defect under study."}}
+  - {id: claim.reliability.dpa_artifacts, type: Claim, about: test.cross_section_sem, grade: peer_reviewed,
+     value_text: "the brittle ceramic cracks during sectioning; preparation artifacts can masquerade as failures, so non-destructive evidence comes first",
+     sources: [nasa-cracking-low-voltage-mlcc], evidence: {page: mlcc-failure-analysis-techniques, quote: "preparation artifacts can masquerade as failures, so non-destructive evidence must come first"}}
+  - {id: claim.reliability.acoustic_ml_2220, type: Claim, about: test.functional_acoustic_screen, grade: peer_reviewed,
+     value_text: "soldered 2220 MLCCs, AC frequency sweep before and after severe board bending; an SVM reliably separated damaged from intact parts",
+     sources: [acoustic-ml-crack-detection-mlcc], evidence: {page: acoustic-ml-crack-detection-mlcc, quote: "reliably separated damaged from intact parts"}}
+  - {id: claim.reliability.vism_aec_q104, type: Claim, about: test.vism, grade: standard,
+     value_text: "AEC-Q104 (MCM level): thermal shock plus visual inspection for ion migration / dendrites after thermal cycling at humidity; 30 pieces × 3 lots",
+     sources: [aec-q104-rev-a-2025], evidence: {page: aec-q104-rev-a-2025, quote: "visual inspection for ion migration / dendrite formation after thermal cycling at humidity"}}
+
+  # --- bend capability and process limits ---
+  - {id: claim.reliability.aec_2mm_margin, type: Claim, about: param.reliability.flex_capability, grade: vendor_spec,
+     value_text: "the 2 mm AEC-Q200 minimum leaves little margin for X7R (Knowles X7R ≈ 4 mm)", value: {min: 2, unit: mm},
+     sources: [dr-04], evidence: {page: mlcc-board-level-reliability-research-notes, quote: "The 2 mm AEC-Q200 minimum leaves little margin for X7R."}}
+  - {id: claim.reliability.flexiterm_150c, type: Claim, about: param.reliability.flex_capability, grade: vendor_spec,
+     value_text: "KYOCERA AVX KAF (FLEXITERM): > 5 mm on 90 mm FR-4 span, guaranteed even at +150 °C; conventional > 2 mm", value: {min: 5, unit: mm},
+     sources: [avx-automotive-mlcc-kam-kaf], evidence: {page: avx-automotive-mlcc-kam-kaf, quote: ">5 mm guaranteed even at +150 °C"}}
+  - {id: claim.reliability.soft_term_checklist, type: Claim, about: param.reliability.flex_capability, grade: general_practice,
+     value_text: "soft termination cracks at ≈ 5–8 mm vs ≈ 2 mm for standard", value: {min: 5, max: 8, unit: mm}, context: soft termination,
+     sources: [wiki], evidence: {page: mlcc-design-rule-checklist, quote: "Soft termination (crack at ≈ 5-8 mm vs ≈ 2 mm)"}}
+  - {id: claim.board.depanel_kyocera, type: Claim, about: mech.depaneling_bend, grade: vendor_spec,
+     value_text: "KYOCERA stress ranking: push-back < slit < V-groove < perforation; bend toward the component side, board held close to the jig",
+     sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "KYOCERA ranks push-back < slit < V-groove < perforation"}}
+  - {id: claim.board.disc_cutter_orientation, type: Claim, about: mitig.flex_orientation, grade: vendor_spec,
+     value_text: "with a disc cutter the stress is diagonal and orientation matters less",
+     sources: [dr-04], evidence: {page: board-flex-cracking-mlcc, quote: "Exception: with a disc cutter the stress is diagonal and orientation matters less"}}
+  - {id: claim.board.ipc_density_levels, type: Claim, about: param.board.pad_width, grade: standard,
+     value_text: "IPC-7351B density levels: A (most land protrusion, high-rel / automotive), B (median, default), C (least, handhelds)",
+     sources: [wiki], evidence: {page: mlcc-pcb-layout-rules, quote: "Density Level A (Most Land Protrusion): larger pads, better solder-joint reliability, less anti-tombstoning risk."}}
+  - {id: claim.board.tal_jstd020, type: Claim, about: param.board.time_above_liquidus, grade: standard,
+     value_text: "J-STD-020E SAC305: time above 217 °C 60–150 s", value: {min: 60, max: 150, unit: s},
+     sources: [wiki], evidence: {page: mlcc-pcb-layout-rules, quote: "Time above 217 °C: 60–150 s"}}
+  - {id: claim.board.tal_aec_solder_heat, type: Claim, about: param.board.time_above_liquidus, grade: standard,
+     value_text: "AEC-Q200 resistance to soldering heat: SMD Condition K, ≥ 217 °C for 60–150 s", value: {min: 60, max: 150, unit: s},
+     sources: [aec-q200-rev-e-2023], evidence: {page: aec-q200-rev-e-2023, quote: "SMD Condition K, ≥217 °C for 60–150 s"}}
+  - {id: claim.board.liquidus_pbfree, type: Claim, about: param.board.solder_liquidus, grade: vendor_spec,
+     value_text: "Pb-free solder liquidus > 200 °C raises crack risk vs eutectic Sn-Pb (KYOCERA)", value: {min: 200, unit: °C},
+     sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Pb-free (liquidus > 200 °C) raises crack risk vs eutectic Sn-Pb (KYOCERA)."}}
+  - {id: claim.board.cte_ni_vs_ceramic, type: Claim, about: param.board.cte, grade: peer_reviewed,
+     value_text: "Ni 13.4 ppm/K vs ceramic ~9.6 ppm/K (NASA, CDR35 thick-Ni delamination)", value: {nominal: 13.4, unit: ppm/K}, context: Ni plating,
+     sources: [teverovsky-cdr35-2017], evidence: {page: termination-and-plating, quote: "Ni 13.4 vs ceramic ~9.6 ppm/K"}}
+  - {id: claim.board.coating_first_crack, type: Claim, about: mitig.conformal_coating, grade: peer_reviewed,
+     value_text: "coat flowing under a leadless ceramic package cut cycles to first crack 190 → 12; underfill raised cycles to open 1 020 → 4 000 (analogue FEA, not MLCC)",
+     sources: [dr-04], evidence: {page: mlcc-board-level-reliability-research-notes, quote: "coat flowing under the part cut cycles to first crack 190 → 12"}}
+
+  # --- temperature cycling, humidity ---
+  - {id: claim.reliability.kemet_165_shear, type: Claim, about: meas.reliability.joint_shear_strength, grade: vendor_spec,
+     value_text: "KEMET −55/+165 °C: shear strength fell faster for standard than for soft termination at 1 000 and 2 000 cycles",
+     sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "shear strength fell faster for standard than for soft termination at 1 000 and 2 000 cycles"}}
+  - {id: claim.reliability.vishay_shear_1812, type: Claim, about: meas.reliability.joint_shear_strength, grade: vendor_spec,
+     value_text: "Vishay SAC, 3 000 cycles, 1812: ≈ 23 % shear strength kept (metal termination) vs ≈ 50 % (polymer)", value: {min: 23, max: 50, unit: "%"},
+     sources: [dr-04], evidence: {page: mlcc-board-level-reliability-research-notes, quote: "1812 kept ≈ 23 % shear strength (metal termination) vs ≈ 50 % (polymer)"}}
+  - {id: claim.reliability.nasa_2220_cycling, type: Claim, about: fail.solder_joint_fatigue, grade: peer_reviewed,
+     value_text: "some 2220 pass 1 000 cycles and fail by 3 000 (NASA)",
+     sources: [dr-04], evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "some 2220 pass 1 000 and fail by 3 000"}}
+  - {id: claim.reliability.ir_damp_heat_limit, type: Claim, about: meas.reliability.ir_after_damp_heat, grade: standard,
+     value_text: "IEC 60384-22 after damp heat: IR ≥ 1 000 MΩ or 25 s, whichever is smaller", value: {min: 1000, unit: MΩ},
+     sources: [dr-01], evidence: {page: mlcc-standards-measurement-research-notes, quote: "≥ 1 000 MΩ or 25 s after damp heat"}}
+  - {id: claim.reliability.ir_acc_damp_heat_limit, type: Claim, about: meas.reliability.ir_after_accelerated_damp_heat, grade: standard,
+     value_text: "IEC accelerated damp heat: pass = IR ≥ 0.1 × initial",
+     sources: [dr-01], evidence: {page: insulation-resistance, quote: "Accelerated damp heat (85 °C / 85 % RH) passes at IR ≥ 0.1 × initial."}}
+  - {id: claim.reliability.hsslv_6pct, type: Claim, about: test.hsslv, grade: peer_reviewed,
+     value_text: "12 samples per lot cannot see lots with < ≈ 6 % flawed parts (NESC 2011)", value: {nominal: 6, unit: "%"},
+     sources: [nesc-hsslv-2011], evidence: {page: mlcc-life-humidity-reliability-research-notes, quote: "12 samples per lot cannot see lots with < ≈ 6 % flawed parts"}}
+  - {id: claim.reliability.humidity_dcl_criterion, type: Claim, about: fail.humidity_ir_drop, grade: peer_reviewed,
+     value_text: "failure criterion in NASA humidity work: DCL > 1 µA", value: {nominal: 1, unit: µA},
+     sources: [dr-03], evidence: {page: accelerated-life-testing-mlcc, quote: "| DCL > 1 µA | NASA humidity work |"}}
+  - {id: claim.reliability.drying_recovery, type: Claim, about: fail.termination_metal_migration, grade: peer_reviewed,
+     value_text: "drying does not restore IR in failed PME parts; partial recovery in BME",
+     sources: [dr-03], evidence: {page: humidity-reliability-mlcc, quote: "| Drying | does not restore IR | partial |"}}
 
 edges:
   # ======================= taxonomy (broader = target is more general) =======================
@@ -1152,23 +1325,254 @@ edges:
      note: "Rev E says Condition C; Murata's AEC-Q200 spec applies 1 500 g / 0.5 ms, labelled Condition F by others"}
   - {from: claim.board.soft_term_cost_layout, rel: contradicts, to: claim.board.soft_term_cost_range, extracted_by: manual,
      note: "mild: ~50 % vs +20–50 %; ranges overlap at the top"}
+  - {from: claim.reliability.hsslv_statistics, rel: contradicts, to: claim.reliability.hsslv_6pct, extracted_by: manual,
+     note: "mild: wiki-derived ≈ 7.4 % (60 % CL) vs NESC ≈ 6 %; confidence level of the NESC figure not stated"}
+  - {from: claim.reliability.whisker_nasa_case, rel: contradicts, to: claim.plating.whisker_immunity_recipe, extracted_by: manual,
+     note: "humidity page presents the pure-Sn NASA case as the counter-case to the vendor immunity recipe"}
+
+  # ======================= expansion 2026-12-08 =======================
+  # --- soldering temperatures set the solder-to-part ΔT ---
+  - {from: param.board.iron_tip_temperature, rel: propagates_to, to: param.board.preheat_delta_t, sign: "+", formula: "ΔT = T_solder − T_part", extracted_by: manual,
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "| Source | Process | ΔT limit (solder − part) |"}}
+  - {from: param.board.reflow_peak_temperature, rel: propagates_to, to: param.board.preheat_delta_t, sign: "+", formula: "ΔT = T_solder − T_part", extracted_by: manual,
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "| Murata GCM | reflow, also solvent after mounting | ≤ 190 °C (0603-1206); ≤ 130 °C (1210) |"}}
+  - {from: param.board.flow_solder_temperature, rel: propagates_to, to: param.board.preheat_delta_t, sign: "+", formula: "ΔT = T_solder − T_part", extracted_by: manual,
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "| Murata GCM | flow (0603-1206 only) | ≤ 150 °C |"}}
+  - {from: param.board.preheat_temperature, rel: propagates_to, to: param.board.preheat_delta_t, sign: "-", formula: "ΔT = T_solder − T_part", extracted_by: manual,
+     evidence: {page: mlcc-pcb-layout-rules, quote: "Pre-heat the assembly to ≥ 150 °C and keep the solder-to-part ΔT within the vendor limit"}}
+  - {from: param.board.rework_heating_rate, rel: affects, to: fail.hand_solder_shock_crack, sign: "+", extracted_by: manual,
+     note: "IPC-7711C/7721C, J-STD-001G limit < 2–4 °C/s",
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "A fast temperature step across a ceramic chip sets up a gradient between surface and core; the part cracks where it is in tension."}}
+  - {from: param.board.rework_heating_rate, rel: affects, to: mech.thermal_gradient_stress, sign: "+", extracted_by: manual,
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "A fast temperature step across a ceramic chip sets up a gradient between surface and core"}}
+  - {from: param.board.reflow_ramp_rate, rel: affects, to: mech.thermal_gradient_stress, sign: "+", extracted_by: manual,
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "A fast temperature step across a ceramic chip sets up a gradient between surface and core"}}
+  - {from: param.board.preheat_delta_t, rel: affects, to: mech.thermal_gradient_stress, sign: "+", extracted_by: manual,
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "Heating: surface expands against a cooler core → surface in compression, bulk in tension."}}
+  - {from: param.board.hot_air_temperature, rel: can_induce, to: fail.hand_solder_shock_crack, extracted_by: manual, confidence: 0.7,
+     note: "hot-air rework limit (outlet ≤ 400 °C, ≥ 5 mm, time-limited) sits in the hand-soldering / rework table",
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "Hand soldering and rework are the main sources."}}
+  - {from: param.board.reflow_peak_temperature, rel: can_induce, to: fail.tombstoning, extracted_by: manual,
+     note: "risk at the low end (too cold a profile)",
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "Too cold a profile risks tombstoning and shift"}}
+  - {from: param.board.reflow_peak_temperature, rel: can_induce, to: fail.solder_leaching, extracted_by: manual,
+     note: "risk at the high end (excessive reflow heating)",
+     evidence: {page: termination-and-plating, quote: "Excessive reflow heating → Cu termination dissolves into solder; Ni barrier insufficient or porous"}}
+  - {from: param.board.time_above_liquidus, rel: can_induce, to: fail.solder_leaching, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Excessive reflow heating → Cu termination dissolves into solder; Ni barrier insufficient or porous"}}
+  - {from: param.board.solder_liquidus, rel: propagates_to, to: param.board.reflow_peak_temperature, sign: "+", extracted_by: manual, confidence: 0.8,
+     note: "Sn-Pb vs SAC profile windows",
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "Reflow peak 230-250 °C (Sn-Pb) or 240-260 °C (SAC)."}}
+  - {from: param.board.solder_liquidus, rel: propagates_to, to: param.board.flow_solder_temperature, sign: "+", extracted_by: manual, confidence: 0.8,
+     note: "Sn-Pb vs SAC bath windows",
+     evidence: {page: soldering-thermal-shock-mlcc, quote: "Flow: preheat 90-110 / 100-120 °C, solder 240-250 / 250-260 °C."}}
+  - {from: param.board.solder_liquidus, rel: affects, to: fail.crack, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "KYOCERA; the crack mode is not named; the Pb-free flex-crack claims disagree (see claim.board.pbfree_flex_*)",
+     evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Pb-free (liquidus > 200 °C) raises crack risk vs eutectic Sn-Pb (KYOCERA)."}}
+
+  # --- board flex: sources, capability, strain ---
+  - {from: mech.depaneling_bend, rel: causes, to: fail.flex_crack, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Depaneling: router (low stress) > disc / jig (medium) > hand or nippers (high, not recommended) (Murata)"}}
+  - {from: mech.assembly_flex_loading, rel: causes, to: fail.flex_crack, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Other flex sources: ICT bed-of-nails and vacuum fixtures, board straightening, connector press-fit, screw and heat-sink torque, snap-fit enclosures."}}
+  - {from: mitig.router_depaneling, rel: affects, to: mech.depaneling_bend, sign: "-", extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "router (low stress) > disc / jig (medium) > hand or nippers (high, not recommended) (Murata)"}}
+  - {from: mitig.depanel_slots, rel: affects, to: mech.depaneling_bend, sign: "-", extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Slots along the depanel line cut stress ≈ 50 %"}}
+  - {from: mitig.board_support, rel: affects, to: mech.assembly_flex_loading, sign: "-", extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Put support pins next to test probes."}}
+  - {from: mitig.soft_termination, rel: affects, to: mech.termination_tensile_transfer, sign: "-", extracted_by: manual,
+     evidence: {page: soft-termination-mlcc, quote: "a rigid termination transmits PCB bending stress straight into the brittle ceramic, causing diagonal flex cracks (failure mode). A soft termination absorbs the strain."}}
+  - {from: param.board.strain, rel: affects, to: mech.termination_tensile_transfer, sign: "+", extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "the solder joint and termination transmit board strain straight into the chip"}}
+  - {from: param.board.flex_deflection, rel: propagates_to, to: param.board.strain, sign: "+", extracted_by: manual,
+     note: "bend depth at the site sets the surface strain the rosette reads",
+     evidence: {page: board-flex-cracking-mlcc, quote: "The most common field failure of MLCCs is a crack caused after soldering, when the board bends."}}
+  - {from: param.reliability.flex_capability, rel: affects, to: fail.flex_crack, sign: "-", extracted_by: manual, confidence: 0.8,
+     note: "definitional: a part that tolerates more deflection before first crack fails less at a given board flex",
+     evidence: {page: board-flex-cracking-mlcc, quote: "first crack 2.25 vs 8.20 mm; 1 ppm at 1.37 vs 5.57 mm (Weibull)"}}
+  - {from: param.reliability.delta_c_criterion, rel: propagates_to, to: param.reliability.flex_capability, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "measurement artefact: a looser ΔC criterion reports a higher apparent bend capability",
+     evidence: {page: board-flex-cracking-mlcc, quote: "A 2 % ΔC threshold resolves crack initiation better than 10 % (KEMET, via NASA)"}}
+  - {from: param.design.chip_length, rel: propagates_to, to: param.board.pad_width, sign: "+", extracted_by: manual, confidence: 0.8,
+     note: "IPC-7351B Level B land pattern grows with case size (0402 → 2220)",
+     evidence: {page: mlcc-pcb-layout-rules, quote: "Typical pad dimensions for common case sizes (IPC-7351B Level B, mm)"}}
+  - {from: param.design.chip_length, rel: propagates_to, to: param.board.pad_length, sign: "+", extracted_by: manual, confidence: 0.8,
+     note: "IPC-7351B Level B land pattern grows with case size (0402 → 2220)",
+     evidence: {page: mlcc-pcb-layout-rules, quote: "Typical pad dimensions for common case sizes (IPC-7351B Level B, mm)"}}
+  - {from: param.design.chip_length, rel: propagates_to, to: param.board.pad_gap, sign: "+", extracted_by: manual, confidence: 0.8,
+     note: "IPC-7351B Level B land pattern grows with case size (0402 → 2220)",
+     evidence: {page: mlcc-pcb-layout-rules, quote: "Typical pad dimensions for common case sizes (IPC-7351B Level B, mm)"}}
+  - {from: fail.flex_crack, rel: mitigated_by, to: mitig.no_ultrasonic_cleaning, extracted_by: manual,
+     evidence: {page: mlcc-design-rule-checklist, quote: "Avoid resonant antinodes for large MLCCs; no ultrasonic cleaning of populated boards (g/Murata)"}}
+  - {from: mitig.no_ultrasonic_cleaning, rel: affects, to: mech.board_resonance, sign: "-", extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Ultrasonic cleaning can resonate the board."}}
+  - {from: fail.placement_crack, rel: mitigated_by, to: mitig.nozzle_maintenance, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "dirty nozzles and worn centering claws raise force (KYOCERA, Murata)"}}
+  - {from: param.board.placement_force, rel: affects, to: mech.placement_impact, sign: "+", extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "circular crush in the cover layer (Z-force)"}}
+  - {from: fail.hand_solder_shock_crack, rel: mitigated_by, to: mitig.soft_termination, extracted_by: manual,
+     evidence: {page: mlcc-pcb-layout-rules, quote: "Hand-soldering / rework is anticipated"}}
+  - {from: param.board.glue_amount, rel: can_induce, to: fail.crack, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Flow-solder glue: too much or the wrong type lowers IR or cracks the chip."}}
+  - {from: param.board.glue_amount, rel: can_induce, to: fail.ir_degradation, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Flow-solder glue: too much or the wrong type lowers IR or cracks the chip."}}
+
+  # --- coating ---
+  - {from: fail.solder_joint_fatigue, rel: mitigated_by, to: mitig.coating_off_standoff, extracted_by: manual,
+     evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Avoid coating that flows into the stand-off gap of leadless parts; underfill or keep coating on top."}}
+  - {from: fail.humidity_ir_drop, rel: mitigated_by, to: mitig.low_hygroscopic_coating, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "prefer low-hygroscopic resins (hygroscopic ones lower IR)"}}
+  - {from: mitig.low_hygroscopic_coating, rel: affects, to: mech.cte_mismatch_stress, sign: "-", extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "Choose low-shrinkage resins with CTE close to the chip; a silicone under-coat buffers stress"}}
+
+  # --- solder volume, band width, adhesion, tombstoning ---
+  - {from: param.board.solder_paste_volume, rel: affects, to: fail.weak_solder_adhesion, sign: "-", extracted_by: manual,
+     evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Too much paste → tall fillet → more stress into the chip; too little → weak adhesion (Murata)."}}
+  - {from: param.termination_plating.band_width, rel: affects, to: fail.weak_solder_adhesion, sign: "-", extracted_by: manual,
+     note: "undersized bands",
+     evidence: {page: termination-and-plating, quote: "Oversized bands → pick-up and tombstone defects; undersized bands → weak adhesion"}}
+  - {from: param.termination_plating.band_width, rel: can_induce, to: fail.tombstoning, extracted_by: manual,
+     note: "oversized bands",
+     evidence: {page: termination-and-plating, quote: "Oversized bands → pick-up and tombstone defects"}}
+  - {from: fail.weak_solder_adhesion, rel: detected_by, to: test.terminal_strength, extracted_by: manual, confidence: 0.7,
+     note: "push / pull load on the soldered part; the wiki gives the test, not the link",
+     evidence: {page: board-flex-cracking-mlcc, quote: "Terminal strength | GCM 18 N 60 s; GRM 10 N 10 s"}}
+  - {from: fail.weak_solder_adhesion, rel: mitigated_by, to: mitig.solder_volume_control, extracted_by: manual,
+     evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Too much paste → tall fillet → more stress into the chip; too little → weak adhesion (Murata)."}}
+
+  # --- termination / plating -> my failures ---
+  - {from: param.plating.ni_thickness, rel: affects, to: mech.cte_mismatch_stress, sign: "+", extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "NASA links thick Ni to termination delamination via the CTE mismatch (Ni 13.4 vs ceramic ~9.6 ppm/K) and plating hydrogen"}}
+  - {from: param.plating.ni_thickness, rel: affects, to: fail.crack, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "thick end of the observed 2–10 µm range",
+     evidence: {page: termination-and-plating, quote: "Treat 2–10 µm as the observed range, with the thick end implicated in cracking."}}
+  - {from: fail.plating.plating_crack, rel: affects, to: mech.moisture_ingress, sign: "+", extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Improper plating chemistry → cracked Ni/Sn layers admit moisture"}}
+  - {from: fail.plating.plating_crack, rel: can_induce, to: fail.humidity_ir_drop, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Improper plating chemistry → cracked Ni/Sn layers admit moisture"}}
+  - {from: mitig.ag_epoxy_termination, rel: affects, to: mech.moisture_ingress, sign: "+", extracted_by: manual, confidence: 0.6,
+     note: "'may give moisture a path' (Brock, UMD 2009)",
+     evidence: {page: humidity-reliability-mlcc, quote: "the resin layer may give moisture a path"}}
+  - {from: param.design.side_margin, rel: affects, to: fail.humidity_ir_drop, sign: "-", extracted_by: manual,
+     note: "thin attached side margins; humidity-bias IR < 10 MΩ at 45 °C / 95 % RH / 10 V",
+     evidence: {page: green-chip-cutting-and-side-margin, quote: "Thin margins fail humidity bias tests (IR <10 MΩ at 45 °C / 95% RH / 10 V)."}}
+  - {from: fail.tin_whisker, rel: can_induce, to: fail.short_circuit, extracted_by: manual,
+     evidence: {page: termination-and-plating, quote: "Pure Sn under compressive stress grows whiskers that short adjacent terminations"}}
+  - {from: param.reliability.cycle_delta_t, rel: can_induce, to: fail.tin_whisker, extracted_by: manual, confidence: 0.7,
+     note: "whiskers after −40/+90 °C cycling but none after 90 °C storage (pure Sn)",
+     evidence: {page: humidity-reliability-mlcc, quote: "after 300+ cycles of −40/+90 °C, none after 90 °C storage"}}
+
+  # --- humidity test conditions ---
+  - {from: param.reliability.humidity_temperature, rel: affects, to: fail.humidity_ir_drop, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "HAST acceleration: 130 °C / 96 h ≈ 110 °C / 264 h ≈ ≥ 1 000 h at 85/85 (snippet)",
+     evidence: {page: humidity-reliability-mlcc, quote: "130 °C / 85 % or 110 °C / 85 % | biased | 96 h / 264 h | 96 h ≈ ≥ 1 000 h at 85/85 (snippet)"}}
+  - {from: param.reliability.humidity_rh, rel: affects, to: mech.electrochemical_migration, sign: "+", extracted_by: manual, confidence: 0.7,
+     note: "PME Ag dendrites already at 40 % RH",
+     evidence: {page: humidity-reliability-mlcc, quote: "Moisture and ions in the gap short electrodes directly or by electrochemical migration (ECM) and dendrites"}}
+  - {from: param.reliability.humidity_bias_voltage, rel: affects, to: fail.low_voltage_failure, sign: "-", extracted_by: manual, confidence: 0.7,
+     note: "(g) explanation: high-bias leakage heating dries the moisture path",
+     evidence: {page: humidity-reliability-mlcc, quote: "at high bias leakage heating dries or burns out a thin moisture path, while at ≈ 1.5 V it survives"}}
+  - {from: mech.moisture_ingress, rel: causes, to: mech.electrochemical_migration, extracted_by: manual,
+     evidence: {page: humidity-reliability-mlcc, quote: "Moisture and ions in the gap short electrodes directly or by electrochemical migration (ECM) and dendrites"}}
+  - {from: fail.ecm_dendrite, rel: detected_by, to: test.vism, extracted_by: manual,
+     evidence: {page: aec-q104-rev-a-2025, quote: "visual inspection for ion migration / dendrite formation after thermal cycling at humidity"}}
+
+  # --- delamination and voids: consequences, design drivers ---
+  - {from: fail.delamination, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "It also reduces the active interface area (a capacitance / overlap loss)"}}
+  - {from: fail.delamination, rel: can_induce, to: fail.crack, extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "it can stay latent, then propagate into a crack under thermal cycling or bias"}}
+  - {from: fail.delamination, rel: affects, to: mech.moisture_ingress, sign: "+", extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "A delamination is a built-in stress concentrator and moisture trap"}}
+  - {from: param.design.electrode_thickness_fired, rel: affects, to: fail.delamination, sign: "+", extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "Thicker electrodes and thinner dielectric layers raise the constraint mismatch, so aggressive thin-layer designs are more delamination-prone."}}
+  - {from: param.design.dielectric_thickness, rel: affects, to: fail.delamination, sign: "-", extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "Thicker electrodes and thinner dielectric layers raise the constraint mismatch, so aggressive thin-layer designs are more delamination-prone."}}
+  - {from: fail.internal_void, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     evidence: {page: failure-modes-mlcc, quote: "Inter-electrode voids from ceramic porosity reduce active overlap area and concentrate field."}}
+  - {from: fail.internal_void, rel: affects, to: mech.defect_field_concentration, sign: "+", extracted_by: manual,
+     evidence: {page: failure-modes-mlcc, quote: "Inter-electrode voids from ceramic porosity reduce active overlap area and concentrate field."}}
+  - {from: fail.reflow_delamination, rel: detected_by, to: test.csam, extracted_by: manual,
+     evidence: {page: mlcc-delamination, quote: "The reliable routes for closed delamination are C-SAM (preferred non-destructive screen, resolves ~0.1 µm gaps)"}}
+
+  # --- part-design mitigations: side effects on properties ---
+  - {from: mitig.soft_termination, rel: affects, to: prop.esr, sign: "+", extracted_by: manual,
+     evidence: {page: soft-termination-mlcc, quote: "| Termination resistance | Lower (~ mΩ) | Slightly higher (epoxy adds R_term) |"}}
+  - {from: mitig.soft_termination, rel: affects, to: prop.ac_voltage_coefficient, sign: "-", extracted_by: manual,
+     evidence: {page: soft-termination-mlcc, quote: "setting soft suppresses the piezo-electrostriction contribution to f_AC"}}
+  - {from: mitig.open_mode_design, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     note: "per case size (volumetric efficiency)",
+     evidence: {page: failure-modes-mlcc, quote: "Cost climbs with level; volumetric efficiency drops (the protection structures take space)."}}
+  - {from: mitig.crack_routing_voids, rel: affects, to: prop.capacitance, sign: "-", extracted_by: manual,
+     note: "per case size (lost active volume)",
+     evidence: {page: us-8713770-kemet-flex-crack-voids, quote: "Each costs something (process complexity, lost active volume, capacitance density)"}}
+
+  # --- acoustic noise chain ---
+  - {from: param.design.piezo_d33, rel: affects, to: mech.piezoelectric_strain, sign: "+", formula: "s_z = d_33·E_z + M_33·E_z²", extracted_by: manual,
+     evidence: {page: piezoelectricity-batio3, quote: "Linear mechanical strain response to electric field: s = d · E."}}
+  - {from: param.design.piezo_d33, rel: propagates_to, to: param.board.pcb_vibration_velocity, sign: "+", extracted_by: manual,
+     evidence: {page: covaci-gontean-2022-singing-mlcc, quote: "The piezoelectric term produces vibration at ω proportional to d_33 · E_AC."}}
+  - {from: param.design.operating_field, rel: propagates_to, to: param.board.pcb_vibration_velocity, sign: "+", extracted_by: manual, confidence: 0.8,
+     note: "DC field enables the electrostrictive term at the fundamental",
+     evidence: {page: covaci-gontean-2022-singing-mlcc, quote: "The electrostriction term produces vibration at ω proportional to 2 · M_33 · E_DC · E_AC"}}
+  - {from: param.board.pcb_vibration_velocity, rel: propagates_to, to: param.board.sound_pressure_level, sign: "+", formula: "SPL[dB] = 0.57 · V_cb + 127.30", extracted_by: manual,
+     evidence: {page: mlcc-acoustic-noise, quote: "where V_cb is PCB vibration RMS velocity."}}
+  - {from: param.board.sound_pressure_level, rel: affects, to: fail.acoustic_noise, sign: "+", extracted_by: manual,
+     evidence: {page: mlcc-acoustic-noise, quote: "Class II MLCCs emit audible sound when driven by AC voltages in the human-hearing range"}}
+  - {from: mitig.soft_termination, rel: affects, to: mech.pcb_sounding_board, sign: "-", extracted_by: manual,
+     evidence: {page: soft-termination-mlcc, quote: "the same compliance decouples MLCC strain from the PCB"}}
+
+  # --- cover, dielectric class ---
+  - {from: param.design.cover_thickness, rel: affects, to: fail.placement_crack, sign: "-", extracted_by: manual, confidence: 0.7,
+     note: "cover guards against handling damage; no dose-response given",
+     evidence: {page: mlcc-margin-cover-design-rules, quote: "the cover against surface flashover and handling damage"}}
+  - {from: fail.acoustic_noise, rel: mitigated_by, to: mitig.class1_dielectric, extracted_by: manual,
+     evidence: {page: c0g-npo-dielectric, quote: "zero piezo / microphonic effects → no signal distortion (in contrast to Class II BaTiO₃ parts which sing when AC-driven)"}}
+  - {from: mitig.class1_dielectric, rel: broader, to: mitig.low_piezo_dielectric, extracted_by: manual}
+
+  # --- measurement items ---
+  - {from: test.board_flex, rel: measured_by, to: meas.reliability.bend_delta_c_iec, extracted_by: manual}
+  - {from: test.board_flex, rel: measured_by, to: meas.reliability.bend_to_failure_aec, extracted_by: manual}
+  - {from: param.reliability.delta_c_criterion, rel: measured_by, to: meas.reliability.bend_delta_c_iec, extracted_by: manual}
+  - {from: param.reliability.flex_capability, rel: measured_by, to: meas.reliability.bend_to_failure_aec, extracted_by: manual}
+  - {from: param.reliability.flex_capability, rel: measured_by, to: meas.reliability.bend_to_first_crack_2pct, extracted_by: manual}
+  - {from: param.board.strain, rel: measured_by, to: meas.board.strain_rosette, extracted_by: manual}
+  - {from: test.strain_gauge, rel: measured_by, to: meas.board.strain_rosette, extracted_by: manual}
+  - {from: test.damp_heat_steady, rel: measured_by, to: meas.reliability.ir_after_damp_heat, extracted_by: manual}
+  - {from: test.damp_heat_accelerated, rel: measured_by, to: meas.reliability.ir_after_accelerated_damp_heat, extracted_by: manual}
+  - {from: test.temperature_cycling, rel: measured_by, to: meas.reliability.ir_dwv_after_cycling, extracted_by: manual}
+  - {from: test.temperature_cycling, rel: measured_by, to: meas.reliability.joint_shear_strength, extracted_by: manual}
+  - {from: test.functional_acoustic_screen, rel: measured_by, to: meas.board.acoustic_sweep_response, extracted_by: manual}
+  - {from: fail.flex_crack, rel: detected_by, to: meas.reliability.bend_to_first_crack_2pct, extracted_by: manual,
+     evidence: {page: board-flex-cracking-mlcc, quote: "A 2 % ΔC threshold resolves crack initiation better than 10 % (KEMET, via NASA)"}}
+  - {from: fail.flex_crack, rel: detected_by, to: meas.reliability.bend_delta_c_iec, extracted_by: manual,
+     note: "weak: cracks often pass a capacitance check once the load is removed",
+     evidence: {page: board-flex-cracking-mlcc, quote: "ΔC ≤ 5 % (Class 1), ≤ 10 % (Class 2) under bend"}}
+  - {from: fail.solder_joint_fatigue, rel: detected_by, to: meas.reliability.joint_shear_strength, extracted_by: manual,
+     evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Dominant failure: Pb-free fillet cracking; worse for larger bodies"}}
+  - {from: fail.cycling_chip_crack, rel: detected_by, to: meas.reliability.ir_dwv_after_cycling, extracted_by: manual,
+     evidence: {page: solder-joint-thermal-cycling-mlcc, quote: "Qualify with mounted cycling at the product's ΔT, ≥ 1 000 cycles, and check IR/DWV, not only ΔC."}}
+  - {from: fail.humidity_ir_drop, rel: detected_by, to: meas.reliability.ir_after_damp_heat, extracted_by: manual,
+     evidence: {page: humidity-reliability-mlcc, quote: "IR ≥ 1 000 MΩ or 25 s after (Class 2)"}}
+  - {from: fail.humidity_ir_drop, rel: detected_by, to: meas.reliability.ir_after_accelerated_damp_heat, extracted_by: manual,
+     evidence: {page: humidity-reliability-mlcc, quote: "MLCC-only; pass IR ≥ 0.1 × initial"}}
+  - {from: fail.flex_crack, rel: detected_by, to: meas.board.acoustic_sweep_response, extracted_by: manual,
+     evidence: {page: acoustic-ml-crack-detection-mlcc, quote: "cracks and delaminations produce characteristic spectral changes"}}
 
 gaps:
-  - "Units missing from schema/node_types.yaml, kept in value_text only or mapped to '1' / 'min': MPa (strength, vapor pressure), MPa·m^½ (fracture toughness), N (placement / terminal force), s (dwell, hold, iron contact, TAL), °C/s (ramp, rework heating rate), ppm/K (CTE), µε (board strain), dB (SPL), pm/V (d33), g (shock), Hz (vibration)."
-  - "Fracture toughness (C0G ≈ 2.8 vs X7R 0.9–1.55) and Knowles bend capability (C0G ≈ 7 vs X7R ≈ 4 mm) imply toughness -> higher flex capability; the wiki does not state the link. Needs a Property node prop.fracture_toughness (and affects is not allowed from Property)."
-  - "Other flex sources (ICT bed-of-nails, vacuum fixtures, board straightening, press-fit connectors, screw / heat-sink torque, snap-fit enclosures) can_induce fail.flex_crack; they are assembly steps with no ProcessStep node yet."
-  - "Ultrasonic cleaning can resonate the board (-> mech.board_resonance); no Test or step node to attach it to."
-  - "Cold shock from washing a board that has not cooled after reflow: implied mitigation 'cool before washing' not stated as a rule."
-  - "fail.solder_joint_fatigue -> fail.open (fillet crack ends as an open) is implied but not stated; the wiki reports shear-strength loss and ΔC, not opens."
-  - "fail.internal_void: 'reduce active overlap area and concentrate field' implies -> capacitance loss and -> dielectric breakdown; FailureMode -> Property is not an allowed relation; fail.internal_void -can_induce-> fail.dielectric_breakdown (rel_electrical) is plausible via mech.defect_field_concentration but not stated on the page."
-  - "fail.delamination 'reduces the active interface area (a capacitance / overlap loss)': same relation gap (FailureMode -> prop.capacitance)."
-  - "Soft termination side effects: slightly higher termination resistance (R_term, ESR) and lost volumetric efficiency for open-mode / floating-electrode designs; Mitigation -> Property is not an allowed relation."
-  - "Soft termination flattens the AC-voltage coefficient (suppresses piezo/electrostriction contribution); electrical-property side, owned by the electrical file."
-  - "DC-bias poling switches on d33 (piezoelectricity-batio3) -> more acoustic noise after bias / ageing; needs a DC-bias field parameter link (param.design.field_at_rated is rated field, not applied bias)."
-  - "Intrinsic (process) delamination (binder burnout, Ni/BaTiO3 shrinkage mismatch, low green density) belongs to process files (e.g. fail.sintering.delamination -broader-> fail.delamination)."
-  - "Hydrogen-related cracking in BME flexible-termination layers (nasa-cracking-low-voltage-mlcc) mentioned but not described enough for a node."
-  - "Surface arcing (high-voltage) is on failure-modes-mlcc but left to the electrical / high-voltage file."
-  - "Pb-free solder (liquidus > 200 °C) 'raises crack risk vs eutectic Sn-Pb (KYOCERA)': no solder-alloy parameter; flex-crack Pb-free claims are attached to fail.flex_crack."
-  - "IPC-7351 density levels A/B/C and stencil aperture as a reliability parameter: only pad dimensions at Level B are captured."
+  - "Shock acceleration in g (1 500 g half-sine, 5 g vibration) has no unit in the schema ('g' there is grams); kept in value_text only."
+  - "Fracture toughness (C0G ≈ 2.8 vs X7R 0.9–1.55 MPa·m^½) and Knowles bend capability (C0G ≈ 7 vs X7R ≈ 4 mm) suggest toughness -> higher flex capability, but no page states it, and soldering-thermal-shock-mlcc says solder-dip fracture was 'unrelated to hardness or toughness'. Claims stay on fail.flex_crack; no toughness parameter node."
+  - "Cold shock from washing a board that has not cooled after reflow: the implied rule 'cool before washing' is not stated as a mitigation."
+  - "fail.solder_joint_fatigue -> fail.open (fillet crack ends as an open) is implied; the only 'cycles to open' numbers are Sandia leadless-chip-carrier FEA, not MLCC."
+  - "fail.internal_void -> fail.dielectric_breakdown is now reachable through mech.defect_field_concentration (rel_electrical); a direct can_induce is not stated."
+  - "Intrinsic (process) delamination (binder burnout, Ni/BaTiO3 shrinkage mismatch, low green density) is in the process files (fail.sintering.delamination, fail.binder_burnout.delamination -broader-> fail.delamination)."
+  - "Hydrogen-related cracking in BME flexible-termination layers (nasa-cracking-low-voltage-mlcc) is mentioned but not described enough for a node; plating hydrogen is fail.plating.hydrogen_uptake in proc_term_test."
+  - "Surface arcing (humidity, flux residue, solder balls lower the inception voltage) is left to rel_electrical (fail.surface_arc_over); param.reliability.humidity_rh is a test-chamber setting, not field humidity."
+  - "Pb-free vs Sn-Pb: param.board.solder_liquidus -> fail.crack (KYOCERA) is weak (confidence 0.6); the two Pb-free flex-crack studies still contradict (claim.board.pbfree_flex_*)."
+  - "IPC-7351 density levels A/B/C are a claim only; only Level B pad dimensions are values. param.board.pad_gap is a sink: no page says what the pad gap does (solder-mask fulcrum sits there, but no direction is stated)."
   - "Low-voltage failure: 'derating does not help' is a negative statement (no edge from voltage derating)."
-  - "Whisker growth under temperature cycling (300+ cycles −40/+90 °C) implies test.temperature_cycling / param.reliability.cycle_count -> fail.tin_whisker; left as a claim only."
+  - "param.reliability.cycle_dwell_time and param.reliability.humidity_duration stay isolated: the wiki gives values (15–30 min; 96 h–56 days) but no effect on failure counts; HAST time-temperature equivalence is attached to humidity_temperature."
+  - "Unmeasured setpoints (preheat, iron, hot-air, reflow peak / ramp, flow solder, TAL, placement force, quench ΔT, cycling and humidity chamber settings, glue amount) and outputs (fillet height, CTE, CTE mismatch, joint displacement, PCB vibration velocity, SPL): the wiki names no profiling, TMA, fillet-inspection, vibrometer or microphone method."
+  - "Placement: 'mid-bottom tensile cracks when paste supports only the ends' implies paste coverage -> placement crack; no paste-coverage parameter, kept as a claim."
+  - "Ag-epoxy resin 'may give moisture a path' is encoded as a 0.6-confidence affects on mech.moisture_ingress; the Cu-glass PCBT mechanism (plating solution or H2 ingress through gaps) is snippet-level."

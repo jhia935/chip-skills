@@ -45,7 +45,10 @@ The forward-prediction with default ε_r = 3000 doesn't fit — the implied N_a 
 
 ## Reliability findings (paper's primary contribution)
 
-The paper focuses on a **non-Arrhenius behavior** in lifetime estimation during [[accelerated-life-testing-mlcc|HALT]] for X7R MLCCs — the conventional single-mode Arrhenius / Prokopowicz-Vaskas model under-predicts measured time-to-failure for these modern thin-layer parts (consistent with [[nasa-general-reliability-model-ni-batio3|Liu 2014's two-mode framework]]). Activation energies for the slow-degradation mode fall in the 1.0–1.5 eV range — close to the wiki's existing range from earlier NEPP work.
+The paper uses [[accelerated-life-testing-mlcc|HALT]] MTTF and the Arrhenius-based Prokopowicz–Vaskas equation on three prototype MLCCs (4.7 µF, 0.22 µF, 10 µF). The activation energy comes out **constant at ~1.5 eV**, higher than the ~1.0 eV usually tied to oxygen-vacancy migration and close to Eg/2 ≈ 1.6 eV of BaTiO₃, so the authors argue that electronic processes must be considered together with vacancy migration.
+
+> [!warning] Correction (2026-12-08)
+> An earlier revision said the paper reports non-Arrhenius behavior, that single-mode P–V under-predicts time-to-failure, and that this is consistent with Liu 2014. The paper's abstract and conclusion (checked 2026-12-08) state none of that. Liu 2014 found single-mode P–V over-predicts MTTF ([[nasa-general-reliability-model-ni-batio3]]).
 
 ## Implications for the simulator
 

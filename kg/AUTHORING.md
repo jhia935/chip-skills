@@ -273,6 +273,7 @@ The viewer (`viewer/template.html`, baked by `viewer.py`) has a column map from 
 
 ## Change history
 
+- 2026-12-08: Integration notes: when two topic files declare the same quantity, link them `same_as` and let the integrator merge (redirect + decisions.md); a non-monotonic relation keeps its signed edge with a `note` and lower `confidence`.
 - 2026-12-08: Topic files no longer keep `shared_nodes:` after integration; un-owned shared nodes move to `concepts.yaml`/`params.yaml` or the owning topic file. Unit list and relation domains extended (affects, causes, has_param, measured_by).
 - 2026-12-08: Added §3.5 granularity rules, §3.6 topic files and shared_nodes; can_induce may start at a FailureMode.
 - 2026-12-08: Created. Pipeline, node and edge authoring rules, evidence normalization, candidate sources, per-topic procedure, migration, private data, lint reference.

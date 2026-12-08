@@ -317,7 +317,8 @@ function drawFull() {
   if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   const cs = css(), nb = new Set([sel]), foc = focusSel && sel != null;
-  if (sel != null) { outE[sel].concat(inE[sel]).forEach(e => { nb.add(e.a); nb.add(e.b); }); mOut[sel].concat(mIn[sel]).forEach(j => nb.add(j)); }
+  /* neighbours = exactly the endpoints of the highlighted links, so every lit line gets a label */
+  if (sel != null) for (const [a, b] of LK) { if (a === sel) nb.add(b); else if (b === sel) nb.add(a); }
   for (const [a, b, t] of LK) {
     const on = a === sel || b === sel;
     ctx.strokeStyle = on ? cs.ink : (t === 1 ? cs.mute : t === 2 ? cs.pru : cs.mute); ctx.globalAlpha = on ? .9 : (t === 1 ? .5 : t === 2 ? .35 : .12) * (foc ? .3 : 1); ctx.lineWidth = on ? 1.4 : (t === 1 ? .9 : .6);
@@ -333,13 +334,37 @@ function drawFull() {
     if (i === sel) { ctx.strokeStyle = cs.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 6.283); ctx.stroke(); }
   }
   ctx.font = '12px Inter, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = cs.bg; ctx.fillStyle = cs.ink;
-  const lab = i => { const [x, y] = toS(X[i], Y[i]), t = N[i].l.length > 34 ? N[i].l.slice(0, 33) + '…' : N[i].l; ctx.strokeText(t, x + 7, y - 6); ctx.fillText(t, x + 7, y - 6); };
+  const name = i => N[i].l.length > 34 ? N[i].l.slice(0, 33) + '…' : N[i].l;
+  const lab = i => { const [x, y] = toS(X[i], Y[i]), t = name(i); ctx.strokeText(t, x + 7, y - 6); ctx.fillText(t, x + 7, y - 6); };
+  /* a focused neighbour outside the view: label where its line leaves the screen */
+  const [sx, sy] = sel != null ? toS(X[sel], Y[sel]) : [0, 0], M = 10;
+  const inView = (x, y) => x >= 0 && x <= W && y >= 0 && y <= H;
+  const edgeLab = i => {
+    const [x, y] = toS(X[i], Y[i]);
+    let px = x, py = y;
+    if (inView(sx, sy)) {
+      const dx = x - sx, dy = y - sy;
+      let t = 1;
+      if (dx > 0) t = Math.min(t, (W - M - sx) / dx); if (dx < 0) t = Math.min(t, (M - sx) / dx);
+      if (dy > 0) t = Math.min(t, (H - M - sy) / dy); if (dy < 0) t = Math.min(t, (M - sy) / dy);
+      px = sx + dx * t; py = sy + dy * t;
+    } else { px = Math.min(W - M, Math.max(M, x)); py = Math.min(H - M, Math.max(M, y)); }
+    const t = '↗ ' + name(i), w = ctx.measureText(t).width;
+    let tx = Math.min(W - M - w, Math.max(M, px - w / 2)), ty = Math.min(H - 64, Math.max(M + 10, py));
+    const step = ty > H / 2 ? -15 : 15;   /* stack away from the nearer edge until it no longer overlaps */
+    for (let k = 0; k < 40 && placed.some(r => tx < r[0] + r[2] && r[0] < tx + w && Math.abs(r[1] - ty) < 14); k++) ty += step;
+    placed.push([tx, ty, w]);
+    ctx.fillStyle = cs.mute; ctx.strokeText(t, tx, ty); ctx.fillText(t, tx, ty); ctx.fillStyle = cs.ink;
+  };
+  const placed = [];
   for (const i of VIS) {
     const show = foc ? (nb.has(i) && i !== sel) || i === hov
       : i === hov || nb.has(i) || (sc > 1.5 && N[i].t !== 'WikiPage') || (sc > 2.6);
-    if (show && i !== sel) lab(i);
+    if (!show || i === sel) continue;
+    const [x, y] = toS(X[i], Y[i]);
+    if (foc && !inView(x, y)) edgeLab(i); else lab(i);
   }
-  if (sel != null && VIS.includes(sel)) { ctx.font = '600 13px Inter, sans-serif'; lab(sel); }
+  if (sel != null && VIS.includes(sel)) { ctx.font = '600 13px Inter, sans-serif'; if (inView(sx, sy)) lab(sel); else { ctx.fillStyle = cs.ink; edgeLab(sel); } }
   ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = cs.mute;
   const hint = foc ? '선택 노드의 이웃만 이름 표시 · 빈 곳을 누르면 전체' : '노드를 누르면 그 이웃만 표시';
   ctx.strokeText(hint, 12, H - 16); ctx.fillText(hint, 12, H - 16);
